@@ -11,7 +11,7 @@ applies-to: v0.20.0
 | trigger | 用户指令「按 issue 0004 发版 0.20.0」 |
 | judge | USER |
 | seats | REQ |
-| scope | `std::str` 的单元与 trait 改名；内建层边界的记录与 `lib/std` 清单 |
+| scope | `std::str` 的单元与 trait 改名；内建层边界的记录与 `lib/std` 清单（历史） |
 | target | `v0-PH-16` |
 
 ## 决定

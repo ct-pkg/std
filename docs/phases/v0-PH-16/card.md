@@ -5,7 +5,7 @@ applies-to: v0.20.0
 | 项 | 值 |
 | --- | --- |
 | 编号 | `v0-PH-16` |
-| 目标 | `std::str` 的单元与 trait 统一为 `CharStr`；按「逃生层 + 用户面工具」记录内建层边界与 `lib/std` 路径清单 |
+| 目标 | `std::str` 的单元与 trait 统一为 `CharStr`；按「逃生层 + 用户面工具」记录内建层边界与 `lib/std` 路径清单（历史） |
 | 规范版本 | 1.17.0 |
 | version-minor | 16（收口 `0.20.0`，含永久偏移 `+4`） |
 | 依赖 | `v0-PH-14` 已收口；D-003；issue 0004 / 0005 |
@@ -17,7 +17,7 @@ applies-to: v0.20.0
 
 - `std/str/String.m.ct` → `CharStr.m.ct`，`String.shim.h` → `CharStr.shim.h`；`pub trait CStrOps` → `CharStr`。
 - 全仓 `import std::str::String` → `import std::str::CharStr`，共 43 个文件。
-- 记录内建层边界：只删语言级类型重复，C 资源句柄保留；`lib/std` 路径清单 9 行待改名触发。
+- 记录内建层边界：只删语言级类型重复，C 资源句柄保留；`lib/std` 路径清单 9 行（历史，已由 0005 执行）。
 - 版本位从 `0.19.0` 到 `0.20.0`，发 annotated tag `v0.20.0`。
 
 **不做**：
@@ -31,7 +31,7 @@ applies-to: v0.20.0
 | id | deliverable | verify | effort |
 | --- | --- | --- | --- |
 | T1 | 单元与 trait 改名为 `CharStr`，import 全量更新（issue 0004） | `bash tests/run.sh` | M |
-| T2 | 内建层边界规划与 `lib/std` 清单（issue 0005） | `grep -ri "std::vec\|std::map" --include="*.ct" .` 为空 | S |
+| T2 | 内建层边界规划与 `lib/std` 清单（历史，issue 0005） | `grep -ri "std::vec\|std::map" --include="*.ct" .` 为空 | S |
 | T3 | `0.20.0` 版本位、CHANGELOG、annotated tag 与推送 | `bash tools/check.sh all` | S |
 
 ## 进度

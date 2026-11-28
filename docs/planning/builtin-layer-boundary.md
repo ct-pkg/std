@@ -1,13 +1,13 @@
 applies-to: v0.20.0
 
-# 内建层边界与 `lib/std` → `lib/core` 接应
+# 内建层边界与路径接应（`lib/std`（历史）→ `lib/core`）
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 规划（REQ 维护）；对应语言侧「内建层」收权，本仓只做接应 |
 | 定位 | `std` 包收缩为**逃生层 + 用户面工具**：`str` / `fs` / `utf8` 做 `char *` 方法映射，`arena` / `test` 是纯库设施；**语言级类型（`Vec` / `Map` / `Str` / `String` / `Box` / `Option` / `Result`）不在本仓重复出现**。逃生层还包括 C 资源句柄（`io::File` / `FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`、`net::Socket`）与 libc/POSIX 原语映射，它们保留（裁定见 §6） |
-| 语言仓动作 | 内建层 `lib/std/` 将更名为 `lib/core/`；`Drop` / `AutoDrop` / `Handback` 的正式声明收归内建层。两项都由语言仓库执行，本仓不抢跑 |
-| 当前状态 | 任务一已核查（无需删除）；任务二待语言仓合并后加指针；任务三清单已成文，等改名触发 |
+| 语言仓动作 | 已完成：内建层 `lib/std`（历史）更名为 `lib/core`；`Drop` / `Handback` 的正式声明收归内建层（LANG-23） |
+| 当前状态 | 任务一已核查（无需删除）；任务二指针已按 `lib/core` 写入；任务三 9 行清单已执行（§4） |
 
 ## 1. 模块分类（按定位口径）
 
@@ -79,44 +79,39 @@ $ ct build main.ct          # main.ct 里写 import std::vec::Vec;
 表述核查：**没有任何一处把 `Drop` 写成「用户自定义 trait」**。`README.md:421` 已经写作
 「语言内建的析构钩子」。因此本次不需要改写措辞，只差**一个指针**：指向内建层声明文件。
 
-待语言仓合并后（声明落在 `lib/std/`，改名为 `lib/core/` 后由 §4 统一替换）：
+语言仓已完成：`Drop` / `Handback` 的声明收归内建层，内建层由 `lib/std`（历史）更名为 `lib/core`。
+指针按现状写（只给路径，不复制声明）：
 
 | 落点 | 动作 |
 | --- | --- |
-| `README.md:421`（术语表 `Drop` 行） | 补「声明见语言仓内建层 `<路径>`」，不复制声明 |
-| `docs/design/decision-resource-ownership.md`（结论段） | 同上，补一处指针 |
+| `README.md` 术语表的 `Drop` 行 | 保留「语言内建的析构钩子」，指向 `lib/core` |
+| `docs/design/decision-resource-ownership.md`（结论段） | 补一处 `lib/core` 指针 |
 | 各模块 README 的 `use Drop` 说明 | 不加指针，避免 7 处重复 |
 
-`AutoDrop` / `Handback`：本仓零引用，语言仓合并后无需动作；若届时新增引用，按同一规则
-（只指针、不复制声明）处理。
+`AutoDrop` / `Handback`：本仓零引用，无需动作；若将来新增引用，按同一规则（只指针、不复制声明）。
 
-## 4. 任务三：`lib/std` → `lib/core` 路径清单（预登记）
+## 4. 任务三：`lib/std`（历史）→ `lib/core` 路径替换（已执行）
 
-### 4.1 清单
+### 4.1 清单（9 行，全部处理完毕）
 
-`grep -rn "lib/std" --include="*.md" --include="*.ct" --include="*.sh" --include="*.yml" --include="*.py" .`
-共 9 处，全部在文档里，`tools/`、CI 与源码零命中：
+| # | 位置 | 处理结果 |
+| --- | --- | --- |
+| 1 | `README.md:18`（现行 §1） | 已改为 `lib/core`，并压缩迁移史 |
+| 2 | `README.md:274`（现行 §5.4） | 已改为 `lib/core/Vec.h.ct` |
+| 3 | `README.md:311`（现行 §5.4） | `CT_STD_DIR`（历史）→ `CT_CORE_DIR`，路径改 `lib/core/` |
+| 4 | `README.md:312`（现行 §5.4） | `../lib/std/`（历史）→ `../lib/core/` |
+| 5 | `README.md:436`（现行 §7） | 已改为 `lib/core/Vec.h.ct` |
+| 6 | `README.md:468`（§10.1） | 历史句，保留并标注（历史） |
+| 7 | `README.md:499`（§10.1） | 历史句，保留并标注（历史） |
+| 8 | `README.md:598`（§11） | 已改为 `lib/core` 内置层 |
+| 9 | `std/README.md:27` | 已改为 `lib/core/` |
 
-| # | 位置 | 原文要点 | 改名前 | 改名后 |
-| --- | --- | --- | --- | --- |
-| 1 | `README.md:18` | 内置层位置 `lib/std/Vec.h.ct` | 现状 | `lib/core/Vec.h.ct` |
-| 2 | `README.md:274` | 内置层提供 `Vec` | 现状 | 同 #1 |
-| 3 | `README.md:311` | 编译器查找路径 `CT_STD_DIR`、`lib/std/` | 现状 | 路径改 `lib/core/`；**环境变量名以语言仓为准** |
-| 4 | `README.md:312` | 输入文件旁 `../lib/std/` | 现状 | `../lib/core/` |
-| 5 | `README.md:436` | 同 #1 的排查提示 | 现状 | 同 #1 |
-| 6 | `README.md:468` | 0.30.0 起内置层 | 现状 | 同 #1 |
-| 7 | `README.md:499` | 历史句「0.30.0 之前不存在 `lib/std/`」 | **保留**（史实） | 不改，必要时加「现为 `lib/core/`」 |
-| 8 | `README.md:598` | 命名规范适用范围「`lib/std` 内置层」 | 现状 | `lib/core` 内置层 |
-| 9 | `std/README.md:27` | 内置层位置 | 现状 | 同 #1 |
+### 4.2 执行记录
 
-### 4.2 改名触发后的机械步骤
-
-1. 重新跑 §4.1 的 grep（行号会漂移，以命中内容为准，不用旧行号）。
-2. 只替换指向「当前内建层」的 8 处；#7 历史句保留，必要时补注。
-3. 向语言仓确认 `CT_STD_DIR` 是否随目录改名（`CT_CORE_DIR`？），未确认前不动该变量名。
-4. 跑 `bash tools/check.sh all` 与 `ct pkg check .`。
-5. 文档变更需要新 tag：按 issue 0004 的落点并进 `0.20.0`；若改名晚于该版本，则单独开 MINOR。
-6. 更新 `ct-pkg/index`（由维护者跑 `tools/refresh-index.sh`），并确认 `ct index verify` 绿。
+1. 以内容为准重跑旧路径（历史）grep，行号已漂移，逐条按内容定位。
+2. 现状句全部替换；历史句保留原文并加「（历史）」。
+3. `CT_STD_DIR`（历史）已按语言仓 DOC-87 改为 `CT_CORE_DIR`。
+4. 本批为纯文档清理，不 bump 版本；`requires` 的调整随 0.20.2 的兼容修复一起做（issue 0009）。
 
 ## 5. 验收判据
 
