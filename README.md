@@ -31,13 +31,13 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.20.1
+version = 0.20.2
 licence = MIT
 requires = ct >= 0.67.0
 ldflags = -lm
 ```
 
-平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（macOS arm64 + Ubuntu 24.04/gcc13，ct 0.67.0）。
+平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（macOS arm64 + Ubuntu 24.04/gcc13；ct 0.67–1.1 已验证，ct 1.2.0 由 0.20.2 起支持）。
 
 `requires` 只告警、不拒装；`ldflags` 里的 `-lm` 给 `std::math` 用，在 libm 已并入 libc 的平台上
 是空操作。
@@ -81,7 +81,7 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 
 ### 当前发布状态
 
-`0.20.1` 是当前包版本（门禁 PATCH 修复，按 V-7 不打 tag）；`0.20.0` 是当前发布 tag（`v0-PH-16`：`std::str::CharStr` 改名，破坏性变更）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.20.2` 是当前包版本（ct 1.2 strict 边界兼容修复，按 V-7 不打 tag）；`0.20.0` 是当前发布 tag（`v0-PH-16`：`std::str::CharStr` 改名，破坏性变更）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -162,7 +162,7 @@ int main(void)
 file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
-接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 0.67.0**（只承诺在这一版上验证；资源对象的 `.h.ct` shim 从 0.64.0 起，`Drop` / `own` 工厂的 0.48 / 0.49 已覆盖）；字面量接收者
+接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 0.67.0**（0.67–1.1 已验证，1.2 由 `0.20.2` 起支持；资源对象的 `.h.ct` shim 从 0.64.0 起，`Drop` / `own` 工厂的 0.48 / 0.49 已覆盖）；字面量接收者
 `"abc".length()` 从 0.20.0 起可用，低于 0.67.0 的编译器不满足 `ct.pkg` 的 `requires`。
 
 ## 4. API 全表（按宿主分组）
@@ -424,10 +424,10 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 0.67.0**：本包只承诺在 0.67.0 上验证。功能前提比它低：`.h.ct` 单元自己的
+- **编译器下限 0.67.0**：0.67–1.1 已验证，ct 1.2.0 由 `0.20.2` 起支持。功能前提比它低：`.h.ct` 单元自己的
   `<base>.shim.h`（自动进公开头与 `-I`）从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0；0.49.0 实测在 `.h.ct` shim 上失败。因为 0.64–0.66 没有实测，`requires`
-  只写到已验证的 0.67.0。历史下限：`pub type IoFile` 别名 0.20.3、字面量接收者 0.20.0、内置
+  已验证到 1.2.0（0.20.2 起）；历史下限：`pub type IoFile` 别名 0.20.3、字面量接收者 0.20.0、内置
   容器 0.30.0。低于 0.67.0 的编译器不满足 `requires`（只告警，不代表能编过）。
 - **`char *` 方法名全局共享**：新增 trait 必须避开 51 个已有名字（§4.2）。
 - **`const` 不参与类型键**：字面量能直接当 `CharStr` 接收者，因为该 trait 没有写接收者的方法。
@@ -439,6 +439,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
+| `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.0 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；issue 0009。 |
 | `0.20.1` | 无 tag（fix，V-7） | **门禁 PATCH 修复**：`g8` 接受未打 tag 的 PATCH，`g6` 去掉 `0.19.x` 硬编码；见 issue 0006 / D-004。 |
 | `0.20.0` | 已打 `v0.20.0` | **`v0-PH-16` 改名（BREAKING）**：`std::str::String` → `std::str::CharStr`，单元改为 `CharStr.m.ct` / `CharStr.shim.h`；方法名与 C 符号 `std_str_*` 不变，不留兼容别名。 |
 | `0.19.0` | 已打 `v0.19.0` | **官方包身份归一**：`publisher = ct`，规范名 `ct/std`；版本 0.19.0，API 无变化。 |

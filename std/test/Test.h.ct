@@ -11,7 +11,7 @@
  * otherwise the compiler reports `struct 'Test' uses undefined trait 'TestOps'`.
  *
  * Assertion macros cannot cross a unit boundary, so the module exposes real
- * methods: every check counts itself and reports a failure on stderr, and
+ * methods: every check counts itself and reports a failure on stdout, and
  * `report` returns the exit status the caller should use.
  *
  * A heap-allocated `Test` must not be dispatched through before its vptr is set:
@@ -21,10 +21,19 @@
  * License: MIT (see LICENSE).
  */
 
-#include <stdio.h>
-#include <string.h>
+import std::io::Stdout;
+import std::num::Num;
 
 namespace std::test;
+
+int str_equal(const char *a, const char *b)
+{
+    int i = 0;
+    if (!a) a = "";
+    if (!b) b = "";
+    while (a[i] && b[i] && a[i] == b[i]) i++;
+    return a[i] == b[i];
+}
 
 pub trait TestOps {
     void init();
@@ -51,7 +60,8 @@ impl TestOps for Test {
         self->checks++;
         if (!cond) {
             self->failures++;
-            fprintf(stderr, "FAIL: %s\n", msg ? msg : "(no message)");
+            std::io::Stdout.write("FAIL: ");
+            std::io::Stdout.write_line(msg ? msg : "(no message)");
             return 0;
         }
         return 1;
@@ -62,8 +72,17 @@ impl TestOps for Test {
         self->checks++;
         if (got != want) {
             self->failures++;
-            fprintf(stderr, "FAIL: %s (got %d, want %d)\n",
-                    msg ? msg : "(no message)", got, want);
+            char got_buf[32];
+            char want_buf[32];
+            got.to_str(got_buf, 32);
+            want.to_str(want_buf, 32);
+            std::io::Stdout.write("FAIL: ");
+            std::io::Stdout.write(msg ? msg : "(no message)");
+            std::io::Stdout.write(" (got ");
+            std::io::Stdout.write(got_buf);
+            std::io::Stdout.write(", want ");
+            std::io::Stdout.write(want_buf);
+            std::io::Stdout.write_line(")");
             return 0;
         }
         return 1;
@@ -74,10 +93,15 @@ impl TestOps for Test {
         self->checks++;
         if (!got) got = "";
         if (!want) want = "";
-        if (strcmp(got, want) != 0) {
+        if (!str_equal(got, want)) {
             self->failures++;
-            fprintf(stderr, "FAIL: %s (got '%s', want '%s')\n",
-                    msg ? msg : "(no message)", got, want);
+            std::io::Stdout.write("FAIL: ");
+            std::io::Stdout.write(msg ? msg : "(no message)");
+            std::io::Stdout.write(" (got '");
+            std::io::Stdout.write(got);
+            std::io::Stdout.write("', want '");
+            std::io::Stdout.write(want);
+            std::io::Stdout.write_line("')");
             return 0;
         }
         return 1;
@@ -85,8 +109,14 @@ impl TestOps for Test {
 
     int report()
     {
-        /* `fprintf(stdout, ...)` keeps the call explicit about its stream. */
-        fprintf(stdout, "%d checks, %d failures\n", self->checks, self->failures);
+        char checks_buf[32];
+        char failures_buf[32];
+        self->checks.to_str(checks_buf, 32);
+        self->failures.to_str(failures_buf, 32);
+        std::io::Stdout.write(checks_buf);
+        std::io::Stdout.write(" checks, ");
+        std::io::Stdout.write(failures_buf);
+        std::io::Stdout.write_line(" failures");
         if (self->failures == 0) return 0;
         return 1;
     }

@@ -4,7 +4,8 @@
 （`reset` 回收副块，`free_all` 连第一块一起放）。
 
 这是 **CT 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
-[`Arena.h.ct`](Arena.h.ct) 里，没有 `.m.ct`、没有 shim。
+[`Arena.h.ct`](Arena.h.ct) 里；`malloc` / `free` 由 [`Raw.m.ct`](Raw.m.ct) 承载，
+`Arena.h.ct` 不直连 libc，也没有 shim。
 
 ## 1. 定位与边界
 
@@ -16,11 +17,12 @@
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<stdlib.h>`（`malloc` / `free`）；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 C 的 `<stdlib.h>`（`malloc` / `free`，由 `Raw.m.ct` 承载，`Arena.h.ct` 不直连 libc）；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
 
 | 文件 | 内容 |
 | --- | --- |
 | `Arena.h.ct` | `ArenaOps` 一个 `pub trait`、`Arena` 一个 `pub struct ... use`、一个 `impl` |
+| `Raw.m.ct` | `Raw` 映射单元：唯一 `#include <stdlib.h>`，提供 `malloc` / `free` |
 
 `ARENA_ALIGN` 是 `.h.ct` 里的 `#define`，只落在本单元生成的 `.c`，不在导出的 `Arena.h` 里。
 

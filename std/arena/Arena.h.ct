@@ -24,7 +24,7 @@
  * License: MIT (see LICENSE).
  */
 
-#include <stdlib.h>
+import std::arena::Raw;
 
 namespace std::arena;
 
@@ -54,7 +54,7 @@ impl ArenaOps for Arena {
         self->next = 0;
         self->used = 0;
         self->cap = block;
-        self->mem = malloc((size_t)block);
+        self->mem = std::arena::Raw.malloc(block);
         if (!self->mem) {
             self->cap = 0;
             return -1;
@@ -78,16 +78,16 @@ impl ArenaOps for Arena {
         }
         /* The request does not fit the current block: start another one that is
            at least as large as this request, and link it after the first. */
-        b = malloc(sizeof(struct Arena));
+        b = std::arena::Raw.malloc(sizeof(struct Arena));
         if (!b) return 0;
         b->cap = need > self->cap ? need : self->cap;
         b->used = need;
-        b->mem = malloc((size_t)b->cap);
+        b->mem = std::arena::Raw.malloc(b->cap);
         b->next = 0;
         if (!b->mem) {
             b->cap = 0;
             b->used = 0;
-            free(b);
+            std::arena::Raw.free(b);
             return 0;
         }
         b->next = self->next;
@@ -104,8 +104,8 @@ impl ArenaOps for Arena {
         b = self->next;
         while (b) {
             nx = b->next;
-            free(b->mem);
-            free(b);
+            std::arena::Raw.free(b->mem);
+            std::arena::Raw.free(b);
             b = nx;
         }
         self->next = 0;
@@ -116,7 +116,7 @@ impl ArenaOps for Arena {
     void free_all()
     {
         self->reset();
-        free(self->mem);
+        std::arena::Raw.free(self->mem);
         self->mem = 0;
         self->cap = 0;
     }

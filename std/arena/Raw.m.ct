@@ -1,0 +1,18 @@
+/* Raw.m.ct - the allocator escape hatch for std::arena.
+ *
+ * Arena.h.ct is a strict .h.ct unit and must not include libc headers; this
+ * mapping unit owns the only <stdlib.h> include for the module.
+ */
+#include <stdlib.h>
+
+namespace std::arena;
+
+pub trait Raw {
+    void *malloc(int n);
+    void free(void *p);
+}
+
+map trait Raw for namespace std::arena {
+    malloc(n) -> malloc((size_t)n);
+    free(p) -> free(p);
+}

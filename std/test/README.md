@@ -1,6 +1,6 @@
 # `std::test` — 断言计数器（`Test`）
 
-一个极小的断言工具：每次 `check*` 自增计数，失败时往 stderr 打一行 `FAIL: ...`，
+一个极小的断言工具：每次 `check*` 自增计数，失败时往 stdout 打一行 `FAIL: ...`，
 `report()` 打印汇总并返回进程状态码。
 
 这是 **CT 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
@@ -16,7 +16,7 @@
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<stdio.h>` / `<string.h>`；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 `std::io` / `std::num`（不再直连 C 的 `<stdio.h>` / `<string.h>`）；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -88,10 +88,10 @@ int main(void)
 | `init()` | `void init()` | 把 `checks` / `failures` 归零；**契约上的第一步** |
 | `check_true(cond, msg)` | `int check_true(int cond, const char *msg)` | 计一次；`cond` 非零返回 1，否则记失败、打 `FAIL`、返回 0 |
 | `check_eq_int(got, want, msg)` | `int check_eq_int(int got, int want, const char *msg)` | 计一次；相等返回 1，否则记失败、打 `FAIL`、返回 0 |
-| `check_eq_str(got, want, msg)` | `int check_eq_str(const char *got, const char *want, const char *msg)` | `strcmp` 比较；`NULL` 当 `""`；返回 1 / 0 |
+| `check_eq_str(got, want, msg)` | `int check_eq_str(const char *got, const char *want, const char *msg)` | 逐字节比较；`NULL` 当 `""`；返回 1 / 0 |
 | `report()` | `int report()` | 向 stdout 打印 `<n> checks, <m> failures`；`m == 0` 返回 0，否则 1 |
 
-失败的输出形态（每条一行，写 stderr）：
+失败的输出形态（每条一行，写 stdout）：
 
 ```text
 FAIL: <msg>
@@ -189,15 +189,10 @@ int main(void)
 stdout：
 
 ```text
-4 checks, 3 failures
-```
-
-stderr：
-
-```text
 FAIL: intentional failure
 FAIL: intentional int mismatch (got 1, want 2)
 FAIL: intentional string mismatch (got 'a', want 'b')
+4 checks, 3 failures
 ```
 
 退出码是 1。三种断言的输出格式都能在这里看到：`check_true` 只有消息，两个相等断言附带
@@ -223,13 +218,8 @@ int main(void)
 输出：
 
 ```text
-1 checks, 1 failures
-```
-
-stderr：
-
-```text
 FAIL: this fails
+1 checks, 1 failures
 ```
 
 **退出码是 0。** `report()` 本身返回 1，但这里丢掉了它。CI 只看退出码，会把这段当成通过。
@@ -301,10 +291,10 @@ main.ct:8:1: error: no method 'nope' for type 'struct std_test_Test *'
 见 5.4：断言失败，但 `main` 返回 0，CI 会把失败当成通过。正确写法是
 `return tp->report();`。
 
-### 7.4 只读 stdout
+### 7.4 不要丢弃 stdout
 
-失败详情写 stderr。把 stderr 丢进 `/dev/null` 就只剩 `N checks, M failures`，看不到是哪条
-断言失败。gate 同时检查 stdout 与 stderr。
+失败详情与汇总都写 stdout。把 stdout 丢掉会只剩退出码，看不到是哪条断言失败；gate 依赖
+stdout 里的 `FAIL:` 行与 `N checks, M failures` 汇总。
 
 ## 8. 限制与未支持
 
@@ -312,7 +302,7 @@ main.ct:8:1: error: no method 'nope' for type 'struct std_test_Test *'
 - **断言不中断**：失败只记数并返回 0；需要停止就自己判断返回值。
 - **只比较 `int` 与 C 字符串**：没有浮点容差、没有结构体 / 指针相等、没有数组比较。
 - **`check_eq_str` 按字节比较**：对 UTF-8 只是逐字节；`NULL` 与 `""` 被判为相等。
-- **`FAIL` 写 stderr，汇总写 stdout**：只看 stdout 会漏掉失败详情。
+- **`FAIL` 与汇总都写 stdout**：重定向时不要丢掉它，否则只剩退出码。
 - **不分配内存**：`msg` 与字符串实参只在调用期间被读，不被保存。
 - **布局是公开的**：64 位下 `sizeof(Test) == 16`（8 字节字段 + 8 字节 vptr），vptr
   （`__testops_vptr`）出现在导出的 `Test.h` 里。
@@ -323,7 +313,7 @@ main.ct:8:1: error: no method 'nope' for type 'struct std_test_Test *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
-| `0.1.0` | 未打 tag、未发布 | 当前版本。文档重写：教程并入本 README，删除 `tutorial.md`；修正「汇编写 stdout」为「汇总写 stdout」；API 未变。 |
+| `0.1.0` | 未打 tag、未发布 | 当前版本。文档重写：教程并入本 README，删除 `tutorial.md`；修正输出流说明（失败与汇总都写 stdout）；API 未变。 |
 
 编译器下限 `ct >= 0.67.0`。本文所有程序都有对应夹具，由 `bash tests/run.sh` 在 ct v0.67.0 上跑过；字面量接收者写法从
 0.20.0 起可用。

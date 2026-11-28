@@ -166,7 +166,7 @@ impl FileDesc {
     pub FileDesc *send(const char *data, int n)
     {
         if (self) std_io_desc_send(self->fd, data, n);
-        return self;
+        return (FileDesc *)self;
     }
 
     /* recv(2): returns the receiver; the byte count goes through `count`
@@ -175,10 +175,10 @@ impl FileDesc {
     {
         if (!self) {
             if (count) *count = -1;
-            return self;
+            return (FileDesc *)self;
         }
         if (count) *count = std_io_desc_receive(self->fd, buf, cap);
-        return self;
+        return (FileDesc *)self;
     }
 }
 

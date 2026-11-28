@@ -147,7 +147,7 @@ for dir in tests/*/; do
                 dir_ok=0
                 detail="$detail
     $base: the failing fixture exited 0"
-            elif [ "$(grep -c '^FAIL:' "$out/$base.stderr")" != "3" ]; then
+            elif [ "$(cat "$out/$base.stdout" "$out/$base.stderr" | grep -c '^FAIL:')" != "3" ]; then
                 dir_ok=0
                 detail="$detail
     $base: $(cat "$out/$base.stderr")"

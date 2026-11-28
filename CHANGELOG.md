@@ -1,6 +1,13 @@
-applies-to: v0.20.1
+applies-to: v0.20.2
 
 # Changelog
+
+## 0.20.2 — 2026-11-29
+
+ct 1.2.0 strict C 边界兼容（issue 0009）：`Test.h.ct` / `Arena.h.ct` 不再
+直接 include libc，`Test` 改用 `std::io` / `std::num`，`Arena` 新增
+`Raw.m.ct` 承载 `malloc` / `free`；`FileDesc` 的 `self` 返回加显式转换。
+默认 strict 下测试全绿。无 tag（fix，V-7）。
 
 ## 0.20.1 — 2026-11-21
 

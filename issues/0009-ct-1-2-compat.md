@@ -88,3 +88,30 @@ int main(void) { Arena a = {}; return 0; }
 | --- | --- |
 | 「只有 `arena` 这一个 `.h.ct` 自有类型命中」 | 还有 `std/test/Test.h.ct`；JSON 不 import 它，所以未暴露 |
 | 「不受影响：`str` / `io` / `num` / `math`」 | `io` 的 `FileDesc` 在 1.2.0 上有独立编译错误（`return self;`），与边界无关 |
+
+## 8. 处置（DEV，2026-11-29）
+
+按 §4 三处修复，未新建 shim：
+
+- `std/test/Test.h.ct`：删除 `<stdio.h>` / `<string.h>`；`fprintf` 改为
+  `std::io::Stdout` 的 `write` / `write_line`，整数用 `std::num` 的 `to_str`；
+  字符串相等改为本单元逐字节比较。失败详情与汇总都写 stdout。
+- `std/arena/Arena.h.ct`：删除 `<stdlib.h>`；新增 `std/arena/Raw.m.ct`
+  承载唯一 include 与 `malloc` / `free`，Arena 改调 `std::arena::Raw`。
+- `std/io/FileDesc.h.ct`：三处 `return self;` 改为 `return (FileDesc *)self;`。
+- `tests/run.sh` 的负例改为从 stdout+stderr 合并统计 `FAIL:` 行，适配新的输出流。
+
+验证：
+
+```console
+$ ct --version
+ct v1.2.0
+$ bash tests/run.sh | tail -1
+std: 25 passed, 0 failed
+$ ct pkg check .
+ok: 4 criteria
+$ grep -rn '^#include' std/*/*.h.ct | wc -l
+0
+```
+
+版本落 `0.20.2`；fix 无 tag（V-7）。
