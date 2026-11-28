@@ -1,6 +1,6 @@
 ---
 id: 0009
-status: open
+status: verified
 ---
 
 # Issue 0009：ct 1.2.0 的 strict 边界与 `self` 返回使 0.20.x 不可用
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0009 |
-| 状态 | **open**（P0；待 DEV 实现，落 `0.20.2`） |
+| 状态 | **verified**（REV 复核通过，2026-11-29；`0.20.2`，fix 无 tag） |
 | 类型 | 兼容性缺陷（编译器 1.2.0） |
 | 版本落点 | `0.20.2`（PATCH，一次 fix） |
 | 来源 | `ct/json` 提案 `docs/proposals/2026-11-29-std-arena-strict-boundary.md`（CF 渠道）+ 本仓独立复测 |
@@ -115,3 +115,22 @@ $ grep -rn '^#include' std/*/*.h.ct | wc -l
 ```
 
 版本落 `0.20.2`；fix 无 tag（V-7）。
+
+
+## 9. 复核（REV，2026-11-29）
+
+修复提交：`1b2e0cc`（`fix(std): 0009 support ct 1.2 strict C boundary`）。
+版本 `0.20.2`，按 V-7 不建 `v0.20.2` tag。
+
+| # | 命令 | 原始输出 | 退出码 |
+| --- | --- | --- | --- |
+| 1 | `ct --version` | `ct v1.2.0` | 0 |
+| 2 | `bash tests/run.sh \| tail -1` | `std: 25 passed, 0 failed` | 0 |
+| 3 | `ct pkg check .` | `ok: 4 criteria` | 0 |
+| 4 | `grep -rn '^#include' std/*/*.h.ct \| wc -l` | `0` | 0 |
+| 5 | `git show --name-status 1b2e0cc` | 不含 `*.shim.h` | 0 |
+| 6 | 隔离 `CT_HOME` 下 `ct get file:///…` + `ct build main.ct` | `resolved ct/std 0.20.2`；`build_rc=0`；`run_rc=0`；`1 checks, 0 failures` | 0 |
+
+本地门禁 `g1`–`g8` 全部通过；`g0` / `g9` 因规范来源
+`/Users/samxx/trae-ws/.ai-engineering/bin/sync-agents.sh` 不存在而无法运行，
+属环境缺失，不是本次代码改动引入。复核未改版本、未移动 tag。
