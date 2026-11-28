@@ -429,7 +429,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 | 门禁入口 | `bash tools/check.sh all`（g0–g9；PH-8 逐项实现） |
 | 文档 snippet | `docs/snippets/`（PH-8 T4 起使用） |
 | Issue 台账 | `issues/<id>.md`；存量 4 份按 D-001 豁免 front-matter，新 issue 按 5.4 |
-| 决策记录 | `docs/decisions/D-001-spec-adoption-legacy-exemption.md`、`D-002-scope-iso-c-posix.md`、`docs/design/decision-resource-ownership.md` |
+| 决策记录 | `docs/decisions/D-001-spec-adoption-legacy-exemption.md`、`D-002-scope-iso-c-posix.md`、`D-003-charstr-phase-16.md`、`D-004-019-identity-release-exception.md`、`D-005-phase-version-convergence.md`、`docs/design/decision-resource-ownership.md` |
 | 版本落点 | `ct.pkg` 的 `version =`；`README.md` 的 `ct.pkg` 代码块、当前发布状态、版本表；`docs/planning/roadmap.md` 的「当前版本」（6.7） |
 | 偏离项 | 见 0.3：存量豁免、版本偏移已收敛（D-005） |
 
