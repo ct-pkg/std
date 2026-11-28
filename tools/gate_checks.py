@@ -102,7 +102,12 @@ class Gate:
         cards = sorted(glob.glob(self.path("docs/phases/v0-PH-*/card.md")))
         if v and cards:
             ns = [int(re.search(r"v0-PH-(\d+)", c).group(1)) for c in cards]
-            if not any(re.match(rf"0\.{n + 4}\.\d+$", v) for n in ns):
+            for n in ns:
+                if 17 <= n <= 20:
+                    self.fail(f"v0-PH-{n} is a reserved empty phase number (D-005)")
+            def expected_minor(n):
+                return n + 4 if n <= 16 else n
+            if not any(re.match(rf"0\.{expected_minor(n)}\.\d+$", v) for n in ns):
                 self.fail(f"version {v} does not match any open/closed phase")
 
     def version(self):

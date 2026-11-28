@@ -32,15 +32,26 @@ expect_pass() {
     fi
     case_no=$((case_no + 1))
 }
-tag_base() {
-    python3 - "$base/r" <<'PY'
-import sys
-r=sys.argv[1]
-for rel in ('ct.pkg','README.md','docs/planning/roadmap.md'):
-    p=r+'/'+rel
-    s=open(p).read().replace('0.20.1','0.20.0')
-    open(p,'w').write(s)
+set_version() {
+    python3 - "$base/r" "$1" <<'PY'
+import sys, re
+r, target = sys.argv[1], sys.argv[2]
+p = r + '/ct.pkg'
+s = open(p).read()
+m = re.search(r'^version\s*=\s*(\S+)', s, re.M)
+cur = m.group(1)
+s = s.replace('version = ' + cur, 'version = ' + target)
+open(p, 'w').write(s)
+for rel in ('README.md', 'docs/planning/roadmap.md'):
+    p = r + '/' + rel
+    s = open(p).read().replace('version = ' + cur, 'version = ' + target)
+    if '`' + target + '`' not in s:
+        s += '\n`' + target + '`\n'
+    open(p, 'w').write(s)
 PY
+}
+tag_base() {
+    set_version 0.20.0
     ( cd "$base/r" && git init -q && git config user.email t@example.invalid && git config user.name t \
       && git add -A && git commit -qm base && git tag -a v0.20.0 -m base )
 }
@@ -64,6 +75,23 @@ copy; printf -- '---\nstatus: done\n---\n# bad\n' > "$base/r/issues/9999-new.md"
 copy; printf 'applies-to: v0.11.0\n\n# secret\n' > "$base/r/docs/secret.md"; echo 'AKIAABCDEFGHIJKLMNOP' >> "$base/r/docs/secret.md"; expect_fail g7 "secret-like string"
 copy; mut ct.pkg bad-version; expect_fail g8 "version mismatch"
 
+# D-005: historical cards use n+4; v0-PH-21 onward use n; 17-20 are empty.
+copy; mkdir -p "$base/r/docs/phases/v0-PH-21"; touch "$base/r/docs/phases/v0-PH-21/card.md"
+set_version 0.21.0
+expect_pass g6 "D-005 PH-21 uses minor 21"
+
+copy; mkdir -p "$base/r/docs/phases/v0-PH-21"; touch "$base/r/docs/phases/v0-PH-21/card.md"
+set_version 0.25.0
+expect_fail g6 "D-005 PH-21 rejects old offset"
+
+copy; mkdir -p "$base/r/docs/phases/v0-PH-17"; touch "$base/r/docs/phases/v0-PH-17/card.md"
+expect_fail g6 "D-005 reserved PH-17"
+
+copy
+find "$base/r/docs/phases" -mindepth 1 -maxdepth 1 -type d ! -name 'v0-PH-16' -exec rm -rf {} +
+set_version 0.16.0
+expect_fail g6 "historical PH-16 rejects converged offset"
+
 # A release tag may trail docs-only bookkeeping, but not code changes.
 copy; tag_base
 printf '\nbookkeeping\n' >> "$base/r/docs/backlog.md"
@@ -78,14 +106,7 @@ expect_fail g8 "code change after release tag"
 # A fix release has no tag of its own (V-7); the last phase tag must still
 # be an ancestor and the current version must be its PATCH bump.
 copy; tag_base
-python3 - "$base/r" <<'PY'
-import sys
-r=sys.argv[1]
-p=r+'/ct.pkg'; s=open(p).read().replace('version = 0.20.0','version = 0.20.1'); open(p,'w').write(s)
-for rel in ('README.md','docs/planning/roadmap.md'):
-    with open(r+'/'+rel,'a') as f: f.write('\n`0.20.1`\n')
-p=r+'/README.md'; s=open(p).read().replace('version = 0.20.0','version = 0.20.1'); open(p,'w').write(s)
-PY
+set_version 0.20.1
 ( cd "$base/r" && git add ct.pkg README.md docs/planning/roadmap.md && git commit -qm patch )
 expect_pass g8 "untagged patch after phase tag"
 
