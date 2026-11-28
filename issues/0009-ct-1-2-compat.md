@@ -1,0 +1,90 @@
+---
+id: 0009
+status: open
+---
+
+# Issue 0009：ct 1.2.0 的 strict 边界与 `self` 返回使 0.20.x 不可用
+
+| 项 | 值 |
+| --- | --- |
+| 编号 | 0009 |
+| 状态 | **open**（P0；待 DEV 实现，落 `0.20.2`） |
+| 类型 | 兼容性缺陷（编译器 1.2.0） |
+| 版本落点 | `0.20.2`（PATCH，一次 fix） |
+| 来源 | `ct/json` 提案 `docs/proposals/2026-11-29-std-arena-strict-boundary.md`（CF 渠道）+ 本仓独立复测 |
+| 提出日期 | 2026-11-29 |
+
+## 1. 现象
+
+ct v1.2.0 默认 `--c-boundary=strict`，本包 0.20.1 在 25 个测试套件中 **22 个编译失败**，根因两类：
+
+```text
+std/arena/Arena.h.ct:27:1: error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+std/test/Test.h.ct:24:1:  error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+std/io/FileDesc.h.ct:169:16: error: return: expected 'struct std_io_FileDesc *', got 'struct std_io_FileDesc'
+```
+
+第二类与 C 边界无关：1.2.0 在返回位置把 `self` 判为值类型；`return self;` 三处（`FileDesc.h.ct:169/178/181`）全部报错。实测 `return (FileDesc *)self;` 可通过且生成 C 是空转换。
+
+## 2. 复现
+
+```text
+$ ct --version
+ct v1.2.0
+$ bash tests/run.sh | tail -1
+std: 3 passed, 22 failed
+```
+
+最小消费方（与提案一致）：
+
+```text
+import std::arena::Arena;
+int main(void) { Arena a = {}; return 0; }
+→ <store>/std/arena/Arena.h.ct:27:1: error: a strict C boundary forbids '#include'
+```
+
+红证基线：`v0.20.1` 的工作树；编译器 `ct v1.2.0`；命令与原始输出如上。
+
+## 3. 范围（三处，缺一仍挂）
+
+| 文件 | 直接调用 | 归属问题 |
+| --- | --- | --- |
+| `std/test/Test.h.ct` | `fprintf`、`strcmp`、`#include <stdio.h>` / `<string.h>` | 边界 |
+| `std/arena/Arena.h.ct` | `malloc`、`free`、`#include <stdlib.h>` | 边界 |
+| `std/io/FileDesc.h.ct` | `return self;` ×3 | 1.2 返回类型判定 |
+
+## 4. 修法（按本仓分层原则，不建任何 shim）
+
+| 位置 | 改法 |
+| --- | --- |
+| `std/test/Test.h.ct` | 去掉 include；`fprintf` 改 `std::num` 的 `to_str` + `std::io` 的 `write` / `write_line`；`strcmp` 改 `CharStr.compare` |
+| `std/arena/Arena.h.ct` | 去掉 include；`malloc` / `free` 改调同模块新单元 `std/arena/Raw.m.ct`（`#include <stdlib.h>` 写在该 `.m.ct` 前导） |
+| `std/io/FileDesc.h.ct` | `return self;` → `return (FileDesc *)self;` |
+
+硬约束：`.h.ct` 不直连 libc；**不得为 `.h.ct` 新建空 shim**；shim 只承载真实 C 声明。
+
+不采用：`c-boundary = allow` / `--c-boundary=allow`。它只是把 strict 关掉，会让包在默认配置下继续不可用。
+
+## 5. 验收
+
+| # | 判据 | 命令 | 阈值 |
+| --- | --- | --- | --- |
+| 1 | 默认 strict 下全绿 | `bash tests/run.sh` | `25 passed, 0 failed` |
+| 2 | 包清单 | `ct pkg check .` | `ok: 4 criteria` |
+| 3 | 无新增 shim | `git diff --name-only` | 不含 `*.shim.h` |
+| 4 | `.h.ct` 无 include | `grep -n "^#include" std/*/*.h.ct` | 0 命中 |
+| 5 | 全门禁 | `bash tools/check.sh all` | 除 g9（规范仓迁移，另案）外全绿 |
+| 6 | 消费者路径 | 隔离 `CT_HOME` 下 `ct get` + `ct build` 最小程序 | 退出 0 |
+
+## 6. 发布与后续
+
+- 落 `0.20.2`，发版说明写明「0.20.0 / 0.20.1 在 ct 1.2.0 上不可用」。
+- 发版后同步 ct 侧 pin 表（当前 pin 只有 `0.20.0`）。
+- 文档口径：`requires = ct >= 0.67.0` 保留，但 README 的「只承诺 0.67.0 验证」改为「0.67–1.1 已验证；1.2 由 0.20.2 起支持」。
+
+## 7. 对提案的两处回正
+
+| 提案原文 | 事实 |
+| --- | --- |
+| 「只有 `arena` 这一个 `.h.ct` 自有类型命中」 | 还有 `std/test/Test.h.ct`；JSON 不 import 它，所以未暴露 |
+| 「不受影响：`str` / `io` / `num` / `math`」 | `io` 的 `FileDesc` 在 1.2.0 上有独立编译错误（`return self;`），与边界无关 |
