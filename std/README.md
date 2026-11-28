@@ -21,8 +21,19 @@
 | `std::wchar` | `std::wchar::Wchar` | [wchar/README.md](wchar/README.md) |
 | `std::time` | `std::time::Time` / `Timer` | [time/README.md](time/README.md) |
 | `std::net` | `std::net::Socket`（`FileDesc` 别名） | [net/README.md](net/README.md) |
+| `std::mmap` | `std::mmap::Mmap` | 内部模块，不承诺 API |
+| `std::poll` | `std::poll::Poll` | 内部模块，不承诺 API |
+| `std::posix` | `std::posix::Posix` | 内部模块，不承诺 API |
+| `std::thread` | `std::thread::Thread` | 内部模块，不承诺 API |
 
-十六个模块的教程都已并入各自的 README，包内不再有独立的 `tutorial.md`。
+二十个模块中，十六个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
+随包交付、有夹具，但不承诺 API 稳定性，也不提供 README。package 内不再有独立的 `tutorial.md`。
 
-容器不在本包：`Vec<T>` / `Map<K,V>` 自 ct 0.30.0 起是编译器的内置层（`lib/std/Vec.h.ct`，
-自动加载、不需要 import）。本包 0.3.0 删掉了与它们重名的 `std::vec` / `std::map`。
+容器不在本包：`Vec<T>` / `Map<K,V>` / `MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
+随编译器预解析、不需要 import；std 不重复定义这些类型，也不在 `Str` 上加方法层。
+
+两条分工：
+
+- **类型与所有权**：`String` / `Str` / `U16String` / `U16Str` 在内建层 `lib/core`；`std::utf8`
+  只做 `char *` 的 UTF-8 解码/编码，不定义类型。
+- **stdout**：普通打印用 `Str.println()`；`std::io::Stdout` 只用于流与文件句柄。

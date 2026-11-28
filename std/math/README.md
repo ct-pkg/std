@@ -23,7 +23,7 @@ namespace 入口已删除，`math/Math.m.ct` 已物理移除。
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<math.h>` / `<stdio.h>` / `<stdlib.h>`；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 C 的 `<math.h>` / `<stdio.h>` / `<stdlib.h>`；`ct.pkg` 的约束是 `requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

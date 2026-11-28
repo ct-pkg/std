@@ -17,7 +17,7 @@
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<stdlib.h>`（`malloc` / `free`，由 `Raw.m.ct` 承载，`Arena.h.ct` 不直连 libc）；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 C 的 `<stdlib.h>`（`malloc` / `free`，由 `Raw.m.ct` 承载，`Arena.h.ct` 不直连 libc）；`ct.pkg` 的约束是 `requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

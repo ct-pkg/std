@@ -19,7 +19,7 @@
 ## 2. 依赖与安装
 
 依赖 `<unistd.h>` / `<signal.h>` / `<sys/wait.h>` / `<stdio.h>` / `<stdlib.h>`；
-`requires ct >= 0.67.0`。
+`requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

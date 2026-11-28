@@ -20,7 +20,7 @@
 
 ## 2. 依赖与安装
 
-依赖 `<time.h>` / `<signal.h>` / `<sys/time.h>` / `<unistd.h>`；`requires ct >= 0.67.0`。
+依赖 `<time.h>` / `<signal.h>` / `<sys/time.h>` / `<unistd.h>`；`requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

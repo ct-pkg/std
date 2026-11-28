@@ -17,7 +17,7 @@
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<wchar.h>` / `<stdlib.h>`；`requires ct >= 0.67.0`。
+依赖 C 的 `<wchar.h>` / `<stdlib.h>`；`requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

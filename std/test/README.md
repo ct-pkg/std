@@ -16,7 +16,7 @@
 
 ## 2. 依赖与安装
 
-依赖 `std::io` / `std::num`（不再直连 C 的 `<stdio.h>` / `<string.h>`）；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 `std::io` / `std::num`（不再直连 C 的 `<stdio.h>` / `<string.h>`）；`ct.pkg` 的约束是 `requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

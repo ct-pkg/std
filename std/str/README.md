@@ -13,7 +13,7 @@
 
 ## 2. 依赖与安装
 
-依赖 C 标准库的 `<string.h>` / `<stdlib.h>`；`ct.pkg` 的约束是 `requires ct >= 0.67.0`。
+依赖 C 标准库的 `<string.h>` / `<stdlib.h>`；`ct.pkg` 的约束是 `requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

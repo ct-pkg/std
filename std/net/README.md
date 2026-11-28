@@ -28,7 +28,7 @@
 ## 2. 依赖与安装
 
 依赖 `<sys/socket.h>` / `<netinet/in.h>` / `<arpa/inet.h>` / `<netdb.h>` / `<sys/uio.h>`；
-`requires ct >= 0.67.0`。
+`requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |

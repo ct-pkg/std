@@ -24,7 +24,7 @@
 
 ## 2. 依赖与安装
 
-依赖 `<sys/stat.h>` / `<dirent.h>` / `<unistd.h>` / `<stdio.h>`；`requires ct >= 0.67.0`。
+依赖 `<sys/stat.h>` / `<dirent.h>` / `<unistd.h>` / `<stdio.h>`；`requires ct >= 1.2.0`。
 
 | 文件 | 内容 |
 | --- | --- |
