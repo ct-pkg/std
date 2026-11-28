@@ -7,8 +7,9 @@ applies-to: v0.20.2
 ct 1.2.0 strict C 边界兼容（issue 0009）：`Test.h.ct` / `Arena.h.ct` 不再
 直接 include libc，`Test` 改用 `std::io` / `std::num`，`Arena` 新增
 `Raw.m.ct` 承载 `malloc` / `free`；`FileDesc` 的 `self` 返回加显式转换。
-默认 strict 下测试全绿。`requires` 由 `ct >= 0.67.0` 抬到 `ct >= 1.2.0`：
-文档推荐 `Str.println()`（1.2 内建出口），实测 1.2.0 上 `tests/run.sh` 25/25。无 tag（fix，V-7）。
+默认 strict 下测试全绿。`requires` 保持 `ct >= 0.67.0`（0.67–1.1 已验证；
+1.2.0 由本版起支持，实测 25/25）。文档推荐的 `Str.println()` 需要 1.2，
+但包本身不抬高下限。无 tag（fix，V-7）。
 
 ## 0.20.1 — 2026-11-21
 
