@@ -6,12 +6,16 @@
 ## 1. 定位与边界
 
 - 覆盖四种宿主：`int`（`Int`）、`long`（`Long`）、`long long`（`LLong`）、`char`（`Char`）。
+- **浮点不在这里**：`float` / `double` 的文本化见 `std::math::Real.to_str`，字符串到 `double`
+  的严格解析见 `std::str::CharStr.parse_real`。本模块只覆盖上面四种宿主。
 - 数值宿主提供：`abs` / `clamp` / `max` / `min` / `to_str` / `to_base`。
 - `char` 宿主提供 ctype 表面：`is_digit` / `is_alpha` / `is_space` / `is_upper` / `is_lower` /
   `is_alnum` / `is_punct` / `is_print` / `is_graph` / `is_cntrl` / `is_blank` / `is_xdigit` /
   `uppercase` / `lowercase`；`char` 不会提升成 `int`，所以两套方法互不干扰。
 - **不分配**：`to_str` / `to_base` 写调用方缓冲区，容量不足的规则见第 4 节。
 - 不做格式化宽度、精度、千分位；需要拼接时先用 `to_str` 得到文本，再用 `std::str` 的 `concat`。
+- 需要浮点文本时按上面「浮点不在这里」的指引走：文本化用 `std::math::Real.to_str`，
+  严格解析用 `std::str::CharStr.parse_real`。
 
 ## 2. 依赖与安装
 
