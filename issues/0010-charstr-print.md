@@ -21,8 +21,8 @@ status: open
 ```ct
 pub trait CharStr {
     ...
-    void print();     /* 输出接收者的字节，不追加换行 */
-    void println();   /* 输出接收者的字节，随后追加一个 '\n' */
+    int print();     /* 输出接收者的字节，不追加换行；返回底层 fputs 的值 */
+    int println();   /* 输出接收者的字节 + 一个 '\n'；返回底层 puts 的值 */
 }
 ```
 
@@ -30,15 +30,17 @@ pub trait CharStr {
 
 | # | 约定 |
 | --- | --- |
-| 1 | 输出到 stdout，走与 `libc` 一致的缓冲语义；不额外 `fflush` |
-| 2 | 接收者为 `NULL` 时为空操作（与模块其余方法「NULL 即 0」一致） |
-| 3 | 错误不回报（签名由所有者定为 `void`）；调用方需要错误处理时改用 `std::io::Stdout` 的 `write` |
+| 1 | 返回值为底层 stdio 调用的结果：成功为非负，失败为 `EOF`。`print` / `println` 的具体成功值不保证相同（`fputs` 与 `puts` 各异），调用方只按「非负 = 成功」判断 |
+| 2 | 输出到 stdout，走与 `libc` 一致的缓冲语义；不额外 `fflush` |
+| 3 | **`NULL` 接收者不保证安全**：方法就是 `fputs(s, stdout)` / `puts(s)` 的映射，传 `NULL` 属未定义行为。这与模块其它方法「NULL 即 0」的约定不同，文档必须写明「不得传 `NULL`」 |
 | 4 | 不修改接收者，不分配内存 |
 | 5 | 与内建 `Str.println()` 语义一致（普通打印走字符串类型本身），两者按宿主类型区分，不互相替代 |
 
 ## 3. 实现约束
 
-- 只改 `std/str/CharStr.m.ct`：在 trait 加两个 `void` 方法，在 `map trait` 里映射到 `fputs(s, stdout)` / `puts(s)`；前导补 `#include <stdio.h>`。
+- 只改 `std/str/CharStr.m.ct`：在 trait 加两个 `int` 方法，在 `map trait` 里写
+  `print(s) -> fputs(s, stdout);` / `println(s) -> puts(s);`，前导补 `#include <stdio.h>`。
+- 纯映射，不加 NULL 守卫；`NULL` 属未定义行为（见 §2 第 3 条），不回退为 shim。
 - `.m.ct` 是 C 边界，允许直接调用 libc；`.h.ct` 不动，不新建 shim、不新建单元。
 - 不新增模块；不改 `String` / `Str`（内建层）；不复制内建声明。
 
@@ -47,13 +49,13 @@ pub trait CharStr {
 | # | 判据 | 命令 | 阈值 |
 | --- | --- | --- | --- |
 | 1 | 输出与换行 | 夹具断言 `print()` 无尾换行、`println()` 恰一个 `\n` | 逐字节相等 |
-| 2 | NULL 接收者 | `char *p = 0; p.print(); p.println();` | 不崩溃、无输出 |
+| 2 | 返回值 | 成功时两者均 `>= 0`；向已关闭的 fd 写入失败时返回 `EOF` | 符号判断 |
 | 3 | 不回归 | `bash tests/run.sh` | `25 passed, 0 failed` |
 | 4 | 门禁 | `ct pkg check .` + `bash tools/check.sh all` | 除 g0/g9（规范仓迁移）外全绿 |
-| 5 | 文档 | `std/str/README.md` 方法表补两行，并说明与 `Str.println()` 的分工 | 行数/示例一致 |
+| 5 | 文档 | `std/str/README.md` 方法表补两行，写明返回值语义、不得传 `NULL`、与 `Str.println()` 的分工 | 行数/示例一致 |
 
 ## 5. 不做
 
 - 不提供格式化（`print("%d")`）；格式化走 `std::num` 的 `to_str` 或 `std::io`。
-- 不隐式 flush；不在错误时静默重试。
+- 不隐式 flush；不在错误时重试，错误按返回值交给调用方。
 - 不为 `char *` 增加其它输出方法（`write` / `flush` 等）。
