@@ -1,4 +1,4 @@
-/* std::str - the last two P1 entries from the design: reverse_find_char and
+/* 内置层 `CharStr` - the last two P1 entries from the design: reverse_find_char and
    compare_ignore_case. */
 import std::test::Test;
 

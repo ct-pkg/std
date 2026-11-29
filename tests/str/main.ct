@@ -1,8 +1,9 @@
-/* std::str - positive path and the bounded / missing cases.
+/* 内置层 `CharStr`（`lib/core/CharStr.m.ct`）- positive path and the bounded /
+ * missing cases.
  *
- * `std::str`'s only CT entry is the OO spelling from `CharStr.m.ct`; each call
- * is a static mapping onto the `std_str_*` C functions in CharStr.shim.h, so
- * these checks cover both the spelling and the code. */
+ * The methods are a static mapping onto the `ct_str_*` C functions; each call
+ * is the same spelling a consumer writes with no import, so these checks cover
+ * both the name and the code. */
 import std::test::Test;
 
 int main(void)

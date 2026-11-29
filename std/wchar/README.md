@@ -64,7 +64,7 @@ int main(void)
 - `std::utf8` 处理 UTF-8 字节序列（不依赖 locale）；本模块走 libc 的 locale 编码转换。
   同一段文本通常只用其中一条路径。
 - `std::locale` 的 `apply` 改变转换所用的编码；`std::wchar` 不自带 `setlocale`。
-- `std::str` 的 `length` 数字节；`wide_length` 数宽单元，两者不可互换。
+- 内建 `CharStr` 的 `length` 数字节；`wide_length` 数宽单元，两者不可互换。
 
 ## 6. 限制与未支持
 

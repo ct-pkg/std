@@ -56,7 +56,8 @@ $ ct build main.ct          # main.ct 里写 import std::vec::Vec;
 | `pub struct Vec` / `Map` | 0 命中 |
 
 `std::str` 的 `CharStr` 是 `char *` 的方法层（trait），不是拥有型值类型；0.20.0 起
-单元与 trait 统一叫 `CharStr`（issue 0004），进一步避开与内置 `Str` 的混淆。
+单元与 trait 统一叫 `CharStr`（issue 0004），进一步避开与内置 `Str` 的混淆。（历史：0.21.0
+起该单元随内建层 `lib/core` 提供，本包不再保留。）
 `io::File` / `FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`、`net::Socket`
 是 C 资源句柄，属于逃生层，不属「语言级类型重复定义」，本次不动。
 

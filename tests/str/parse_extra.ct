@@ -1,4 +1,4 @@
-/* std::str - the error-reporting parsers added to close the P1 gap. */
+/* 内置层 `CharStr` - the error-reporting parsers added to close the P1 gap. */
 import std::test::Test;
 
 int main(void)
