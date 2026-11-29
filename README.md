@@ -79,7 +79,7 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 
 ### 离线 / 钉版本
 
-把 `ct.lock` 提交；CI 里用 `ct install --check`（或 `ct verify`）核对 store 与 lock，即可离线构建。
+把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
 需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.21.0` 并提交 `ct.lock`。
 
 ### 当前发布状态
