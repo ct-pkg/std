@@ -21,9 +21,13 @@ permissions:
 
 env:
   CT_REPO: samxxu/ct-lang
-  # The host matrix runs against the compiler release this package is verified
-  # with; compiler-head below still tracks ct-lang main for early warning.
-  CT_REF: v0.67.0
+  # The host matrix runs against the compiler this package is verified with.
+  # ct 1.2.0 -- the first release whose built-in layer carries
+  # lib/core/CharStr.m.ct, which 0.21.0 depends on -- is not tagged yet
+  # (latest tag: v1.1.0), so pin the main commit that carries it. Replace this
+  # sha with `v1.2.0` as soon as the tag is cut.
+  # compiler-head below still tracks ct-lang main for early warning.
+  CT_REF: 1a28f3b13c8a
 
 jobs:
   host:
@@ -57,6 +61,7 @@ jobs:
         run: |
           bash tools/bootstrap-ct.sh .ct-src "$RUNNER_TEMP/ct"
           echo "$RUNNER_TEMP/ct" >> "$GITHUB_PATH"
+          echo "CT_CORE_DIR=$RUNNER_TEMP/ct/core" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/ct/ct" --version
 
       # Optional while std/ still lives in ct-lang: proves this package is a
@@ -96,6 +101,7 @@ jobs:
         run: |
           bash tools/bootstrap-ct.sh .ct-src "$RUNNER_TEMP/ct"
           echo "$RUNNER_TEMP/ct" >> "$GITHUB_PATH"
+          echo "CT_CORE_DIR=$RUNNER_TEMP/ct/core" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/ct/ct" --version
 
       - name: gate

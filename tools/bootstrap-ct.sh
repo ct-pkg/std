@@ -1,12 +1,19 @@
 #!/usr/bin/env bash
 #
-# bootstrap-ct.sh - build the ct compiler from ct-lang sources, without
-# installing it. Same chain as ct-lang's own CI (L0 -> L1 -> L2 -> ct-ast).
+# bootstrap-ct.sh - build the ct compiler from a ct-lang checkout, without
+# installing it.
 #
 #   bash tools/bootstrap-ct.sh <ct-lang-src> <out-dir>
 #
-# Leaves the executable at <out-dir>/ct. The caller puts <out-dir> on PATH.
-# Builds with ${CC:-gcc}; -Wall -Wextra -std=c99 matches the upstream chain.
+# ct-lang v1.0.0 replaced the L0 -> L1 -> L2 -> ct-ast walk (ct-lang D-022)
+# with one frozen seed: `bootstrap/ct-ast` is the C that ct-ast emits for
+# itself, so a single compile yields the compiler. Checkouts older than
+# v1.0.0 still carry the old chain and must be built by their own install.sh;
+# this script only covers v1.0.0 and later.
+#
+# Leaves the compiler at <out-dir>/ct and the built-in layer at <out-dir>/core;
+# callers export CT_CORE_DIR=<out-dir>/core. Flags match ct-lang's install.sh,
+# which is the authority for how the seed is compiled.
 
 set -eu
 
@@ -17,20 +24,33 @@ fi
 
 src="$1"
 out="$2"
-cc="${CC:-gcc}"
+cc="${CC:-cc}"
 
-[ -f "$src/selfhost/l0/ctc.c" ] || { echo "not a ct-lang checkout: $src" >&2; exit 1; }
+seed="$src/bootstrap/ct-ast"
+[ -d "$seed" ] || { echo "not a ct-lang v1.0.0+ checkout (no bootstrap/ct-ast): $src" >&2; exit 1; }
+[ -d "$src/lib/core" ] || { echo "ct-lang checkout has no lib/core built-in layer: $src" >&2; exit 1; }
 
-mkdir -p "$out/l2src" "$out/astsrc"
+mkdir -p "$out"
 
-cd "$src"
+tmp="$(mktemp -d "${TMPDIR:-/tmp}/ct-bootstrap.XXXXXX")"
+trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-"$cc" -Wall -Wextra -std=c99 selfhost/l0/ctc.c -o "$out/ctc"
-"$out/ctc" selfhost/l1/ctc.ct -o "$out/l1.c"
-"$cc" -Wall -Wextra -std=c99 "$out/l1.c" -o "$out/l1"
-"$out/l1" build selfhost/l2/driver.ct -o "$out/l2src"
-"$cc" -Wall -Wextra -std=c99 "$out"/l2src/*.c -o "$out/l2"
-"$out/l2" build -I selfhost/ct-ast selfhost/ct-ast/main.ct -o "$out/astsrc"
-"$cc" -Wall -Wextra -std=c99 "$out"/astsrc/*.c -o "$out/ct"
+cflags="-Wall -Wextra -std=c99"
+printf 'int main(void) { return 0; }\n' > "$tmp/probe.c"
+# GCC >= 8 reports snprintf truncation in the frozen seed; install.sh silences
+# that one class when the compiler accepts the flag.
+# shellcheck disable=SC2086
+if "$cc" $cflags -Wno-format-truncation -c "$tmp/probe.c" -o "$tmp/probe.o" 2>/dev/null; then
+    cflags="$cflags -Wno-format-truncation"
+fi
 
-echo "built $out/ct"
+# shellcheck disable=SC2086
+"$cc" $cflags -I "$seed" "$seed"/*.c -o "$out/ct"
+
+# The binary does not carry the built-in layer: the compiler reads the .h.ct
+# units at build time. Copy the tree next to the binary so callers set one
+# variable (CT_CORE_DIR=<out-dir>/core) instead of a path into the checkout.
+rm -rf "$out/core"
+cp -R "$src/lib/core" "$out/core"
+
+echo "built $out/ct (built-in layer: $out/core)"
