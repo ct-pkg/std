@@ -105,7 +105,7 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 与 `FileDesc`（fd）都带 `use Drop` 与幂等 `close()`；新增 `seek` / `tell` / `rewind_start` /
 `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` /
 `read_line` / `write_line` / `flush`、`adopt_file` / `adopt_file_desc` 与 FileDesc flag 常量；
-`own` 只能由自由工厂初始化（方法调用不行，ct 0.67.0 限制），方法形式用 `delete`。
+`own` 只能由自由工厂初始化（方法调用不行，1.2.0 实测仍如此），方法形式用 `delete`。
 `0.6.0`（P2）新增五个模块：`std::env`（环境变量复制式读写）、
 `std::process`（身份、`fork` / `execute*` / `system` / `wait*`、信号、`pipe_open`）、
 `std::errno`（`errno` 与 `strerror`）、`std::locale`（`LocaleHandle` + `apply` / `conventions`）、
@@ -332,8 +332,8 @@ int main(void)
 
 `arena` / `test` 仍是本包的原生 OO：先声明值、取地址，再调方法，`Arena` 用 `reset()` /
 `free_all()`，`Test` 无资源。资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 是 CT struct +
-`use Drop` + 幂等 `close()`，拿到句柄后写 `defer { delete h; }`；`own` 是可选糖（ct 0.67.0
-在方法返回值被捕获时会丢掉释放，见[裁定](docs/design/decision-resource-ownership.md)）。
+`use Drop` + 幂等 `close()`，拿到句柄后写 `defer { delete h; }`；`own` 是可选糖（只认自由工厂，
+方法调用写不成 `own`，1.2.0 实测；见[裁定](docs/design/decision-resource-ownership.md)）。
 有界实现溢出返回 `-1`。详见各自 README。
 
 ## 6. 常见配方
@@ -423,8 +423,8 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `handle`（句柄）与裸指针 | 句柄是包装私有 C 状态的 CT 指针，只能经方法使用；裸指针没有附加语义 | `File *` / `FileDesc *` 是句柄，`->close()` 关闭内部资源；`char *` / `void *` 是裸指针，`f->close()` 不是 `free(f)` |
 | `char *` | 全仓共享的映射宿主，任何模块都能往上挂 trait，代价是方法名全局唯一 | `CharStr`、`FsOps`、`Utf8Ops` 和 `Path` 都映射到它上面；新增方法前先查 §4.2 |
 | `type key`（类型键） | 编译器给宿主去重的键，丢弃顶层 `const` | `const char *` 与 `char *` 是同一宿主；字面量能直接作接收者，因为 `CharStr` 没有写接收者的方法 |
-| `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `str` / `fs` 只写调用方缓冲区、不保存指针；内建 `Vec` / `Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
-| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄拿到后写 `defer { delete h; }`（覆盖落出 / return / break / continue）；`own` 是可选糖，0.67.0 在方法返回值被捕获时会丢掉释放（裁定见 [decision-resource-ownership.md](docs/design/decision-resource-ownership.md)）。`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
+| `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `fs` / `utf8` / `num` / `math` 只写调用方缓冲区、不保存指针；内建 `Vec` / `Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
+| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄拿到后写 `defer { delete h; }`（覆盖落出 / return / break / continue）；`own` 是可选糖，只认自由工厂（方法调用不行，1.2.0 实测；裁定见 [decision-resource-ownership.md](docs/design/decision-resource-ownership.md)）。`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
 | `cap` | 容量；单位随宿主而变 | `CharStr` / `FsOps` 与 `num` / `math` 的文本化方法是缓冲区字节数（含结尾 NUL 的位置）；`Utf8Ops.encode` 的 `cap` 只是可用字节数，不写 NUL；`Arena` 的 `init` 参数是首块字节数 |
 | `length()` | 当前长度；单位随宿主而变 | `CharStr.length()` 数字节（不含 NUL）；内建 `Vec` / `Map` 的长度查询数元素 / 条目 |
 | `n` | 结构体字段或方法参数里的计数值 | `read` / `write` / `copy_to` / `alloc` 的 `n` 参数是字节数 |

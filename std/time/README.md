@@ -15,8 +15,8 @@
 - **平台差异**：有 POSIX 定时器的平台用 `timer_create`，到期发传入的信号；没有的平台
   （macOS）回退到 `setitimer(ITIMER_REAL)`，只能发 `SIGALRM`，且同一进程同时只有一个回退
   定时器准确。README 与测试都按 `SIGALRM` 写。
-- **释放协议**：`Timer *t = ...; defer { delete t; }`。`own` 是可选糖，ct 0.67.0 在方法返回值
-  被局部捕获时会丢掉释放（见 [`decision-resource-ownership.md`](../../docs/design/decision-resource-ownership.md)）。
+- **释放协议**：`Timer *t = ...; defer { delete t; }`。`own` 是可选糖，只认自由工厂
+  （方法调用不行，1.2.0 实测；见 [`decision-resource-ownership.md`](../../docs/design/decision-resource-ownership.md)）。
 
 ## 2. 依赖与安装
 
