@@ -1,4 +1,13 @@
+---
+id: 0001
+status: superseded
+---
+
 # Issue 0001：`std::str::String` 这个 trait 名应当改掉
+
+> 2026-11-29 登记状态：superseded。trait 名已在 0.4.0 改为 `String`，随后由
+> [0004](0004-str-unit-name-charstr.md) 的 `CharStr` 改名承接；`std::str` 单元已在 0.21.0
+> 随 `CharStr` 迁入内建层后删除。
 
 | 项 | 值 |
 | --- | --- |

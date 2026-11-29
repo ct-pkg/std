@@ -1,4 +1,12 @@
+---
+id: 0003
+status: verified
+---
+
 # `char` 宿主上的 ctype 谓词：有符号字节的可移植性缺陷
+
+> 2026-11-29 登记状态：verified。`tests/num/coverage.ct:165` 起覆盖 `is_digit` / `is_alpha` /
+> 负 `char` 安全性等谓词，`bash tests/run.sh` 25/25 通过；0.21.0 未改动 `std::num`。
 
 | 项 | 值 |
 | --- | --- |

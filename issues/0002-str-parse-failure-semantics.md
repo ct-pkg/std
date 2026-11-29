@@ -1,4 +1,12 @@
+---
+id: 0002
+status: superseded
+---
+
 # `std::str` 需要一组严格数值解析：`parse_*` 的失败语义
+
+> 2026-11-29 登记状态：superseded。四个 `parse_*` 在 0.11.0 按本契约落地；0.21.0 起
+> 该单元随 `CharStr` 迁入内建层（`lib/core/CharStr.m.ct`），契约由 core 的同名方法承接。
 
 | 项 | 值 |
 | --- | --- |

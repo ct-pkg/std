@@ -14,10 +14,6 @@ docs/libc-inventory.md
 docs/review/std-scope-con-argument.md
 docs/roadmap.md
 docs/spec/ai-coding-workflow.md
-issues/0001-path-file-traits.md
-issues/0001-str-string-trait-rename.md
-issues/0002-str-parse-failure-semantics.md
-issues/0003-num-ctype-signedness.md
 std/README.md
 std/arena/README.md
 std/env/README.md
@@ -30,7 +26,6 @@ std/net/README.md
 std/num/README.md
 std/process/README.md
 std/search/README.md
-std/str/README.md
 std/test/README.md
 std/time/README.md
 std/utf8/README.md
