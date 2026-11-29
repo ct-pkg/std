@@ -134,3 +134,28 @@ $ grep -rn '^#include' std/*/*.h.ct | wc -l
 本地门禁 `g1`–`g8` 全部通过；`g0` / `g9` 因规范来源
 `/Users/samxx/trae-ws/.ai-engineering/bin/sync-agents.sh` 不存在而无法运行，
 属环境缺失，不是本次代码改动引入。复核未改版本、未移动 tag。
+
+## 10. 消费方复现（2026-11-30，来源 JSON-21）
+
+JSON 侧立案 `JSON-21`：“`std::arena` 在 strict 下不可 import，`std/arena/Arena.h.ct:27`
+的 `#include` 被拒”。评估结论：**报告属实，但只对已发布 tag `v0.20.0`；根因与本条相同，
+不是新缺陷。**
+
+复现（同一最小消费者，`import std::arena::Arena;`，默认 strict）：
+
+```console
+$ git archive v0.20.0 | tar -x -C /tmp/std-200
+$ ct build -I /tmp/std-200 main.ct -o h0
+/tmp/std-200/std/arena/Arena.h.ct:27:1: error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
+
+$ ct build -I <本仓 HEAD> main.ct -o h1 && ./h1
+$ echo $?
+0
+```
+
+- `v0.20.0` 的 `Arena.h.ct:27` 就是 `#include <stdlib.h>`；HEAD 的 0 处 `.h.ct` include。
+- 修复随 `0.20.2` 落地（`1b2e0cc`），但 `0.20.2` 按 V-7 无 tag，索引只收录最新 tag，
+  消费方默认取不到；可获取的修复点是 `0.21.0`（`v0-PH-21`）。
+- `0.21.0` 同时要求 `ct >= 1.2.0`，因此消费方的实际升级条件是：ct 1.2.0 打 tag →
+  std 0.21.0 发布。在此之前，`--c-boundary=allow` 只是把 guard 关掉，不是修法（§4 已列不采用）。
+- `std::arena` 在 0.21.0 仍是**公开**模块（不在 `mmap` / `poll` / `posix` / `thread` 的内部清单）。
