@@ -33,7 +33,6 @@ ct build src/main.ct -o main --cflags "-Wall -Wextra"
 
 ```ct
 import std::utf8::Utf8Ops;
-import std::str::CharStr;
 import std::num::Num;
 import std::io::Stdout;
 
@@ -103,7 +102,7 @@ encoded=2
 
 ### 5.1 字节 vs 码点
 
-| 文本 | `length()`（`std::str`） | `count_codepoints()`（本模块） |
+| 文本 | `length()`（内建 `CharStr`） | `count_codepoints()`（本模块） |
 | --- | --- | --- |
 | `"A"` | 1 | 1 |
 | `"é"` | 2 | 1 |
@@ -119,7 +118,6 @@ encoded=2
 ```ct
 import std::utf8::Utf8Ops;
 import std::num::Num;
-import std::str::CharStr;
 import std::io::Stdout;
 
 int main(void)
@@ -164,7 +162,6 @@ bytes=3
 
 ```ct
 import std::utf8::Utf8Ops;
-import std::str::CharStr;
 import std::num::Num;
 import std::io::Stdout;
 
@@ -247,9 +244,9 @@ UTF-8；再写 `buf[n] = 0;` 才得到 C 字符串。
 - `cap < 需要的字节数` 返回 `-1`，不写部分结果；
 - `cp < 0`、代理区、`> 0x10FFFF` 返回 `-1`。
 
-### 5.5 与 `std::str` 的分工
+### 5.5 与 内建 `CharStr` 的分工
 
-- 需要字节偏移、字节长度、字节切分：`std::str`。
+- 需要字节偏移、字节长度、字节切分：内建 `CharStr`。
 - 需要码点、按字符遍历、码点计数：本模块。
 - 按码点切分没有内置方法：先 `decode` 走一遍，记录字节偏移，再用 `slice` 切。
 
@@ -260,7 +257,6 @@ UTF-8；再写 `buf[n] = 0;` 才得到 C 字符串。
 ```ct
 import std::utf8::Utf8Ops;
 import std::num::Num;
-import std::str::CharStr;
 import std::io::Stdout;
 
 int main(void)
@@ -309,7 +305,7 @@ bytes=3
 | 读第一个码点 | `int cp; int step = s.decode(&cp);` |
 | 只求步长 | `int step = s.decode(0);` |
 | 编码一个码点 | `int n = buf.encode(cp, sizeof buf);`，再 `buf[n] = 0;` |
-| 字节长度 | `int bytes = s.length();`（`std::str`） |
+| 字节长度 | `int bytes = s.length();`（内建 `CharStr`） |
 
 ## 7. 排错
 
@@ -393,7 +389,7 @@ main.ct:6:1: error: no method 'encode' for type 'int'
 - **不做规范化 / 字素簇 / 分类**：`"é"` 的两种 Unicode 表示都合法，但本模块不合并。
 - **`count_codepoints` 遇错即停**：非法输入返回 `-1`，不是“合法前缀的码点数”。
 - **`char *` 方法名全局共享**：本模块占用 `decode` / `count_codepoints` / `encode`；
-  `length` / `find` 等属于 [`std::str`](../str/README.md)，`open_file` 属于
+  `length` / `find` 等属于内建 `CharStr`（见包根 README），`open_file` 属于
   [`std::io`](../io/README.md)，`exists` / `read` / `write` / `list` 属于
   [`std::fs`](../fs/README.md)。
 - **字面量接收者从 0.20.0 起可用**（本包下限 0.67.0）；0.19.1 只接受变量、元素、调用和字段链。

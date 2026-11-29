@@ -5,7 +5,6 @@
 
 | 模块 | 入口 import | 文档 |
 | --- | --- | --- |
-| `std::str` | `std::str::CharStr` | [str/README.md](str/README.md) |
 | `std::io` | `std::io::Stdout` / `File` | [io/README.md](io/README.md) |
 | `std::fs` | `std::fs::Fs` | [fs/README.md](fs/README.md) |
 | `std::utf8` | `std::utf8::Utf8Ops` | [utf8/README.md](utf8/README.md) |
@@ -26,7 +25,7 @@
 | `std::posix` | `std::posix::Posix` | 内部模块，不承诺 API |
 | `std::thread` | `std::thread::Thread` | 内部模块，不承诺 API |
 
-二十个模块中，十六个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
+十九个模块中，十五个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
 随包交付、有夹具，但不承诺 API 稳定性，也不提供 README。package 内不再有独立的 `tutorial.md`。
 
 容器不在本包：`Vec<T>` / `Map<K,V>` / `MapEntry<K,V>` 等属编译器内置层（`lib/core/`），

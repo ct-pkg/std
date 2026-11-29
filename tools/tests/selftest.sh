@@ -99,8 +99,8 @@ printf '\nbookkeeping\n' >> "$base/r/docs/backlog.md"
 expect_pass g8 "docs-only commit after release tag"
 
 copy; tag_base
-printf '\n/* post-release code */\n' >> "$base/r/std/str/CharStr.m.ct"
-( cd "$base/r" && git add std/str/CharStr.m.ct && git commit -qm code )
+printf '\n/* post-release code */\n' >> "$base/r/std/io/Stdout.m.ct"
+( cd "$base/r" && git add std/io/Stdout.m.ct && git commit -qm code )
 expect_fail g8 "code change after release tag"
 
 # A fix release has no tag of its own (V-7); the last phase tag must still

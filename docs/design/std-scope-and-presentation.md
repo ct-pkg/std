@@ -345,7 +345,6 @@ int main(void)
 这是本版扩宽的一层。判断标准只有一条：**写起来是否明显更短、读起来是否更像 CT**。
 
 ```ct
-import std::str::CharStr;
 import std::io::File;
 
 int main(void)
@@ -375,7 +374,6 @@ CT 范式要求「链路走到底」：基础类型 → 文本 → 文本方法�
 
 ```ct
 import std::num::Num;
-import std::str::CharStr;
 import std::io::File;
 
 int main(void)
@@ -498,7 +496,6 @@ std/
 ### 4.2 import 形态
 
 ```ct
-import std::str::CharStr;     // 0.20.0 起
 import std::io::File;         // 同时带出 Path 与 File
 import std::io::FileDesc;     // FileDesc；Socket 为其同义别名
 import std::fs::Dir;

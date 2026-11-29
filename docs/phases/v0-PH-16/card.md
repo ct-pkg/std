@@ -16,7 +16,7 @@ applies-to: v0.20.0
 **做**：
 
 - `std/str/String.m.ct` → `CharStr.m.ct`，`String.shim.h` → `CharStr.shim.h`；`pub trait CStrOps` → `CharStr`。
-- 全仓 `import std::str::String` → `import std::str::CharStr`，共 43 个文件。
+- 全仓 `import std::str::String` → `import std::str::CharStr`，共 43 个文件（历史；该单元已于 0.21.0 移入内建层并删除）。
 - 记录内建层边界：只删语言级类型重复，C 资源句柄保留；`lib/std` 路径清单 9 行（历史，已由 0005 执行）。
 - 版本位从 `0.19.0` 到 `0.20.0`，发 annotated tag `v0.20.0`。
 

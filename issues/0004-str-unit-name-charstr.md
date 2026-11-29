@@ -1,9 +1,13 @@
 ---
 id: 0004
-status: verified
+status: superseded
 ---
 
 # Issue 0004：`std::str` 的单元名与 import 路径改为 `CharStr`
+
+> **2026-11-29 状态更新：superseded。** `CharStr` 已随 ct 1.2.0 迁入编译器内建层
+> （ADR D-036，`lib/core/CharStr.m.ct`），本包的 `std::str` 单元整体删除（`v0-PH-21` / `0.21.0`）。
+> 本记录保留为历史，不再有后续动作。
 
 | 项 | 值 |
 | --- | --- |

@@ -8,7 +8,6 @@
  *   ct build -I . tests/utf8/guide.ct -o /tmp/guide && /tmp/guide
  */
 import std::utf8::Utf8Ops;
-import std::str::CharStr;
 import std::test::Test;
 
 int main(void)

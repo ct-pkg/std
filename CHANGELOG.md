@@ -1,6 +1,14 @@
-applies-to: v0.20.2
+applies-to: v0.21.0
 
 # Changelog
+
+## 0.21.0 — 2026-11-29
+
+**移除 `std::str` 模块（BREAKING）**：`CharStr` 随 ct 1.2.0 迁入编译器内建层
+（`lib/core/CharStr.m.ct` + `Str.shim.h`），零 import 可用，并内建 `print()` / `println()`。
+本包不再提供同名单元，也不留别名或兼容映射；方法名不变，迁移只需删掉
+`import std::str::CharStr;`。`requires` 抬到 `ct >= 1.2.0`（实测 1.2.0 上
+`tests/run.sh` 25/25）。模块数 20 → 19。
 
 ## 0.20.2 — 2026-11-29
 

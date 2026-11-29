@@ -64,7 +64,7 @@ $ ct build main.ct          # main.ct 里写 import std::vec::Vec;
 
 **结论：无残留声明。** `std/` 下无 `Str` 的 struct / type 声明；文档中出现的 `Str`
 均表述为「语言侧内置、本仓只作消费方」（`README.md:116`、`docs/design/std-scope-and-presentation.md:295`、
-`std/str/CharStr.m.ct:11` 附近）。本仓无 PH-80 记录，PH-80 属语言仓编号，不在本仓台账。
+`std/str/CharStr.m.ct:11` 附近，历史）。本仓无 PH-80 记录，PH-80 属语言仓编号，不在本仓台账。
 
 ## 3. 任务二：内建 trait 显性化的包内跟进
 

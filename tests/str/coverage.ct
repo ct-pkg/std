@@ -1,7 +1,6 @@
 /* std::str - the empty string, a string of one repeated byte, every find
  * miss, the full slice bounds matrix, NULL / zero-capacity buffers, the
  * out-buffer case folding, the raw memory shapes and the two C parsers. */
-import std::str::CharStr;
 import std::test::Test;
 
 int main(void)

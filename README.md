@@ -1,6 +1,6 @@
 # `std` — CT 标准库（ct-pkg 包）
 
-`std` 是**源码库**，不是 `ct` 二进制的一部分：`import std::str::CharStr` 只在显式 `-I` 下解析，
+`std` 是**源码库**，不是 `ct` 二进制的一部分：`import std::io::File` 只在显式 `-I` 下解析，
 编译器没有默认搜索路径。仓库根就是包根，`std/` 子目录是命名空间根。
 
 ## 1. 定位与边界
@@ -34,7 +34,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.20.2
+version = 0.21.0
 licence = MIT
 requires = ct >= 0.67.0
 ldflags = -lm
@@ -54,7 +54,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.20.0   # 解析并写入 ct.lock
+ct get ct/std@0.21.0   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -66,8 +66,8 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --cflags "-Wall -Wextra"
 ```
 
-store 布局是 `$CT_HOME/pkg/ct/std/0.20.0`，包的命名空间根仍是其中的 `std/` 子目录；
-两层合起来正好还原 `import std::str::CharStr`。
+store 布局是 `$CT_HOME/pkg/ct/std/0.21.0`，包的命名空间根仍是其中的 `std/` 子目录；
+两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
 
@@ -80,15 +80,15 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct install --check`（或 `ct verify`）核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.20.0` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.21.0` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.20.2` 是当前包版本（ct 1.2 strict 边界兼容修复，按 V-7 不打 tag）；`0.20.0` 是当前发布 tag（`v0-PH-16`：`std::str::CharStr` 改名，破坏性变更）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.21.0`（`v0-PH-21`）是当前包版本：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.0。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
-`std::str` 的 `parse_long` / `parse_long_long` / `parse_unsigned_long` / `parse_real`、
+`std::str`（历史）的 `parse_long` / `parse_long_long` / `parse_unsigned_long` / `parse_real`、
 `reverse_find_char` / `compare_ignore_case`，以及 `Float` / `Real` 的 `exp2`。至此
 `docs/roadmap.md` 的 P0–P7 全部完成。`0.10.0`（P6）收口四个资源对象的 `Drop` 模板（统一经幂等
 `close()`），新增 `Timer.close()`，并把 `std::net::Socket` 声明为 `std::io::FileDesc` 的同义
@@ -122,7 +122,6 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 跨四个模块的完整程序：写文件、读回来、转大写、打印字节数。
 
 ```ct
-import std::str::CharStr;
 import std::fs::Fs;
 import std::num::Num;
 import std::io::Stdout;
@@ -176,7 +175,6 @@ file=ct-pkg bytes=6 upper=CT-PKG
 
 | 模块 | 入口 import | 宿主 | 方法数 | 文档 |
 | --- | --- | --- | --- | --- |
-| `std::str` | `std::str::CharStr` | `char *` | 26 | [str/README.md](std/str/README.md) |
 | `std::io` | `std::io::File` / `FileDesc` / `Stdout` | namespace、`char *`、`File *`、`FileDesc *` | 6 + 1 + 15 + 8 | [io/README.md](std/io/README.md) |
 | `std::fs` | `std::fs::Fs` / `Dir` / `Stat` | `char *`、`Dir *`、`Stat *` | 17 + 7 + 4 | [fs/README.md](std/fs/README.md) |
 | `std::utf8` | `std::utf8::Utf8Ops` | `char *` | 3 | [utf8/README.md](std/utf8/README.md) |
@@ -197,7 +195,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 | `std::posix` | `std::posix::Posix` | namespace | — | 内部模块，不承诺 API |
 | `std::thread` | `std::thread::Thread` | namespace | — | 内部模块，不承诺 API |
 
-二十个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
+十九个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
 API 稳定性、不提供 README；公开它们需要单独的 phase（补 README 与 API 表）。
 
 `Vec<T>` / `Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
@@ -339,10 +337,10 @@ int main(void)
 
 | 任务 | 写法 | 模块 |
 | --- | --- | --- |
-| 字符串长度 | `s.length()` | `std::str` |
-| 子串 | `s.slice(start, end, buf, cap)`（半开区间） | `std::str` |
-| 大小写转换 | `s.lowercase(out, cap)` / `s.uppercase(out, cap)`，返回 0 / -1 | `std::str` |
-| 字符串转数字 | `s.to_int()` / `s.to_double()` | `std::str` |
+| 字符串长度 | `s.length()` | 内建 `CharStr` |
+| 子串 | `s.slice(start, end, buf, cap)`（半开区间） | 内建 `CharStr` |
+| 大小写转换 | `s.lowercase(out, cap)` / `s.uppercase(out, cap)`，返回 0 / -1 | 内建 `CharStr` |
+| 字符串转数字 | `s.to_int()` / `s.to_double()` | 内建 `CharStr` |
 | 数字转文本 | `n.to_str(buf, cap)` | `std::num` |
 | 进制转换 | `n.to_base(16, buf, cap)` | `std::num` |
 | 读整个文件 | `path.read(buf, cap)` | `std::fs` |
@@ -357,7 +355,6 @@ int main(void)
 ### 7.1 字面量接收者
 
 ```ct
-import std::str::CharStr;
 
 int main(void)
 {
@@ -388,7 +385,7 @@ int main(void)
 main.ct:4:1: error: no method 'length' for type 'char *'
 ```
 
-方法随 trait 一起可见；没有 import，`char *` 上就什么都没有。补 `import std::str::CharStr;`。
+`char *` 的方法由编译器内建层提供（ct 1.2.0 起），不需要 import；旧写法 `import std::str::CharStr;` 会得到一条「已移入内置层」的警告，0.21.0 起该单元已从本包删除。
 
 ### 7.3 同名方法冲突
 
@@ -408,8 +405,8 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 术语 | 含义 | 本包中的所指 |
 | --- | --- | --- |
-| `std` | 包名，也是 `import` 的命名空间前缀 | 仓库根是包根，`std/` 子目录是命名空间根；`import std::str::CharStr` 对应 `std/str/CharStr.m.ct` |
-| `.m.ct` | 映射式单元：只接受 `#include` / `#define` 作前导，没有函数体，方法经 `map trait` 转发 | `str/CharStr.m.ct`、`fs/Fs.m.ct`、`utf8/Utf8Ops.m.ct`、`io/Stdout.m.ct`、`io/Path.m.ct`、`io/FileDescFactory.m.ct`、`math/Real.m.ct`、`num/Num.m.ct`、`env/Env.m.ct` |
+| `std` | 包名，也是 `import` 的命名空间前缀 | 仓库根是包根，`std/` 子目录是命名空间根；`import std::io::File` 对应 `std/io/File.h.ct` |
+| `.m.ct` | 映射式单元：只接受 `#include` / `#define` 作前导，没有函数体，方法经 `map trait` 转发 | `fs/Fs.m.ct`、`utf8/Utf8Ops.m.ct`、`io/Stdout.m.ct`、`io/Path.m.ct`、`io/FileDescFactory.m.ct`、`math/Real.m.ct`、`num/Num.m.ct`、`env/Env.m.ct` |
 | `.h.ct` | 可写 `pub struct` / `impl` / 自由函数与函数体的单元；资源句柄用它 | `arena/Arena.h.ct`、`test/Test.h.ct`、`io/File.h.ct`、`io/FileDesc.h.ct`、`locale/LocaleHandle.h.ct` |
 | `host`（宿主） | 方法挂载的接收者类型；同一宿主上方法名必须唯一 | `char *`、`int` / `long` / `long long` / `char`、`float` / `double`、`File *`、`FileDesc *`、`Arena *`、`Test *`，以及 namespace `std::io` / `std::search` / `std::process` |
 | `map trait` | `.m.ct` 专有声明，把 trait 方法逐条映射成 C 调用，调用点展开，没有 vtable | `CharStr.m.ct` 的 `map trait CharStr for type char *`、`Path.m.ct` 的 `map trait Path for type char *`、`Stdout.m.ct` 的 `map trait Stdout for namespace std::io` |
@@ -458,7 +455,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | --- | --- | --- |
 | `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.0 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；`requires` 保持 `0.67.0`。issue 0009。 |
 | `0.20.1` | 无 tag（fix，V-7） | **门禁 PATCH 修复**：`g8` 接受未打 tag 的 PATCH，`g6` 去掉 `0.19.x` 硬编码；见 issue 0006 / D-004。 |
-| `0.20.0` | 已打 `v0.20.0` | **`v0-PH-16` 改名（BREAKING）**：`std::str::String` → `std::str::CharStr`，单元改为 `CharStr.m.ct` / `CharStr.shim.h`；方法名与 C 符号 `std_str_*` 不变，不留兼容别名。 |
+| `0.20.0` | 已打 `v0.20.0` | **`v0-PH-16` 改名（BREAKING，历史）**：`std::str::String` → `std::str::CharStr`，单元改为 `CharStr.m.ct` / `CharStr.shim.h`；方法名与 C 符号不变，不留兼容别名。0.21.0 起该单元已移入内建层并删除。 |
 | `0.19.0` | 已打 `v0.19.0` | **官方包身份归一**：`publisher = ct`，规范名 `ct/std`；版本 0.19.0，API 无变化。 |
 | `0.18.0` | 已打 `v0.18.0` | **`v0-PH-14` POSIX mqueue**：Linux 真实 mqueue，macOS stub + `mq_supported()`。 |
 | `0.17.0` | 已打 `v0.17.0` | **`v0-PH-13` POSIX 异步**：aio 句柄、posix_spawn；mq 归 `v0-PH-14`。 |
@@ -467,7 +464,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `0.14.0` | 已打 `v0.14.0` | **`v0-PH-10` POSIX 核心**：`mmap`/`munmap`/`mprotect`/`msync`、`poll` 句柄、`select`、pthread thread/mutex/cond、匿名 semaphore；句柄全 `void *` + 显式 free。 |
 | `0.13.0` | 已打 `v0.13.0` | **`v0-PH-9` ISO C17**：`strspn`/`strcspn`/`strpbrk`/`strcoll`/`strxfrm`、`tmpfile`/`tmpnam`/`setvbuf`/`freopen`/`perror`、`rand`/`srand`/`div`/`aligned_alloc`、UTC/`timegm`/`timespec`、宽字符分类、`fenv`；complex/atomic/threads/uchar 按探针 deferred 到 PH-10。 |
 | `0.12.0` | 已打 `v0.12.0` | **`v0-PH-8` 工程规范纳管**：G0–G9 门禁脚本、phase/验收/决策/台账、D-001 存量豁免与版本偏移、ISO C + POSIX 范围与 PH-9…PH-11 路线图。API 无变化。 |
-| `0.11.0` | 已打 `v0.11.0` | **P7 net**：TCP/UDP 工厂与 `bind_to` / `listen_backlog` / `accept` / `local_address` / `local_port`；`send_to` / `receive_from` / `send_message` / `receive_message`；`shutdown_*`、`set_option` / `set_reuse_address` / `set_*_timeout`；`resolve_host` / `parse_ip`。`Socket` 保持 `FileDesc` 别名。同时补齐 `std::str` 的 `parse_long` / `parse_long_long` / `parse_unsigned_long` / `parse_real`、`reverse_find_char` 与 `compare_ignore_case`（P1 漏项），以及 `Float` / `Real` 的 `exp2`。 |
+| `0.11.0` | 已打 `v0.11.0` | **P7 net**：TCP/UDP 工厂与 `bind_to` / `listen_backlog` / `accept` / `local_address` / `local_port`；`send_to` / `receive_from` / `send_message` / `receive_message`；`shutdown_*`、`set_option` / `set_reuse_address` / `set_*_timeout`；`resolve_host` / `parse_ip`。`Socket` 保持 `FileDesc` 别名。同时补齐 `std::str`（历史）的 `parse_long` / `parse_long_long` / `parse_unsigned_long` / `parse_real`、`reverse_find_char` 与 `compare_ignore_case`（P1 漏项），以及 `Float` / `Real` 的 `exp2`。 |
 | `0.10.0` | 未发布（开发里程碑，未打 tag） | **P6 资源模板收口**：`File` / `FileDesc` / `Dir` / `Timer` 的 `Drop` 统一调用幂等 `close()`；`Timer` 新增 `close`；`std::net::Socket` 声明为 `FileDesc` 别名（无新类型）。 |
 | `0.9.0` | 未发布（开发里程碑，未打 tag） | **P5 time**：`Time` namespace（`now_*` / `diff_seconds` / `sleep_milliseconds` / `get_cpu_ticks` / 日历字段 / `format` / `from_parts`）与 `Timer`（`make_timer` / `make_timer_once` + `start` / `stop` / `remaining`；无回调，到期走信号）。 |
 | `0.8.0` | 未发布（开发里程碑，未打 tag） | **P4 fs 补全**：路径方法补 10 个；`read_file`/`write_file` → `read`/`write`；新增 `Dir`（`own` 工厂 + 字符串工厂）与 `Stat` 字段镜像；`scan_directory` 流式回调；`resolve_path` 为词法绝对路径。 |
@@ -541,7 +538,7 @@ CT 语言规范 §5.1「源码命名约定」把函数 / 方法统一到 `snake_
 | 模块 | 旧名 → 新名 |
 | --- | --- |
 | `std::fs` | `readFile` → `read_file`、`writeFile` → `write_file` |
-| `std::str` | `findChar` → `find_char`、`startsWith` → `starts_with`、`endsWith` → `ends_with`、`toLower` → `lowercase`、`toUpper` → `uppercase`、`copyTo` → `copy_to`、`toInt` → `to_int`、`toDouble` → `to_double` |
+| `std::str`（历史） | `findChar` → `find_char`、`startsWith` → `starts_with`、`endsWith` → `ends_with`、`toLower` → `lowercase`、`toUpper` → `uppercase`、`copyTo` → `copy_to`、`toInt` → `to_int`、`toDouble` → `to_double` |
 | `std::utf8` | `codepointCount` → `count_codepoints` |
 | `std::num`（`int` / `long` / `long long`） | `toStr` → `to_str`、`toBase` → `to_base`（十进制文本方法进 `to_str`，不再单独存在） |
 | `std::num`（`char`） | `isDigit` → `is_digit`、`isAlpha` → `is_alpha`、`isSpace` → `is_space`、`isUpper` → `is_upper`、`isLower` → `is_lower`、`toUpper` → `uppercase`、`toLower` → `lowercase` |
@@ -623,7 +620,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 
 保留名豁免（**不是合规范例**，按规范 §5.1 的保留名条款处理，不随本条改名）：
 
-- `std::str` 的 `length()` —— 字符串长度查询的惯用名，首词不是动词，按保留名处理；
+- 内建 `CharStr` 的 `length()` —— 字符串长度查询的惯用名，首词不是动词，按保留名处理；
 - `std::num` 的 `max()` / `min()` —— `0.2.0` 起的存量名，数学惯用词，首词不是动词，
   但已列入保留清单（CT 侧同步补进 §5.1）。
 

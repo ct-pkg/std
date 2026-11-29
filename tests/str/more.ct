@@ -1,6 +1,5 @@
 /* std::str - the last two P1 entries from the design: reverse_find_char and
    compare_ignore_case. */
-import std::str::CharStr;
 import std::test::Test;
 
 int main(void)

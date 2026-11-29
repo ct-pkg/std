@@ -1,5 +1,4 @@
-/* std::str::CharStr - the two C parsers behind to_int / to_double. */
-import std::str::CharStr;
+/* CharStr - the two C parsers behind to_int / to_double. */
 import std::test::Test;
 
 int main(void)

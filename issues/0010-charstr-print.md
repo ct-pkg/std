@@ -1,9 +1,12 @@
 ---
 id: 0010
-status: open
+status: superseded
 ---
 
 # Issue 0010：`CharStr` 补 `print()` / `println()`
+
+> **2026-11-29 状态更新：superseded。** ct 1.2.0 的内建层已提供 `print()` / `println()`
+> （`lib/core/CharStr.m.ct`），本包不再新增同名方法，`std::str` 单元随 `0.21.0` 删除。
 
 | 项 | 值 |
 | --- | --- |
