@@ -128,4 +128,4 @@ int main(void)
 | --- | --- | --- |
 | `0.9.0` | 本轮新增 | 新建模块：`Time` namespace（时钟、日历、格式化、`from_parts`）与 `Timer`（周期/一次性、`own` 自由工厂 + 数字工厂、`defer delete`）。 |
 
-编译器下限 `ct >= 0.67.0`。
+编译器下限 `ct >= 1.2.0`。

@@ -5,10 +5,11 @@
 
 ## 1. 定位与边界
 
-- 十六个模块：`str` / `io` / `fs` / `utf8` / `num` / `math` / `search` / `arena` / `test` /
-  `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net`。
+- 十九个模块：`io` / `fs` / `utf8` / `num` / `math` / `search` / `arena` / `test` /
+  `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` / `mmap` / `poll` /
+  `posix` / `thread`。
 - 两种实现形态，机制不同，不要互相套用：
-  - **C 宿主映射**（`.m.ct` + 同名 `.shim.h`）：`str` / `io` / `fs` / `utf8` / `num` / `math` /
+  - **C 宿主映射**（`.m.ct` + 同名 `.shim.h`）：`io` / `fs` / `utf8` / `num` / `math` /
     `search` / `env` / `process` / `errno` / `wchar` / `time` 的方法层。接收者是 C 已有类型
     （`char *`、`int`、`double` …），调用点直接展开成 C 调用。
   - **CT 自有类型**（`.h.ct`）：`arena` / `test` 的值类型，以及资源句柄 `io::File` /
@@ -23,7 +24,7 @@
 - 范围已扩到 **ISO C17 + POSIX.1-2017**（变参除外）；新 phase 与逐项清单见
   [`docs/planning/roadmap.md`](docs/planning/roadmap.md)。正则只做不透明句柄，不做 CT 语法糖。
 - 不提供：堆字符串类型、Unicode 规范化 / 字素簇、变参 `scanf`/`printf` 族。
-- 不分配内存的模块（`str` / `fs` / `utf8` / `num` / `math` 的文本化）一律写调用方缓冲区，
+- 不分配内存的模块（`fs` / `utf8` / `num` / `math` 的文本化）一律写调用方缓冲区，
   容量不足返回 `-1`。
 
 ## 2. 依赖与安装
@@ -36,20 +37,23 @@ publisher = ct
 ns-root = .
 version = 0.21.0
 licence = MIT
-requires = ct >= 0.67.0
+requires = ct >= 1.2.0
 ldflags = -lm
 ```
 
-平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（macOS arm64 + Ubuntu 24.04/gcc13；ct 0.67–1.1 已验证，ct 1.2.0 由 0.20.2 起支持）。
+平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（2026-11-19 的快照，ct v0.67.0）；
+0.21.0 的下限是 ct 1.2.0，macOS arm64 实测 `bash tests/run.sh` 25/25（2026-11-29）。
 
-`requires` 只告警、不拒装；`ldflags` 里的 `-lm` 给 `std::math` 用，在 libm 已并入 libc 的平台上
+`requires` 不做强制校验：实测 ct 1.2.0 上把 `requires` 写成 `ct >= 99.0.0`，`ct build` 仍以 0 退出。
+能否编译取决于所装编译器是否带对应能力——0.21.0 需要 `lib/core/CharStr.m.ct`，即 ct >= 1.2.0。
+`ldflags` 里的 `-lm` 给 `std::math` 用，在 libm 已并入 libc 的平台上
 是空操作。
 
 `publisher` 与 `ns-root` 属于替换旧 `-I vendor/<包名>` 的新包机制（需求 SP-002 / SP-003）：
 发布方是 `ct`（规范名 `ct/std`），命名空间根就是包根自身（`import std::<mod>::<Unit>` 里的 `std/` 段来自目录树，
-不由这个键提供）。**实测 ct v0.67.0**：这两个键会被静默忽略——`read_manifest` 只认
-`name` / `version` / `dep` / `requires` / `ldflags`，未知键直接跳过，`ct build` 与 `tests/run.sh`
-行为不变、无告警。也就是说现在写上它们是「为将来的工具准备好的声明」，不影响当前构建。
+不由这个键提供）。**ct 0.67.0 时代（历史）**这两个键会被静默忽略——`read_manifest` 只认
+`name` / `version` / `dep` / `requires` / `ldflags`，未知键直接跳过；ct 0.73 起 `publisher`
+参与 store 路径（`ct/std`）与 lock 行。
 
 ### 安装
 
@@ -164,10 +168,9 @@ int main(void)
 file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
-接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 0.67.0**（0.67–1.1 已验证；
-1.2 由 `0.20.2` 起支持，实测 1.2.0 上 `tests/run.sh` 25/25；资源对象的 `.h.ct` shim 从 0.64.0 起，`Drop` / `own`
-工厂的 0.48 / 0.49 已覆盖）；字面量接收者
-`"abc".length()` 从 0.20.0 起可用，低于 0.67.0 的编译器不满足 `ct.pkg` 的 `requires`。
+接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.2.0**（`char *` 的方法来自
+内置层 `lib/core/CharStr.m.ct`；实测 1.2.0 上 `tests/run.sh` 25/25，2026-11-29）；字面量接收者
+`"abc".length()` 从 0.20.0 起可用。
 
 ## 4. API 全表（按宿主分组）
 
@@ -200,7 +203,7 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 
 `Vec<T>` / `Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
 
-### 4.2 `char *` 宿主（51 个方法，名字全局共享）
+### 4.2 `char *` 宿主（59 个方法，名字全局共享）
 
 同一接收者类型上，**方法名不能重复**：任意两个可见 trait 声明同名方法，调用点就报
 `ambiguous type-host map for method 'x' on type 'char *'`。按名字判定，不看参数个数。
@@ -208,7 +211,7 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 
 | 模块 | 方法 |
 | --- | --- |
-| `CharStr` | `length` `find` `find_char` `reverse_find_char` `starts_with` `ends_with` `copy` `slice` `concat` `lowercase` `uppercase` `compare` `compare_ignore_case` `copy_from` `move_from` `fill` `compare_with` `find_byte` `compare_prefix` `split_into` `to_int` `to_double` `parse_long` `parse_long_long` `parse_unsigned_long` `parse_real` |
+| `CharStr`（内建层 `lib/core`） | `length` `len` `find` `find_char` `reverse_find_char` `starts_with` `ends_with` `copy` `slice` `concat` `lowercase` `uppercase` `compare` `span_of` `span_not_of` `find_any` `compare_locale` `transform_locale` `compare_ignore_case` `copy_from` `move_from` `fill` `compare_with` `find_byte` `compare_prefix` `split_into` `to_int` `to_double` `parse_long` `parse_long_long` `parse_unsigned_long` `parse_real` `print` `println` |
 | `FsOps` | `exists` `read` `write` `list` `mkdir` `remove` `rename` `access` `read_link` `resize` `set_mode` `size` `mode` `modification_time` `is_readable` `is_writable` `resolve_path` |
 | `PathDir`（`std::fs`） | `open_dir` |
 | `ConnectText`（`std::net`） | `connect` |
@@ -217,7 +220,7 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 | `Path`（`std::io`） | `open_file` |
 | `PathFileDesc`（`std::io`） | `open_as_file_desc` |
 
-合计 26 + 17 + 3 + 1 + 1 + 1 + 1 + 1 = **51**（`split_into` 是便利层，不是 libc 映射）。`errno` 访问器不在 `char *` 上：它是每翻译单元一份的全局值，
+合计 34 + 17 + 1 + 1 + 1 + 3 + 1 + 1 = **59**（`split_into` 是便利层，不是 libc 映射）。`errno` 访问器不在 `char *` 上：它是每翻译单元一份的全局值，
 挂在 namespace 宿主（`std::fs::FsEnv.get_last_error()`，见 §4.3）。`const char *` 也匹配同一宿主：
 类型键丢掉顶层 `const`，但 `CharStr` 里已没有任何写接收者的方法，字面量接收者不会踩到只读内存。
 
@@ -368,7 +371,7 @@ main.ct:5:1: error: method receiver must be a variable, an element, a call or a 
 ```
 
 这个错误来自低于 0.20.0 的编译器（v0.19.1 只接受变量、元素、调用、字段链作接收者）；本包下限
-是 **ct 0.67.0**（1.2 由 `0.20.2` 起支持）。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
+是 **ct 1.2.0**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
 `s.length().to_str(buf, cap)` 合法（`s.length()` 是调用）。
 
 ### 7.2 忘了 import
@@ -430,7 +433,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `codepoint`（码点） | UTF-8 里一个字符的编号；一个码点占 1..4 字节，码点数不等于字节数 | `Utf8Ops.count_codepoints()` 数码点，`decode()` 返回本次消耗的 1..4 字节，`encode()` 写 1..4 字节且不补 NUL；解码拒绝代理区（U+D800..U+DFFF）和超过 U+10FFFF 的值 |
 | `NUL` | 值为 0x00 的字节，C 字符串的终止符，不是 `NULL` 指针 | `length()` 不计 NUL，`cap` 必须给它留位置；`read` / `write` / `encode` 都不自动补 NUL |
 | `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `Vec` / `Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
-| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 0.67.0（1.2 由 `0.20.2` 起支持）。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
+| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.2.0。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
 | `chaining`（链式调用） | 把一个方法调用的结果继续当接收者 | `s.length().to_str(buf, cap)` 合法，因为 `s.length()` 是调用而不是字面量 |
 | `Drop` | 语言内建的析构钩子 | 资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 用 `use Drop` + 显式 `impl Drop`（调幂等 `close()`）；`Arena` 仍用显式 `reset()` / `free_all()` |
 
@@ -438,12 +441,11 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 0.67.0**：0.67–1.1 已验证；1.2 由 `0.20.2` 起支持，实测 1.2.0 上 `tests/run.sh` 25/25（2026-11-29）；文档推荐
-  `Str.println()` 也是 1.2 的内建出口。功能前提比它低：`.h.ct` 单元自己的
-  `<base>.shim.h`（自动进公开头与 `-I`）从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
-  `own` 工厂 0.49.0；历史下限：`pub type IoFile` 别名 0.20.3、字面量接收者 0.20.0、内置
-  容器 0.30.0。低于 0.67.0 的编译器不满足 `requires`（只告警，不代表能编过）。
-- **`char *` 方法名全局共享**：新增 trait 必须避开 51 个已有名字（§4.2）。
+- **编译器下限 1.2.0**：0.21.0 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.0 上
+  `tests/run.sh` 25/25（2026-11-29）；`Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
+  `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
+  `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
+- **`char *` 方法名全局共享**：新增 trait 必须避开 59 个已有名字（§4.2）。
 - **`const` 不参与类型键**：字面量能直接当 `CharStr` 接收者，因为该 trait 没有写接收者的方法。
 - **`num.to_str` 静默截断**：容量不够得到短文本，不报错。
 - **容器不在这里**：本包的自有类型是 `Arena` / `Test` 与资源句柄 `File` / `FileDesc` / `Dir` / `LocaleHandle` / `Timer`（`Socket` 为别名）；泛型容器是编译器的内置层，
@@ -599,7 +601,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 | `0.x` 期间 | 破坏性改动走 minor（`0.1.0` → `0.2.0`），修复走 patch；不承诺向后兼容 |
 | `1.0.0` 之后 | 破坏性改动走 major |
 | tag | `v<version>`；索引只认 `v*` 且取最高一个 |
-| 编译器下限 | `ct >= 0.67.0`，写在 `ct.pkg` 的 `requires`（1.2 由 0.20.2 起支持） |
+| 编译器下限 | `ct >= 1.2.0`，写在 `ct.pkg` 的 `requires` |
 
 打 tag 之后索引里的摘要会覆盖包目录下除 `.git`、`vendor`、`.ctcache` 外的所有文件，
 包括 `README.md`、`tests/`、`.github/`。所以打 tag 前必须让所有文件定稿；tag 之后任何文件改动

@@ -32,6 +32,6 @@ applies-to: v0.12.0
 
 ## 4. 约束
 
-- `requires = ct >= 0.67.0`；平台验证见 [platform-validation](../design/platform-validation.md)。
+- `requires = ct >= 1.2.0`；平台验证见 [platform-validation](../design/platform-validation.md)。
 - 新增能力必须有可运行夹具；文档中的可执行代码块从 `docs/snippets/` 来（新文档）。
 - 一个 phase 一个 MINOR；fix 只走 PATCH；纯文档不 bump。

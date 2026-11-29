@@ -401,4 +401,4 @@ main.ct:6:1: error: no method 'encode' for type 'int'
 | --- | --- | --- |
 | `0.1.0` | 未打 tag、未发布 | 当前版本。文档重写：教程并入本 README，删除 `tutorial.md`；API 未变。 |
 
-编译器下限 `ct >= 0.67.0`。
+编译器下限 `ct >= 1.2.0`。

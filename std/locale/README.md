@@ -100,4 +100,4 @@ l->apply(std::locale::lc_numeric());
 | --- | --- | --- |
 | `0.6.0` | 本轮新增 | 新建模块：`LocaleHandle`（`own` / `Drop`）、字符串工厂、分类常量、`conventions` 拷贝式。 |
 
-编译器下限 `ct >= 0.67.0`。
+编译器下限 `ct >= 1.2.0`。
