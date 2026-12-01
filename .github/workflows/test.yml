@@ -22,12 +22,11 @@ permissions:
 env:
   CT_REPO: samxxu/ct-lang
   # The host matrix runs against the compiler this package is verified with.
-  # ct 1.2.0 -- the first release whose built-in layer carries
-  # lib/core/CharStr.m.ct, which 0.21.0 depends on -- is not tagged yet
-  # (latest tag: v1.1.0), so pin the main commit that carries it. Replace this
-  # sha with `v1.2.0` as soon as the tag is cut.
+  # ct 1.2.1 -- the first release whose built-in layer carries
+  # lib/core/CharStr.m.ct, which 0.21.0 depends on. (The 1.2.0 release never
+  # shipped; v1.2.1 is the first tag with this layer.)
   # compiler-head below still tracks ct-lang main for early warning.
-  CT_REF: 1a28f3b13c8a
+  CT_REF: v1.2.1
 
 jobs:
   host:
