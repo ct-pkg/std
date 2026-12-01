@@ -47,6 +47,15 @@ int main(int argc, char **argv)
     tp->check_eq_int(d->raw_file_desc(), -1, "a closed handle has fd -1");
     tp->check_eq_int(d->write("x", 1), -1, "write after close fails");
 
+    /* The own form: the handle is only used in statements, so Drop runs. */
+    {
+        own FileDesc *owned = std::io::open_as_file_desc(path, std::io::open_read());
+        tp->check_true(owned != 0, "the free factory returns a handle");
+        if (owned) {
+            tp->check_eq_int(owned->read(buf, 1), 1, "the own handle reads");
+        }
+    }
+
     /* The documented release: defer delete closes the fd and frees the struct. */
     {
         FileDesc *auto_desc = std::io::open_as_file_desc(path, std::io::open_read());

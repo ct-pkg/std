@@ -22,8 +22,10 @@
   `:` 处切分；IPv4 字面量与主机名都支持，IPv6 字面量不走这个拼写。
 - **不做 SIGPIPE 自杀**：创建套接字时在支持的平台设 `SO_NOSIGPIPE`，Linux 的 `send` 走
   `MSG_NOSIGNAL`；对端关闭不会杀掉进程。
-- **释放协议**：`Socket *s = ...; defer { delete s; }`。`own Socket *s` 不可用（别名的字面名
-  不满足 `own` 检查），用 `own FileDesc *s`。
+- **释放协议**：只作语句调用时优先 `own FileDesc *s = std::net::connect("host:port")`（或
+  `open_datagram` / `accept_connection`）；捕获方法返回值、转存或传参时写
+  `Socket *s = ...; defer { delete s; }`。`own Socket *s` 不可用——别名的字面名不满足 `own`
+  检查，Socket 的 `own` 一律用 `FileDesc` 拼写（`tests/net/own.ct` 覆盖）。
 
 ## 2. 依赖与安装
 

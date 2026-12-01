@@ -6,7 +6,8 @@
 ## 1. 定位与边界
 
 - 路径方法挂在 `char *` 上，宿主已交代「这是路径」，方法名不再带 `file_` 前缀。
-- `Dir` 是 ③ 资源对象：持有 `DIR *` 与一份路径副本；`defer { delete d; }` 释放。
+- `Dir` 是 ③ 资源对象：持有 `DIR *` 与一份路径副本。只作语句调用时优先
+  `own Dir *d = std::fs::open_dir(...)`；捕获方法返回值或转存时写 `defer { delete d; }`。
 - `Stat` 是纯值类型（无 `Drop`、无 vptr）；`stat_path` / `lstat_path` 是自由函数，因为
   `.m.ct` 映射单元不能命名 `.h.ct` 里的类型，`path.stat(&st)` 这种接收者形态无法编译。
 - **`struct stat` 不原样暴露**：CT 看不到 C 结构体字段，所以 `Stat` 是字段镜像

@@ -1,0 +1,31 @@
+/* std::net - the own form for a Socket.
+ *
+ * `Socket` is `pub type Socket = FileDesc`, so `own Socket *` does not match the
+ * literal struct name `own` checks. The documented spelling is
+ * `own FileDesc *`, and this fixture keeps that handle statement-only so Drop
+ * closes the descriptor at block exit. */
+import std::io::FileDesc;
+import std::net::Socket;
+import std::test::Test;
+
+int main(void)
+{
+    Test t;
+    Test *tp = &t;
+    int fd;
+
+    tp->init();
+
+    {
+        own FileDesc *s = std::net::open_datagram();
+        tp->check_true(s != 0, "open_datagram returns a handle");
+        if (s) {
+            fd = (int)s->raw_file_desc();
+            tp->check_true(fd >= 0, "the own socket holds a real fd");
+            tp->check_eq_int(s->bind_to(0), 0, "bind the own socket");
+            tp->check_true(s->local_port() > 0, "the own socket has a port");
+        }
+    }
+
+    return tp->report();
+}

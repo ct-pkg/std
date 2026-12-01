@@ -52,7 +52,7 @@ int main(void)
 }
 ```
 
-自由工厂（`own` 可选；默认仍是 `defer { delete }`）：
+自由工厂（`own` 优先用于语句式；捕获方法返回值或转存时用 `defer { delete }`）：
 
 ```ct
 LocaleHandle *l = std::locale::make_locale("C");

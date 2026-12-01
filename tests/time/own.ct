@@ -1,0 +1,41 @@
+/* std::time::Timer - the own form on a statement-only handle.
+ *
+ * `own` is kept while every method use is a statement; `start()` is called for
+ * its side effect, not for a captured return value, and Drop deletes the timer
+ * at block exit. The one-shot fires while the block is still open. */
+import std::process::Process;
+import std::test::Test;
+import std::time::Time;
+import std::time::Timer;
+
+int g_hits = 0;
+
+void on_timer(int signum)
+{
+    (void)signum;
+    g_hits = g_hits + 1;
+}
+
+int main(void)
+{
+    Test t;
+    Test *tp = &t;
+    int sig;
+
+    tp->init();
+    sig = std::process::Process.sigalrm();
+    tp->check_eq_int(std::process::Process.signal(sig, on_timer), 0,
+                     "install the SIGALRM handler");
+
+    g_hits = 0;
+    {
+        own Timer *timer = std::time::make_timer_once(20, sig);
+        tp->check_true(timer != 0, "the free factory returns a handle");
+        if (timer) {
+            timer->start();
+        }
+        std::time::Time.sleep_milliseconds(120);
+    }
+    tp->check_eq_int(g_hits, 1, "the own timer fired once");
+    return tp->report();
+}

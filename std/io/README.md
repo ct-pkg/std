@@ -11,11 +11,12 @@
 - **两个工厂，一个类型**：
   - 字符串工厂 `path.open_file(mode)` 返回 `File *`，是 CT 的默认写法；
   - 自由函数 `std::io::open_file(path, mode)` 返回同一个 `File *`，可写 `own File *f = ...`。
-  释放协议一律是拿到句柄后写 `defer { delete f; }`：覆盖正常落出 / `return` / `break` /
-  `continue`，`delete` 先跑 `Drop`（关闭）再释放结构体。
-  **`own` 只是可选糖**：它只认自由工厂，方法调用不能写成 `own`
-  （`own File *f = path.open_file(mode)` 在 1.2.1 上编译不过），所以 README 不把它当默认；详见
-  [资源对象裁定](../../docs/design/decision-resource-ownership.md)。
+  **`own` 优先用于语句式**：`own File *f = std::io::open_file(...)` 只在方法结果不作局部捕获时
+  保留 Drop；捕获 `f->read(...)` / `f->write(...)` 等返回值、转存或传参时，写
+  `defer { delete f; }`（1.2.1 实测 F-5 仍在）。`own` 只认自由工厂，方法调用不能写成 `own`
+  （`own File *f = path.open_file(mode)` 编译不过）；详见
+  [资源对象裁定](../../docs/design/decision-resource-ownership.md) 与
+  [特性复核](../../docs/design/ct-1.2-feature-review.md)。
   `FileDesc` 同理：`path.open_as_file_desc(flags)` 与 `std::io::open_as_file_desc(path, flags)`。
 - **方法用 `->`**：`File` / `FileDesc` 是 CT struct 指针，方法调用写成 `f->read(...)`，
   不是旧 `IoFile *` 时代的 `f.read(...)`。

@@ -1,0 +1,25 @@
+/* std::locale::LocaleHandle - the own form on a statement-only handle.
+ *
+ * `own` is kept while every method use is a statement; `name_to_str` is called
+ * for its buffer, not for a captured return value, and Drop frees the copied
+ * name at block exit. */
+import std::locale::LocaleHandle;
+import std::test::Test;
+
+int main(void)
+{
+    Test t;
+    Test *tp = &t;
+    char buf[64];
+
+    tp->init();
+    buf[0] = 0;
+
+    {
+        own LocaleHandle *l = std::locale::make_locale("C");
+        tp->check_true(l != 0, "the free factory returns a handle");
+        if (l) l->name_to_str(buf, (int)sizeof buf);
+    }
+    tp->check_eq_str(buf, "C", "the own handle copied its name");
+    return tp->report();
+}

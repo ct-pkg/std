@@ -107,7 +107,8 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 与 `FileDesc`（fd）都带 `use Drop` 与幂等 `close()`；新增 `seek` / `tell` / `rewind_start` /
 `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` /
 `read_line` / `write_line` / `flush`、`adopt_file` / `adopt_file_desc` 与 FileDesc flag 常量；
-`own` 只能由自由工厂初始化（方法调用不行，1.2.1 实测仍如此），方法形式用 `delete`。
+`own` 只能由自由工厂初始化（方法调用不行，1.2.1 实测仍如此）；只作语句调用时优先 `own`，
+捕获方法返回值、转存或传参时用 `defer { delete }` 或 `delete`（1.2.1 上 F-5 仍会丢掉 Drop）。
 `0.6.0`（P2）新增五个模块：`std::env`（环境变量复制式读写）、
 `std::process`（身份、`fork` / `execute*` / `system` / `wait*`、信号、`pipe_open`）、
 `std::errno`（`errno` 与 `strerror`）、`std::locale`（`LocaleHandle` + `apply` / `conventions`）、
@@ -330,22 +331,24 @@ int main(void)
 
 注意两点：内置层要求编译器能找到 `lib/core/Vec.h.ct`（`CT_CORE_DIR`、当前目录下的 `lib/core/`，
 或输入文件旁的 `../lib/core/`），找不到时报的是 `use of an undeclared variable` 而不是
-「内置层缺失」（ct-lang SH-76）；局部声明的 `Vec`/`Map` 不自动清零，先写 `v.h = 0`。
+「内置层缺失」（ct-lang SH-76）；局部声明的 `core::Vec`/`core::Map` 不自动清零，先写 `v.h = 0`。
 
 `arena` / `test` 仍是本包的原生 OO：先声明值、取地址，再调方法，`Arena` 用 `reset()` /
 `free_all()`，`Test` 无资源。资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 是 CT struct +
-`use Drop` + 幂等 `close()`，拿到句柄后写 `defer { delete h; }`；`own` 是可选糖（只认自由工厂，
-方法调用写不成 `own`，1.2.1 实测；见[裁定](docs/design/decision-resource-ownership.md)）。
+`use Drop` + 幂等 `close()`。句柄只作语句调用时优先写 `own File *f = std::io::open_file(...)`；
+捕获方法返回值、转存或传参时写 `defer { delete h; }`（1.2.1 上 F-5 仍会丢掉 Drop；见
+[资源裁定](docs/design/decision-resource-ownership.md) 与
+[特性复核](docs/design/ct-1.2-feature-review.md)）。
 有界实现溢出返回 `-1`。详见各自 README。
 
 ## 6. 常见配方
 
 | 任务 | 写法 | 模块 |
 | --- | --- | --- |
-| 字符串长度 | `s.length()` | 内建 `CharStr` |
-| 子串 | `s.slice(start, end, buf, cap)`（半开区间） | 内建 `CharStr` |
-| 大小写转换 | `s.lowercase(out, cap)` / `s.uppercase(out, cap)`，返回 0 / -1 | 内建 `CharStr` |
-| 字符串转数字 | `s.to_int()` / `s.to_double()` | 内建 `CharStr` |
+| 字符串长度 | `s.length()` | 内建 `core::CharStr` |
+| 子串 | `s.slice(start, end, buf, cap)`（半开区间） | 内建 `core::CharStr` |
+| 大小写转换 | `s.lowercase(out, cap)` / `s.uppercase(out, cap)`，返回 0 / -1 | 内建 `core::CharStr` |
+| 字符串转数字 | `s.to_int()` / `s.to_double()` | 内建 `core::CharStr` |
 | 数字转文本 | `n.to_str(buf, cap)` | `std::num` |
 | 进制转换 | `n.to_base(16, buf, cap)` | `std::num` |
 | 读整个文件 | `path.read(buf, cap)` | `std::fs` |
@@ -423,18 +426,18 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `pub type` | CT 侧的类型别名，只改 CT 名字，不改任何 C 符号 | `FileDescFactory.m.ct` 的 `pub type FileDescHandle = struct std_io_FileDesc;`：映射单元用它命名 `.h.ct` 生成的 C tag |
 | `File` / `FileDesc` | 包内两个资源句柄：`File` 包 `FILE *`，`FileDesc` 包 fd；都是 CT struct + `use Drop` | `File *` 用 `->read` / `->write` / `->close`；`FileDesc *` 用 `->read` / `->send` / `->raw_file_desc` |
 | `handle`（句柄）与裸指针 | 句柄是包装私有 C 状态的 CT 指针，只能经方法使用；裸指针没有附加语义 | `File *` / `FileDesc *` 是句柄，`->close()` 关闭内部资源；`char *` / `void *` 是裸指针，`f->close()` 不是 `free(f)` |
-| `char *` | 全仓共享的映射宿主，任何模块都能往上挂 trait，代价是方法名全局唯一 | `CharStr`、`FsOps`、`Utf8Ops` 和 `Path` 都映射到它上面；新增方法前先查 §4.2 |
-| `type key`（类型键） | 编译器给宿主去重的键，丢弃顶层 `const` | `const char *` 与 `char *` 是同一宿主；字面量能直接作接收者，因为 `CharStr` 没有写接收者的方法 |
-| `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `fs` / `utf8` / `num` / `math` 只写调用方缓冲区、不保存指针；内建 `Vec` / `Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
-| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄拿到后写 `defer { delete h; }`（覆盖落出 / return / break / continue）；`own` 是可选糖，只认自由工厂（方法调用不行，1.2.1 实测；裁定见 [decision-resource-ownership.md](docs/design/decision-resource-ownership.md)）。`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
-| `cap` | 容量；单位随宿主而变 | `CharStr` / `FsOps` 与 `num` / `math` 的文本化方法是缓冲区字节数（含结尾 NUL 的位置）；`Utf8Ops.encode` 的 `cap` 只是可用字节数，不写 NUL；`Arena` 的 `init` 参数是首块字节数 |
-| `length()` | 当前长度；单位随宿主而变 | `CharStr.length()` 数字节（不含 NUL）；内建 `Vec` / `Map` 的长度查询数元素 / 条目 |
+| `char *` | 全仓共享的映射宿主，任何模块都能往上挂 trait，代价是方法名全局唯一 | `core::CharStr`、`FsOps`、`Utf8Ops` 和 `Path` 都映射到它上面；新增方法前先查 §4.2 |
+| `type key`（类型键） | 编译器给宿主去重的键，丢弃顶层 `const` | `const char *` 与 `char *` 是同一宿主；字面量能直接作接收者，因为 `core::CharStr` 没有写接收者的方法 |
+| `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `fs` / `utf8` / `num` / `math` 只写调用方缓冲区、不保存指针；内建 `core::Vec` / `core::Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
+| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄只作语句调用时优先 `own`；捕获方法返回值、转存或传参时写 `defer { delete h; }`（覆盖落出 / return / break / continue；1.2.1 实测 F-5 仍在）。`own` 只认自由工厂（方法调用不行）；`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
+| `cap` | 容量；单位随宿主而变 | `core::CharStr` / `FsOps` 与 `num` / `math` 的文本化方法是缓冲区字节数（含结尾 NUL 的位置）；`Utf8Ops.encode` 的 `cap` 只是可用字节数，不写 NUL；`Arena` 的 `init` 参数是首块字节数 |
+| `length()` | 当前长度；单位随宿主而变 | `core::CharStr.length()` 数字节（不含 NUL）；内建 `core::Vec` / `core::Map` 的长度查询数元素 / 条目 |
 | `n` | 结构体字段或方法参数里的计数值 | `read` / `write` / `copy_to` / `alloc` 的 `n` 参数是字节数 |
 | `arena` | bump 分配器及其生命周期 | `std::arena` 的 `Arena`：`init(block)` 拿第一块（`block < 16` 按 16），`alloc(n)` 返回 8 字节对齐且不初始化的内存，`reset()` 释放副块并保留首块，`free_all()` 全部释放 |
-| `slice` | 取子串；结果是写进调用方缓冲区的状态码，不是视图 | `CharStr.slice(start, end, out, cap)` 按字节取半开区间 `[start, end)`，结果写入 `out` 并补 NUL；越界或放不下返回 `-1` |
+| `slice` | 取子串；结果是写进调用方缓冲区的状态码，不是视图 | `core::CharStr.slice(start, end, out, cap)` 按字节取半开区间 `[start, end)`，结果写入 `out` 并补 NUL；越界或放不下返回 `-1` |
 | `codepoint`（码点） | UTF-8 里一个字符的编号；一个码点占 1..4 字节，码点数不等于字节数 | `Utf8Ops.count_codepoints()` 数码点，`decode()` 返回本次消耗的 1..4 字节，`encode()` 写 1..4 字节且不补 NUL；解码拒绝代理区（U+D800..U+DFFF）和超过 U+10FFFF 的值 |
 | `NUL` | 值为 0x00 的字节，C 字符串的终止符，不是 `NULL` 指针 | `length()` 不计 NUL，`cap` 必须给它留位置；`read` / `write` / `encode` 都不自动补 NUL |
-| `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `Vec` / `Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
+| `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `core::Vec` / `core::Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
 | `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.2.1。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
 | `chaining`（链式调用） | 把一个方法调用的结果继续当接收者 | `s.length().to_str(buf, cap)` 合法，因为 `s.length()` 是调用而不是字面量 |
 | `Drop` | 语言内建的析构钩子 | 资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 用 `use Drop` + 显式 `impl Drop`（调幂等 `close()`）；`Arena` 仍用显式 `reset()` / `free_all()` |

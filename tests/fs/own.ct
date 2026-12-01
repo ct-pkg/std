@@ -1,0 +1,33 @@
+/* std::fs::Dir - the own form on a statement-only handle.
+ *
+ * `own` is kept while every method use is a statement; the fixture only reads
+ * `next()` in a condition and never captures the result in a local, so Drop
+ * closes the stream at block exit. The runner passes a directory with exactly
+ * two entries (a.txt, b.txt). */
+import std::fs::Dir;
+import std::test::Test;
+
+int main(int argc, char **argv)
+{
+    Test t;
+    Test *tp = &t;
+    char name[64];
+    int seen = 0;
+
+    tp->init();
+    tp->check_eq_int(argc, 3, "the runner passes a directory and a file");
+    if (argc < 3) return tp->report();
+
+    {
+        own Dir *d = std::fs::open_dir(argv[1]);
+        tp->check_true(d != 0, "the free factory returns a handle");
+        if (d) {
+            for (;;) {
+                if (d->next(name, 64) != 1) break;
+                if ("a.txt".compare(name) == 0 || "b.txt".compare(name) == 0) seen++;
+            }
+        }
+    }
+    tp->check_eq_int(seen, 2, "the own handle traversed the directory");
+    return tp->report();
+}
