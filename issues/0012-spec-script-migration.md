@@ -90,3 +90,20 @@ FAIL g0
 - 红证：`bash tools/check.sh all` 的 `g0` / `g9` 输出（§1），基线 `85fff73`。
 - 规范仓现状：`ls /Users/samxx/trae-ws/.ai-engineering`（§2）。
 - 直接调用 `spec.py` 的输出见 §3。
+
+## 7. 裁定（2026-12-02，执行方内部复核）
+
+**本轮不做方案 A，issue 保持 open。** 复核发现这不是「换个脚本路径」，而是规范升版：
+
+- 规范仓 `methodology/engineering.md` 头部 `spec-version` 为 `2.0.0`，正文采用
+  `methodology/engineering.md` + `methodology/ai-engineering.md` 双正文模型；
+  本仓 `AGENTS.md` 的生成块仍 pin 在 `1.17.0`、只有 `docs/spec/ai-coding-workflow.md` 一份副本。
+- 照抄 `spec.py` 并「只改读取路径」实际上等于采纳 2.0.0 的判据集（受控小节 stamp、E/A 节号），
+  属规范迁移，不是接线修复；按 `0.21.2` PATCH 记账会掩盖真实的规范漂移。
+- `spec.py` 仍在迁移期，快照与负例容易立刻过期。
+
+因此建议单独立项做「采纳 spec 2.0.0」：两份正文落位、跑 `stamp`、由 `spec.py` 重新生成
+`AGENTS.md` 块、`g0`/`g9` 改调 `python3 tools/spec.py g0|g9 --root .`，并补
+「篡改受控小节 / 删正文必红」两条负例；只改读取路径，不改判定逻辑。
+
+在 `g0` 变绿之前，按规范不新开 phase（`v0-PH-22` 候选继续不排期、不派工）。
