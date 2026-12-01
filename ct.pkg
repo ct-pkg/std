@@ -31,4 +31,8 @@ ns-root = .
 version = 0.21.0
 licence = MIT
 requires = ct >= 1.2.1
+# v1.2 defaults to strict / warn when these keys are absent; write them so a
+# future default flip cannot silently loosen the package.
+c-boundary = strict
+leaks = warn
 ldflags = -lm

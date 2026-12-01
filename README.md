@@ -38,6 +38,8 @@ ns-root = .
 version = 0.21.0
 licence = MIT
 requires = ct >= 1.2.1
+c-boundary = strict
+leaks = warn
 ldflags = -lm
 ```
 

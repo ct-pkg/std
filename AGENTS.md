@@ -487,7 +487,7 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.21.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.21.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 
