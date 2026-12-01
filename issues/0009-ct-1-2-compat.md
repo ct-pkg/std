@@ -3,20 +3,23 @@ id: 0009
 status: verified
 ---
 
-# Issue 0009：ct 1.2.0 的 strict 边界与 `self` 返回使 0.20.x 不可用
+# Issue 0009：ct 1.2.1 的 strict 边界与 `self` 返回使 0.20.x 不可用
 
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0009 |
 | 状态 | **verified**（REV 复核通过，2026-11-29；`0.20.2`，fix 无 tag） |
-| 类型 | 兼容性缺陷（编译器 1.2.0） |
+| 类型 | 兼容性缺陷（编译器 1.2.1） |
 | 版本落点 | `0.20.2`（PATCH，一次 fix） |
 | 来源 | `ct/json` 提案 `docs/proposals/2026-11-29-std-arena-strict-boundary.md`（CF 渠道）+ 本仓独立复测 |
 | 提出日期 | 2026-11-29 |
 
+> **版本号说明（2026-12-02）。** ct 1.2.0 从未发布；本文所指的编译器树最终以 `v1.2.1` 发布。
+> 下方原始输出里的 `ct v1.2.0` 是发布前的版本字符串，按证据原样保留；正文与命令解释一律按 1.2.1 记。
+
 ## 1. 现象
 
-ct v1.2.0 默认 `--c-boundary=strict`，本包 0.20.1 在 25 个测试套件中 **22 个编译失败**，根因两类：
+ct v1.2.1 默认 `--c-boundary=strict`，本包 0.20.1 在 25 个测试套件中 **22 个编译失败**，根因两类：
 
 ```text
 std/arena/Arena.h.ct:27:1: error: a strict C boundary forbids '#include'; use .m.ct or <base>.shim.h
@@ -24,7 +27,7 @@ std/test/Test.h.ct:24:1:  error: a strict C boundary forbids '#include'; use .m.
 std/io/FileDesc.h.ct:169:16: error: return: expected 'struct std_io_FileDesc *', got 'struct std_io_FileDesc'
 ```
 
-第二类与 C 边界无关：1.2.0 在返回位置把 `self` 判为值类型；`return self;` 三处（`FileDesc.h.ct:169/178/181`）全部报错。实测 `return (FileDesc *)self;` 可通过且生成 C 是空转换。
+第二类与 C 边界无关：1.2.1 在返回位置把 `self` 判为值类型；`return self;` 三处（`FileDesc.h.ct:169/178/181`）全部报错。实测 `return (FileDesc *)self;` 可通过且生成 C 是空转换。
 
 ## 2. 复现
 
@@ -43,7 +46,7 @@ int main(void) { Arena a = {}; return 0; }
 → <store>/std/arena/Arena.h.ct:27:1: error: a strict C boundary forbids '#include'
 ```
 
-红证基线：`v0.20.1` 的工作树；编译器 `ct v1.2.0`；命令与原始输出如上。
+红证基线：`v0.20.1` 的工作树；编译器 `ct v1.2.1`（当时开发树自报 `ct v1.2.0`，见版本号说明）；命令与原始输出如上。
 
 ## 3. 范围（三处，缺一仍挂）
 
@@ -78,7 +81,7 @@ int main(void) { Arena a = {}; return 0; }
 
 ## 6. 发布与后续
 
-- 落 `0.20.2`，发版说明写明「0.20.0 / 0.20.1 在 ct 1.2.0 上不可用」。
+- 落 `0.20.2`，发版说明写明「0.20.0 / 0.20.1 在 ct 1.2.1 上不可用」。
 - 发版后同步 ct 侧 pin 表（当前 pin 只有 `0.20.0`）。
 - 文档口径：`requires = ct >= 0.67.0` 保留，但 README 的「只承诺 0.67.0 验证」改为「0.67–1.1 已验证；1.2 由 0.20.2 起支持」。
 
@@ -87,7 +90,7 @@ int main(void) { Arena a = {}; return 0; }
 | 提案原文 | 事实 |
 | --- | --- |
 | 「只有 `arena` 这一个 `.h.ct` 自有类型命中」 | 还有 `std/test/Test.h.ct`；JSON 不 import 它，所以未暴露 |
-| 「不受影响：`str` / `io` / `num` / `math`」 | `io` 的 `FileDesc` 在 1.2.0 上有独立编译错误（`return self;`），与边界无关 |
+| 「不受影响：`str` / `io` / `num` / `math`」 | `io` 的 `FileDesc` 在 1.2.1 上有独立编译错误（`return self;`），与边界无关 |
 
 ## 8. 处置（DEV，2026-11-29）
 
@@ -156,6 +159,22 @@ $ echo $?
 - `v0.20.0` 的 `Arena.h.ct:27` 就是 `#include <stdlib.h>`；HEAD 的 0 处 `.h.ct` include。
 - 修复随 `0.20.2` 落地（`1b2e0cc`），但 `0.20.2` 按 V-7 无 tag，索引只收录最新 tag，
   消费方默认取不到；可获取的修复点是 `0.21.0`（`v0-PH-21`）。
-- `0.21.0` 同时要求 `ct >= 1.2.0`，因此消费方的实际升级条件是：ct 1.2.0 打 tag →
-  std 0.21.0 发布。在此之前，`--c-boundary=allow` 只是把 guard 关掉，不是修法（§4 已列不采用）。
+- `0.21.0` 同时要求 `ct >= 1.2.1`；`v1.2.1` 已发布，因此消费方的实际升级条件只剩 std 0.21.0 发布。
+  `--c-boundary=allow` 只是把 guard 关掉，不是修法（§4 已列不采用）。
 - `std::arena` 在 0.21.0 仍是**公开**模块（不在 `mmap` / `poll` / `posix` / `thread` 的内部清单）。
+
+## 11. 版本号更正（2026-12-02）
+
+所有者确认：ct 1.2.0 从未发布，首个带内建层 `lib/core/CharStr.m.ct` 的正式发行是 `v1.2.1`。
+本条正文、标题与后续消费方结论已按 1.2.1 记；§2、§8、§9 的原始输出保留 `ct v1.2.0`（发布前的
+版本字符串），仅作历史证据，不代表存在 1.2.0 发行。
+
+核对：
+
+```console
+$ ct --version
+ct v1.2.1
+$ git ls-remote --tags https://github.com/samxxu/ct-lang 'refs/tags/v1.2.*'
+079b4f3aad58268a2975e16ab6e869a7e80cb5e5	refs/tags/v1.2.1
+b80e966bc44627ec67b9627acdd1d71314dec91e	refs/tags/v1.2.1^{}
+```

@@ -483,11 +483,11 @@ AI_ENGINEERING_SPEC=<主规范路径> ...                          # 覆盖默�
 - 包根内构建：`ct build -I . <file>.ct -o <out> --cflags "-Wall -Wextra"`。
 - 消费者安装：`ct get ct/std@<range>` → `ct verify` → `ct install`；`ct install` 打印构建命令；include 根由 lock 自动补，无需手写 `-I`。
 - 测试门：`bash tests/run.sh`；可用 `CT=<ct 路径>`、`CC=<C 编译器>` 覆盖。
-- 本机实测：`ct v1.2.0`（`ct.pkg` 的 `requires` 为 `ct >= 1.2.0`；`char *` 方法由内置层 `lib/core` 提供）。
+- 本机实测：`ct v1.2.1`（`ct.pkg` 的 `requires` 为 `ct >= 1.2.1`；`char *` 方法由内置层 `lib/core` 提供）。
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.21.0`、`licence = MIT`、`requires = ct >= 1.2.0`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.21.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

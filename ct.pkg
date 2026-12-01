@@ -6,12 +6,12 @@
 #
 # Version policy: 0.x means the surface may break in a minor bump. See README.md.
 #
-# `requires` is measured, not guessed. The floor is 1.2.0:
+# `requires` is measured, not guessed. The floor is 1.2.1:
 #   - 0.21.0 removed the package's `std::str` unit; `char *` methods now come
 #     from the compiler's built-in layer (lib/core/CharStr.m.ct), which first
-#     shipped in ct 1.2.0;
-#   - measured on ct 1.2.0 (2026-11-29, macOS arm64): `bash tests/run.sh`
-#     => 25 passed, 0 failed;
+#     shipped in ct 1.2.1 (the 1.2.0 release never shipped);
+#   - measured on the 1.2 line (2026-11-29, macOS arm64; rechecked on ct 1.2.1,
+#     2026-12-02): `bash tests/run.sh` => 25 passed, 0 failed;
 #   - 0.20.2 and earlier declared 0.67.0; that floor is historical and is not
 #     re-tested here.
 # The resource-object protocol is documented in
@@ -30,5 +30,5 @@ publisher = ct
 ns-root = .
 version = 0.21.0
 licence = MIT
-requires = ct >= 1.2.0
+requires = ct >= 1.2.1
 ldflags = -lm

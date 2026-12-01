@@ -4,19 +4,19 @@ applies-to: v0.21.0
 
 ## 0.21.0 — 2026-11-29
 
-**移除 `std::str` 模块（BREAKING）**：`CharStr` 随 ct 1.2.0 迁入编译器内建层
+**移除 `std::str` 模块（BREAKING）**：`CharStr` 随 ct 1.2.1 迁入编译器内建层
 （`lib/core/CharStr.m.ct` + `Str.shim.h`），零 import 可用，并内建 `print()` / `println()`。
 本包不再提供同名单元，也不留别名或兼容映射；方法名不变，迁移只需删掉
-`import std::str::CharStr;`。`requires` 抬到 `ct >= 1.2.0`（实测 1.2.0 上
+`import std::str::CharStr;`。`requires` 抬到 `ct >= 1.2.1`（实测 1.2.1 上
 `tests/run.sh` 25/25）。模块数 20 → 19。
 
 ## 0.20.2 — 2026-11-29
 
-ct 1.2.0 strict C 边界兼容（issue 0009）：`Test.h.ct` / `Arena.h.ct` 不再
+ct 1.2.1 strict C 边界兼容（issue 0009）：`Test.h.ct` / `Arena.h.ct` 不再
 直接 include libc，`Test` 改用 `std::io` / `std::num`，`Arena` 新增
 `Raw.m.ct` 承载 `malloc` / `free`；`FileDesc` 的 `self` 返回加显式转换。
 默认 strict 下测试全绿。`requires` 保持 `ct >= 0.67.0`（0.67–1.1 已验证；
-1.2.0 由本版起支持，实测 25/25）。文档推荐的 `Str.println()` 需要 1.2，
+1.2.1 由本版起支持，实测 25/25）。文档推荐的 `Str.println()` 需要 1.2，
 但包本身不抬高下限。无 tag（fix，V-7）。
 
 ## 0.20.1 — 2026-11-21

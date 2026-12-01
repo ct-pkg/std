@@ -13,7 +13,7 @@
 
 ## 2. 依赖与安装
 
-依赖 C 的 `<stdlib.h>` / `<string.h>`；`requires ct >= 1.2.0`。
+依赖 C 的 `<stdlib.h>` / `<string.h>`；`requires ct >= 1.2.1`。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -71,4 +71,4 @@ int main(void)
 | --- | --- | --- |
 | `0.6.0` | 本轮新增 | 新建模块：`get_env` / `set` / `unset`。 |
 
-编译器下限 `ct >= 1.2.0`。
+编译器下限 `ct >= 1.2.1`。

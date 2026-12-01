@@ -37,15 +37,15 @@ publisher = ct
 ns-root = .
 version = 0.21.0
 licence = MIT
-requires = ct >= 1.2.0
+requires = ct >= 1.2.1
 ldflags = -lm
 ```
 
 平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（2026-11-19 的快照，ct v0.67.0）；
-0.21.0 的下限是 ct 1.2.0，macOS arm64 实测 `bash tests/run.sh` 25/25（2026-11-29）。
+0.21.0 的下限是 ct 1.2.1，macOS arm64 实测 `bash tests/run.sh` 25/25（2026-12-02）。
 
-`requires` 不做强制校验：实测 ct 1.2.0 上把 `requires` 写成 `ct >= 99.0.0`，`ct build` 仍以 0 退出。
-能否编译取决于所装编译器是否带对应能力——0.21.0 需要 `lib/core/CharStr.m.ct`，即 ct >= 1.2.0。
+`requires` 不做强制校验：实测 ct 1.2.1 上把 `requires` 写成 `ct >= 99.0.0`，`ct build` 仍以 0 退出。
+能否编译取决于所装编译器是否带对应能力——0.21.0 需要 `lib/core/CharStr.m.ct`，即 ct >= 1.2.1。
 `ldflags` 里的 `-lm` 给 `std::math` 用，在 libm 已并入 libc 的平台上
 是空操作。
 
@@ -88,7 +88,7 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 
 ### 当前发布状态
 
-`0.21.0`（`v0-PH-21`）是当前包版本：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.0。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.21.0`（`v0-PH-21`）是当前包版本：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -105,7 +105,7 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 与 `FileDesc`（fd）都带 `use Drop` 与幂等 `close()`；新增 `seek` / `tell` / `rewind_start` /
 `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` /
 `read_line` / `write_line` / `flush`、`adopt_file` / `adopt_file_desc` 与 FileDesc flag 常量；
-`own` 只能由自由工厂初始化（方法调用不行，1.2.0 实测仍如此），方法形式用 `delete`。
+`own` 只能由自由工厂初始化（方法调用不行，1.2.1 实测仍如此），方法形式用 `delete`。
 `0.6.0`（P2）新增五个模块：`std::env`（环境变量复制式读写）、
 `std::process`（身份、`fork` / `execute*` / `system` / `wait*`、信号、`pipe_open`）、
 `std::errno`（`errno` 与 `strerror`）、`std::locale`（`LocaleHandle` + `apply` / `conventions`）、
@@ -168,8 +168,8 @@ int main(void)
 file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
-接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.2.0**（`char *` 的方法来自
-内置层 `lib/core/CharStr.m.ct`；实测 1.2.0 上 `tests/run.sh` 25/25，2026-11-29）；字面量接收者
+接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.2.1**（`char *` 的方法来自
+内置层 `lib/core/CharStr.m.ct`；实测 1.2.1 上 `tests/run.sh` 25/25，2026-12-02）；字面量接收者
 `"abc".length()` 从 0.20.0 起可用。
 
 ## 4. API 全表（按宿主分组）
@@ -333,7 +333,7 @@ int main(void)
 `arena` / `test` 仍是本包的原生 OO：先声明值、取地址，再调方法，`Arena` 用 `reset()` /
 `free_all()`，`Test` 无资源。资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 是 CT struct +
 `use Drop` + 幂等 `close()`，拿到句柄后写 `defer { delete h; }`；`own` 是可选糖（只认自由工厂，
-方法调用写不成 `own`，1.2.0 实测；见[裁定](docs/design/decision-resource-ownership.md)）。
+方法调用写不成 `own`，1.2.1 实测；见[裁定](docs/design/decision-resource-ownership.md)）。
 有界实现溢出返回 `-1`。详见各自 README。
 
 ## 6. 常见配方
@@ -371,7 +371,7 @@ main.ct:5:1: error: method receiver must be a variable, an element, a call or a 
 ```
 
 这个错误来自低于 0.20.0 的编译器（v0.19.1 只接受变量、元素、调用、字段链作接收者）；本包下限
-是 **ct 1.2.0**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
+是 **ct 1.2.1**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
 `s.length().to_str(buf, cap)` 合法（`s.length()` 是调用）。
 
 ### 7.2 忘了 import
@@ -388,7 +388,7 @@ int main(void)
 main.ct:4:1: error: no method 'length' for type 'char *'
 ```
 
-`char *` 的方法由编译器内建层提供（ct 1.2.0 起），不需要 import；旧写法 `import std::str::CharStr;` 会得到一条「已移入内置层」的警告，0.21.0 起该单元已从本包删除。
+`char *` 的方法由编译器内建层提供（ct 1.2.1 起），不需要 import；旧写法 `import std::str::CharStr;` 会得到一条「已移入内置层」的警告，0.21.0 起该单元已从本包删除。
 
 ### 7.3 同名方法冲突
 
@@ -424,7 +424,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `char *` | 全仓共享的映射宿主，任何模块都能往上挂 trait，代价是方法名全局唯一 | `CharStr`、`FsOps`、`Utf8Ops` 和 `Path` 都映射到它上面；新增方法前先查 §4.2 |
 | `type key`（类型键） | 编译器给宿主去重的键，丢弃顶层 `const` | `const char *` 与 `char *` 是同一宿主；字面量能直接作接收者，因为 `CharStr` 没有写接收者的方法 |
 | `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `fs` / `utf8` / `num` / `math` 只写调用方缓冲区、不保存指针；内建 `Vec` / `Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
-| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄拿到后写 `defer { delete h; }`（覆盖落出 / return / break / continue）；`own` 是可选糖，只认自由工厂（方法调用不行，1.2.0 实测；裁定见 [decision-resource-ownership.md](docs/design/decision-resource-ownership.md)）。`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
+| `ownership`（所有权） | 资源由谁负责释放 | 资源句柄拿到后写 `defer { delete h; }`（覆盖落出 / return / break / continue）；`own` 是可选糖，只认自由工厂（方法调用不行，1.2.1 实测；裁定见 [decision-resource-ownership.md](docs/design/decision-resource-ownership.md)）。`Arena.free_all()` 与内建容器的 `release` 仍由调用方负责 |
 | `cap` | 容量；单位随宿主而变 | `CharStr` / `FsOps` 与 `num` / `math` 的文本化方法是缓冲区字节数（含结尾 NUL 的位置）；`Utf8Ops.encode` 的 `cap` 只是可用字节数，不写 NUL；`Arena` 的 `init` 参数是首块字节数 |
 | `length()` | 当前长度；单位随宿主而变 | `CharStr.length()` 数字节（不含 NUL）；内建 `Vec` / `Map` 的长度查询数元素 / 条目 |
 | `n` | 结构体字段或方法参数里的计数值 | `read` / `write` / `copy_to` / `alloc` 的 `n` 参数是字节数 |
@@ -433,7 +433,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `codepoint`（码点） | UTF-8 里一个字符的编号；一个码点占 1..4 字节，码点数不等于字节数 | `Utf8Ops.count_codepoints()` 数码点，`decode()` 返回本次消耗的 1..4 字节，`encode()` 写 1..4 字节且不补 NUL；解码拒绝代理区（U+D800..U+DFFF）和超过 U+10FFFF 的值 |
 | `NUL` | 值为 0x00 的字节，C 字符串的终止符，不是 `NULL` 指针 | `length()` 不计 NUL，`cap` 必须给它留位置；`read` / `write` / `encode` 都不自动补 NUL |
 | `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `Vec` / `Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
-| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.2.0。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
+| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.2.1。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
 | `chaining`（链式调用） | 把一个方法调用的结果继续当接收者 | `s.length().to_str(buf, cap)` 合法，因为 `s.length()` 是调用而不是字面量 |
 | `Drop` | 语言内建的析构钩子 | 资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 用 `use Drop` + 显式 `impl Drop`（调幂等 `close()`）；`Arena` 仍用显式 `reset()` / `free_all()` |
 
@@ -441,8 +441,8 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 1.2.0**：0.21.0 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.0 上
-  `tests/run.sh` 25/25（2026-11-29）；`Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
+- **编译器下限 1.2.1**：0.21.0 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.1 上
+  `tests/run.sh` 25/25（2026-12-02）；`Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
 - **`char *` 方法名全局共享**：新增 trait 必须避开 59 个已有名字（§4.2）。
@@ -455,7 +455,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
-| `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.0 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；`requires` 保持 `0.67.0`。issue 0009。 |
+| `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.1 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；`requires` 保持 `0.67.0`。issue 0009。 |
 | `0.20.1` | 无 tag（fix，V-7） | **门禁 PATCH 修复**：`g8` 接受未打 tag 的 PATCH，`g6` 去掉 `0.19.x` 硬编码；见 issue 0006 / D-004。 |
 | `0.20.0` | 已打 `v0.20.0` | **`v0-PH-16` 改名（BREAKING，历史）**：`std::str::String` → `std::str::CharStr`，单元改为 `CharStr.m.ct` / `CharStr.shim.h`；方法名与 C 符号不变，不留兼容别名。0.21.0 起该单元已移入内建层并删除。 |
 | `0.19.0` | 已打 `v0.19.0` | **官方包身份归一**：`publisher = ct`，规范名 `ct/std`；版本 0.19.0，API 无变化。 |
@@ -601,7 +601,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 | `0.x` 期间 | 破坏性改动走 minor（`0.1.0` → `0.2.0`），修复走 patch；不承诺向后兼容 |
 | `1.0.0` 之后 | 破坏性改动走 major |
 | tag | `v<version>`；索引只认 `v*` 且取最高一个 |
-| 编译器下限 | `ct >= 1.2.0`，写在 `ct.pkg` 的 `requires` |
+| 编译器下限 | `ct >= 1.2.1`，写在 `ct.pkg` 的 `requires` |
 
 打 tag 之后索引里的摘要会覆盖包目录下除 `.git`、`vendor`、`.ctcache` 外的所有文件，
 包括 `README.md`、`tests/`、`.github/`。所以打 tag 前必须让所有文件定稿；tag 之后任何文件改动

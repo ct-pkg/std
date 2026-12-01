@@ -16,11 +16,11 @@
   （macOS）回退到 `setitimer(ITIMER_REAL)`，只能发 `SIGALRM`，且同一进程同时只有一个回退
   定时器准确。README 与测试都按 `SIGALRM` 写。
 - **释放协议**：`Timer *t = ...; defer { delete t; }`。`own` 是可选糖，只认自由工厂
-  （方法调用不行，1.2.0 实测；见 [`decision-resource-ownership.md`](../../docs/design/decision-resource-ownership.md)）。
+  （方法调用不行，1.2.1 实测；见 [`decision-resource-ownership.md`](../../docs/design/decision-resource-ownership.md)）。
 
 ## 2. 依赖与安装
 
-依赖 `<time.h>` / `<signal.h>` / `<sys/time.h>` / `<unistd.h>`；`requires ct >= 1.2.0`。
+依赖 `<time.h>` / `<signal.h>` / `<sys/time.h>` / `<unistd.h>`；`requires ct >= 1.2.1`。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -128,4 +128,4 @@ int main(void)
 | --- | --- | --- |
 | `0.9.0` | 本轮新增 | 新建模块：`Time` namespace（时钟、日历、格式化、`from_parts`）与 `Timer`（周期/一次性、`own` 自由工厂 + 数字工厂、`defer delete`）。 |
 
-编译器下限 `ct >= 1.2.0`。
+编译器下限 `ct >= 1.2.1`。
