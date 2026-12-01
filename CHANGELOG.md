@@ -2,7 +2,7 @@ applies-to: v0.21.0
 
 # Changelog
 
-## 0.21.0 — 2026-11-29
+## 0.21.0 — 2026-12-02
 
 **移除 `std::str` 模块（BREAKING）**：`CharStr` 随 ct 1.2.1 迁入编译器内建层
 （`lib/core/CharStr.m.ct` + `Str.shim.h`），零 import 可用，并内建 `print()` / `println()`。
@@ -13,6 +13,11 @@ applies-to: v0.21.0
 **`std::search` 比较器函子化**：`sort` / `binary_search` 的比较器形参改为
 `(const void *, const void *) => int`，`Search.shim.h` 删除 `std_search_cmp_fn`
 别名与 `void *` 强转；调用点写法不变，2 参 `int` 比较器现在构建失败。
+
+**0.21.0 收口（2026-12-02）**：T4 语言仓 19 模块清单；T6 `c-boundary = strict` /
+`leaks = warn`；T7 文档内建类型统一 `core::` 拼写；T8 语句式 `own` 夹具补齐
+（Socket 以 `own FileDesc *` 拼写）；T9 ct 1.2.1 特性复核（`ref/out`、`T[]`+泛型、
+`atomic` 等逐项结论）。`atomic T` 已可用，`std::atomic` 登记为 `v0-PH-22` 候选。
 
 ## 0.20.2 — 2026-11-29
 

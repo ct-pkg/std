@@ -5,8 +5,8 @@ applies-to: v0.21.0
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.21.0`（`v0-PH-21`，进行中；`v0.20.0` 是最近发布 tag，官方身份 `ct/std`） |
-| 当前 phase | `v0-PH-21`（移除 `std::str`；同一 minor 内完成 ct 1.2 语法对齐：函子回调、清单键、`core::` 拼写、`own` 优先） |
+| 当前版本 | `0.21.0`（`v0-PH-21` 已收口，tag `v0.21.0`；`v0.20.0` 是上一发布 tag，官方身份 `ct/std`） |
+| 当前 phase | 无；`v0-PH-22` 候选：`std::atomic`（CT 1.2 的 `atomic T` 已解除 language-side 阻塞） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 1.17.0 |
 
@@ -55,8 +55,9 @@ applies-to: v0.21.0
 | `v0-PH-13` | POSIX 异步：aio / posix_spawn | `0.17.0` | 已收口 | [card](../phases/v0-PH-13/card.md) |
 | `v0-PH-14` | POSIX mqueue | `0.18.0` | 已收口 | [card](../phases/v0-PH-14/card.md) |
 | `v0-PH-16` | `std::str` 的 `CharStr` 改名与内建层边界对齐 | `0.20.0` | 已收口 | [card](../phases/v0-PH-16/card.md) |
+| `v0-PH-21` | 移除 `std::str` + ct 1.2 语法对齐（函子、清单键、`core::`、`own`、特性复核） | `0.21.0` | 已收口（`v0.21.0`） | [card](../phases/v0-PH-21/card.md) |
 
-当前**无待开工 phase**；`v0-PH-8`–`v0-PH-16` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。ISO C 的 `complex`/`stdatomic`/`threads`/`uchar` 与 `madvise` 已登记为 language-side / platform blocked（不是 phase）。新增工作按新卡立项。
+当前**无待开工 phase**；`v0-PH-8`–`v0-PH-16`、`v0-PH-21` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。下一候选是 `v0-PH-22` 的 `std::atomic`：CT 1.2 已支持 `atomic T`，原 language-side 阻塞解除，但需单独立卡设计 API。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。新增工作按新卡立项。
 
 ## 4. 各期目标
 
