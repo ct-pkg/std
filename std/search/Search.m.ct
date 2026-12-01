@@ -2,8 +2,8 @@
  * Search.m.ct - the generic algorithms that need a comparator.
  *
  * Both entry points take the array as `char *` plus an element size, so they
- * work on any element type; the comparator is a plain C function
- * `int cmp(const void *, const void *)`. The receiver-free form (`std::search::
+ * work on any element type; the comparator is the functor type
+ * `(const void *, const void *) => int`. The receiver-free form (`std::search::
  * Search.sort(...)`) is deliberate: no value owns the algorithm.
  *
  * `binary_search` returns the element index or -1; the array must be sorted by
@@ -16,8 +16,10 @@
 namespace std::search;
 
 pub trait Search {
-    void sort(char *base, int count, int elem_size, void *cmp);
-    int binary_search(char *base, int count, int elem_size, void *key, void *cmp);
+    void sort(char *base, int count, int elem_size,
+              (const void *, const void *) => int cmp);
+    int binary_search(char *base, int count, int elem_size, void *key,
+                      (const void *, const void *) => int cmp);
 }
 
 map trait Search for namespace std::search {

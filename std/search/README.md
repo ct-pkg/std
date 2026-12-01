@@ -6,7 +6,7 @@ C 的 `qsort` / `bsearch` 需要比较器；`std::search` 只做这一层转发�
 
 - 覆盖两个算法：`sort`（`qsort`）与 `binary_search`（`bsearch`）。
 - 数组以 `char *` + 元素字节数传入，因此对任意元素类型都适用。
-- 比较器是 C 的函数指针：`int cmp(const void *a, const void *b)`。CT 侧把函数名当 `void *` 传入。
+- 比较器是函子类型 `(const void *, const void *) => int`；CT 侧按该类型检查函数签名，shim 不再接收 `void *` 或做强转。
 - **不做**：闭包、带上下文的比较器、稳定排序、自定义容器。需要这些时应在使用者侧实现。
 
 ## 2. 依赖与安装
@@ -43,8 +43,8 @@ int main(void)
 
 | 方法 | 签名 | 返回 |
 | --- | --- | --- |
-| `sort` | `void sort(char *base, int count, int elem_size, void *cmp)` | 无；原地排序 |
-| `binary_search` | `int binary_search(char *base, int count, int elem_size, void *key, void *cmp)` | 元素下标；找不到或空数组返回 `-1` |
+| `sort` | `void sort(char *base, int count, int elem_size, (const void *, const void *) => int cmp)` | 无；原地排序 |
+| `binary_search` | `int binary_search(char *base, int count, int elem_size, void *key, (const void *, const void *) => int cmp)` | 元素下标；找不到或空数组返回 `-1` |
 
 - `count` 是元素个数，`elem_size` 是单个元素的字节数（用 `sizeof` 或字面量）。
 - `binary_search` 要求数组已用**同一个**比较器排好序。
@@ -55,8 +55,8 @@ int main(void)
 
 | 项 | 约定 |
 | --- | --- |
-| 签名 | `int cmp(const void *a, const void *b)` |
-| 传参 | 直接写函数名，CT 把它当 `void *` |
+| 签名 | `(const void *, const void *) => int` |
+| 传参 | 直接写函数名；形参按函子类型检查，参数类型不符时构建失败 |
 | 解引用 | 比较器内部先转成真实元素指针再读 |
 | 上下文 | 没有 `void *ctx` 参数；需要外部状态时用文件作用域变量（非线程安全） |
 

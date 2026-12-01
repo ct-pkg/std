@@ -1,10 +1,10 @@
 /*
  * Search.shim.h - qsort / bsearch behind std::search.
  *
- * The comparator is a C function pointer. CT passes a function name through a
- * `void *` parameter; the shim casts it back here. That is the whole callback
- * contract: a comparator with the C `qsort` signature, no closures, no context
- * argument.
+ * The comparator is a C function pointer. The CT side already types it as
+ * `(const void *, const void *) => int`, so the shim takes the pointer
+ * directly and casts nothing. That is the whole callback contract: a
+ * comparator with the C `qsort` signature, no closures, no context argument.
  *
  * License: MIT (see LICENSE).
  */
@@ -24,23 +24,23 @@
 
 #include <stdlib.h>
 
-typedef int (*std_search_cmp_fn)(const void *, const void *);
-
-static inline void std_search_sort(char *base, int count, int elem_size, void *cmp)
+static inline void std_search_sort(char *base, int count, int elem_size,
+                                   int (*cmp)(const void *, const void *))
 {
     if (!base || count <= 1 || elem_size <= 0 || !cmp) return;
-    qsort(base, (size_t)count, (size_t)elem_size, (std_search_cmp_fn)cmp);
+    qsort(base, (size_t)count, (size_t)elem_size, cmp);
 }
 
 /* Byte index of the matching element, or -1 when absent. The array must already
    be sorted by the same comparator. */
 static inline int std_search_binary_search(char *base, int count, int elem_size,
-                                           void *key, void *cmp)
+                                           void *key,
+                                           int (*cmp)(const void *, const void *))
 {
     void *hit;
 
     if (!base || count <= 0 || elem_size <= 0 || !key || !cmp) return -1;
-    hit = bsearch(key, base, (size_t)count, (size_t)elem_size, (std_search_cmp_fn)cmp);
+    hit = bsearch(key, base, (size_t)count, (size_t)elem_size, cmp);
     if (!hit) return -1;
     return (int)(((char *)hit - base) / elem_size);
 }

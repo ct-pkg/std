@@ -10,6 +10,10 @@ applies-to: v0.21.0
 `import std::str::CharStr;`。`requires` 抬到 `ct >= 1.2.1`（实测 1.2.1 上
 `tests/run.sh` 25/25）。模块数 20 → 19。
 
+**`std::search` 比较器函子化**：`sort` / `binary_search` 的比较器形参改为
+`(const void *, const void *) => int`，`Search.shim.h` 删除 `std_search_cmp_fn`
+别名与 `void *` 强转；调用点写法不变，2 参 `int` 比较器现在构建失败。
+
 ## 0.20.2 — 2026-11-29
 
 ct 1.2.1 strict C 边界兼容（issue 0009）：`Test.h.ct` / `Arena.h.ct` 不再
