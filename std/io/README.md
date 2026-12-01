@@ -25,7 +25,7 @@
   `std::io::Stdout` 的 namespace 方法（`puts` / `write` / `write_line` / `putchar` /
   `fflush`），输入用 `File` 打开文件或直接调 C。
 - **变参不包**：`printf` / `fprintf` / `scanf` / `sprintf` 族在 0.4.0 已删除，替代是
-  `to_str` / `concat` 拼接后 `write`，解析用内建 `CharStr` 的 `parse_*`。
+  `to_str` / `concat` 拼接后 `write`，解析用内建 `core::CharStr` 的 `parse_*`。
 - **不分配文本**：`read_line` 写调用方缓冲；行太长返回 `-1`，不返回半行。
 
 ## 2. 依赖与安装

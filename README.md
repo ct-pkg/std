@@ -16,10 +16,10 @@
     `io::FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`；`net::Socket` 是
     `FileDesc` 的别名。`Arena` / `Test` 走 trait + vptr，资源句柄用固有 `impl` + `use Drop`
     （无 vptr）。
-- 容器不在本包：`Vec<T>` / `Map<K,V>` / `MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
-  随编译器预解析，不需要 import、也不需要 `-I`。std 不重复定义这些类型，也不在 `Str` 上加方法层。
-- 两条分工：`String` / `Str` / `U16String` / `U16Str` 归内建层 `lib/core`，`std::utf8` 只做
-  `char *` 的 UTF-8 解码/编码、不定义类型；普通打印用 `Str.println()`，`std::io::Stdout`
+- 容器不在本包：`core::Vec<T>` / `core::Map<K,V>` / `core::MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
+  随编译器预解析，不需要 import、也不需要 `-I`。std 不重复定义这些类型，也不在 `core::Str` 上加方法层。
+- 两条分工：`core::String` / `core::Str` / `core::U16String` / `core::U16Str` 归内建层 `lib/core`，`std::utf8` 只做
+  `char *` 的 UTF-8 解码/编码、不定义类型；普通打印用 `core::Str.println()`，`std::io::Stdout`
   只用于流与文件句柄。
 - 范围已扩到 **ISO C17 + POSIX.1-2017**（变参除外）；新 phase 与逐项清单见
   [`docs/planning/roadmap.md`](docs/planning/roadmap.md)。正则只做不透明句柄，不做 CT 语法糖。
@@ -203,7 +203,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 十九个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
 API 稳定性、不提供 README；公开它们需要单独的 phase（补 README 与 API 表）。
 
-`Vec<T>` / `Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
+`core::Vec<T>` / `core::Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
 
 ### 4.2 `char *` 宿主（59 个方法，名字全局共享）
 
@@ -213,7 +213,7 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 
 | 模块 | 方法 |
 | --- | --- |
-| `CharStr`（内建层 `lib/core`） | `length` `len` `find` `find_char` `reverse_find_char` `starts_with` `ends_with` `copy` `slice` `concat` `lowercase` `uppercase` `compare` `span_of` `span_not_of` `find_any` `compare_locale` `transform_locale` `compare_ignore_case` `copy_from` `move_from` `fill` `compare_with` `find_byte` `compare_prefix` `split_into` `to_int` `to_double` `parse_long` `parse_long_long` `parse_unsigned_long` `parse_real` `print` `println` |
+| `core::CharStr`（内建层 `lib/core`） | `length` `len` `find` `find_char` `reverse_find_char` `starts_with` `ends_with` `copy` `slice` `concat` `lowercase` `uppercase` `compare` `span_of` `span_not_of` `find_any` `compare_locale` `transform_locale` `compare_ignore_case` `copy_from` `move_from` `fill` `compare_with` `find_byte` `compare_prefix` `split_into` `to_int` `to_double` `parse_long` `parse_long_long` `parse_unsigned_long` `parse_real` `print` `println` |
 | `FsOps` | `exists` `read` `write` `list` `mkdir` `remove` `rename` `access` `read_link` `resize` `set_mode` `size` `mode` `modification_time` `is_readable` `is_writable` `resolve_path` |
 | `PathDir`（`std::fs`） | `open_dir` |
 | `ConnectText`（`std::net`） | `connect` |
@@ -224,7 +224,7 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 
 合计 34 + 17 + 1 + 1 + 1 + 3 + 1 + 1 = **59**（`split_into` 是便利层，不是 libc 映射）。`errno` 访问器不在 `char *` 上：它是每翻译单元一份的全局值，
 挂在 namespace 宿主（`std::fs::FsEnv.get_last_error()`，见 §4.3）。`const char *` 也匹配同一宿主：
-类型键丢掉顶层 `const`，但 `CharStr` 里已没有任何写接收者的方法，字面量接收者不会踩到只读内存。
+类型键丢掉顶层 `const`，但 `core::CharStr` 里已没有任何写接收者的方法，字面量接收者不会踩到只读内存。
 
 ### 4.3 其它宿主
 
@@ -284,13 +284,13 @@ vptr），本机实测 `sizeof(Arena) == 32`、`sizeof(Test) == 16`、`sizeof(Fi
 
 ### 5.3 字节与码点
 
-`CharStr.length()` 数字节，`Utf8Ops.count_codepoints()` 数码点。同一段 `"é"` 是 `length() == 2`、
+`core::CharStr.length()` 数字节，`Utf8Ops.count_codepoints()` 数码点。同一段 `"é"` 是 `length() == 2`、
 `count_codepoints() == 1`。两个名字不能互换。
 需要按字符遍历时用 `decode` 拿到步长，累加字节偏移。
 
 ### 5.4 容器与测试
 
-容器是**编译器内置**的，不在本包、不需要 import：`Vec<T>`、`Map<K,V>`、`MapEntry<K,V>` 由
+容器是**编译器内置**的，不在本包、不需要 import：`core::Vec<T>`、`core::Map<K,V>`、`core::MapEntry<K,V>` 由
 `lib/core/Vec.h.ct` 提供（编译模式预解析，`ct build` 自动加载）。用法：
 
 ```ct
@@ -415,7 +415,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `.h.ct` | 可写 `pub struct` / `impl` / 自由函数与函数体的单元；资源句柄用它 | `arena/Arena.h.ct`、`test/Test.h.ct`、`io/File.h.ct`、`io/FileDesc.h.ct`、`locale/LocaleHandle.h.ct` |
 | `host`（宿主） | 方法挂载的接收者类型；同一宿主上方法名必须唯一 | `char *`、`int` / `long` / `long long` / `char`、`float` / `double`、`File *`、`FileDesc *`、`Arena *`、`Test *`，以及 namespace `std::io` / `std::search` / `std::process` |
 | `map trait` | `.m.ct` 专有声明，把 trait 方法逐条映射成 C 调用，调用点展开，没有 vtable | `CharStr.m.ct` 的 `map trait CharStr for type char *`、`Path.m.ct` 的 `map trait Path for type char *`、`Stdout.m.ct` 的 `map trait Stdout for namespace std::io` |
-| `pub trait` | 方法集声明；映射式里配 `map trait`，原生 OO 里配 `impl` 或固有 `impl X` | `CharStr`、`FsOps`、`Utf8Ops`、`Path`、`PathFileDesc`、`Stdout`、`Int` / `Long` / `LLong` / `Char`、`Float` / `Real`、`Search`、`ArenaOps`、`TestOps` |
+| `pub trait` | 方法集声明；映射式里配 `map trait`，原生 OO 里配 `impl` 或固有 `impl X` | `core::CharStr`、`FsOps`、`Utf8Ops`、`Path`、`PathFileDesc`、`Stdout`、`Int` / `Long` / `LLong` / `Char`、`Float` / `Real`、`Search`、`ArenaOps`、`TestOps` |
 | `impl` | 为已声明的 `pub trait` 写方法体的块；`impl X { ... }` 是固有方法（无 vptr） | `Arena.h.ct` 的 `impl ArenaOps for Arena`、`Test.h.ct` 的 `impl TestOps for Test`、`File.h.ct` 的 `impl File` |
 | `use` | `struct ... use Trait` 把 vtable 指针追加到结构体尾部；`use Drop` 只置位、不加 vptr | `struct Arena { ... } use ArenaOps`、`struct File { ... } use Drop` |
 | `vptr` | 由 `use` 追加的 vtable 指针，方法调用经它间接分派 | 生成代码里的 `__vptr`，以及导出头里的 `__arenaops_vptr`；`sizeof(Arena) == 32`（24 字节字段 + 8 字节 vptr） |
@@ -444,11 +444,11 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
 - **编译器下限 1.2.1**：0.21.0 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.1 上
-  `tests/run.sh` 25/25（2026-12-02）；`Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
+  `tests/run.sh` 25/25（2026-12-02）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
 - **`char *` 方法名全局共享**：新增 trait 必须避开 59 个已有名字（§4.2）。
-- **`const` 不参与类型键**：字面量能直接当 `CharStr` 接收者，因为该 trait 没有写接收者的方法。
+- **`const` 不参与类型键**：字面量能直接当 `core::CharStr` 接收者，因为该 trait 没有写接收者的方法。
 - **`num.to_str` 静默截断**：容量不够得到短文本，不报错。
 - **容器不在这里**：本包的自有类型是 `Arena` / `Test` 与资源句柄 `File` / `FileDesc` / `Dir` / `LocaleHandle` / `Timer`（`Socket` 为别名）；泛型容器是编译器的内置层，
   需要编译器能找到 `lib/core/Vec.h.ct`（见 §5.4），找不到时报 `use of an undeclared variable`。
@@ -624,7 +624,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 
 保留名豁免（**不是合规范例**，按规范 §5.1 的保留名条款处理，不随本条改名）：
 
-- 内建 `CharStr` 的 `length()` —— 字符串长度查询的惯用名，首词不是动词，按保留名处理；
+- 内建 `core::CharStr` 的 `length()` —— 字符串长度查询的惯用名，首词不是动词，按保留名处理；
 - `std::num` 的 `max()` / `min()` —— `0.2.0` 起的存量名，数学惯用词，首词不是动词，
   但已列入保留清单（CT 侧同步补进 §5.1）。
 

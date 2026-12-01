@@ -60,7 +60,7 @@ int main(void)
 
 ## 6. 限制与未支持
 
-- **不提供路径列表切分**：`PATH` 一类值请用 内建 `CharStr` 的 `split_into`。
+- **不提供路径列表切分**：`PATH` 一类值请用 内建 `core::CharStr` 的 `split_into`。
 - **值长度无上限**：只受 `cap` 限制；`get_env` 不返回所需容量，缓冲不足时请放大后重试。
 - **线程安全**：`getenv` / `setenv` 的线程语义随平台；本模块不加锁。
 - **不复制名字**：`set` / `unset` 只在调用期间使用 `name`。

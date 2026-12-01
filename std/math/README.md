@@ -16,7 +16,7 @@ namespace 入口已删除，`math/Math.m.ct` 已物理移除。
   （一个参数是 NaN 时返回另一个）。
 - **只有 `Real` 有 `to_str`**；`Float` 没有文本化方法，需要文本时先转 `double`。
 - 反向指引：整数文本化见 `std::num`（`Int` / `Long` / `LLong` 的 `to_str`），
-  字符串到 `double` 的严格解析见 `CharStr.parse_real`（内建）。
+  字符串到 `double` 的严格解析见 `core::CharStr.parse_real`（内建）。
 - 不分配：`to_str` 写调用方缓冲区，容量不足会静默截断并失去往返保证；
   `split_exponent` / `split_fraction` 写调用方的出参指针。
 - 链接需要 `-lm`（包 `ldflags` 已带；libm 并入 libc 的平台上是空操作）。

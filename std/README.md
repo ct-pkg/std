@@ -28,11 +28,11 @@
 十九个模块中，十五个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
 随包交付、有夹具，但不承诺 API 稳定性，也不提供 README。package 内不再有独立的 `tutorial.md`。
 
-容器不在本包：`Vec<T>` / `Map<K,V>` / `MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
-随编译器预解析、不需要 import；std 不重复定义这些类型，也不在 `Str` 上加方法层。
+容器不在本包：`core::Vec<T>` / `core::Map<K,V>` / `core::MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
+随编译器预解析、不需要 import；std 不重复定义这些类型，也不在 `core::Str` 上加方法层。
 
 两条分工：
 
-- **类型与所有权**：`String` / `Str` / `U16String` / `U16Str` 在内建层 `lib/core`；`std::utf8`
+- **类型与所有权**：`core::String` / `core::Str` / `core::U16String` / `core::U16Str` 在内建层 `lib/core`；`std::utf8`
   只做 `char *` 的 UTF-8 解码/编码，不定义类型。
-- **stdout**：普通打印用 `Str.println()`；`std::io::Stdout` 只用于流与文件句柄。
+- **stdout**：普通打印用 `core::Str.println()`；`std::io::Stdout` 只用于流与文件句柄。
