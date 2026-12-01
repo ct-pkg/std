@@ -12,6 +12,7 @@
 #     shipped in ct 1.2.1 (the 1.2.0 release never shipped);
 #   - measured on the 1.2 line (2026-11-29, macOS arm64; rechecked on ct 1.2.1,
 #     2026-12-02): `bash tests/run.sh` => 25 passed, 0 failed;
+#   - 0.21.1 is a PATCH fix for tests/run.sh per-fixture outdir (issue 0011);
 #   - 0.20.2 and earlier declared 0.67.0; that floor is historical and is not
 #     re-tested here.
 # The resource-object protocol is documented in
@@ -28,7 +29,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.21.0
+version = 0.21.1
 licence = MIT
 requires = ct >= 1.2.1
 # v1.2 defaults to strict / warn when these keys are absent; write them so a

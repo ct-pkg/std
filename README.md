@@ -35,7 +35,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.21.0
+version = 0.21.1
 licence = MIT
 requires = ct >= 1.2.1
 c-boundary = strict
@@ -44,10 +44,10 @@ ldflags = -lm
 ```
 
 平台验证记录见 [platform-validation.md](docs/design/platform-validation.md)（2026-11-19 的快照，ct v0.67.0）；
-0.21.0 的下限是 ct 1.2.1，macOS arm64 实测 `bash tests/run.sh` 25/25（2026-12-02）。
+0.21.1 的下限仍是 ct 1.2.1，macOS arm64 实测 `bash tests/run.sh` 25/25（2026-12-02）。
 
 `requires` 不做强制校验：实测 ct 1.2.1 上把 `requires` 写成 `ct >= 99.0.0`，`ct build` 仍以 0 退出。
-能否编译取决于所装编译器是否带对应能力——0.21.0 需要 `lib/core/CharStr.m.ct`，即 ct >= 1.2.1。
+能否编译取决于所装编译器是否带对应能力——0.21.x 需要 `lib/core/CharStr.m.ct`，即 ct >= 1.2.1。
 `ldflags` 里的 `-lm` 给 `std::math` 用，在 libm 已并入 libc 的平台上
 是空操作。
 
@@ -60,7 +60,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.21.0   # 解析并写入 ct.lock
+ct get ct/std@0.21.1   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -72,7 +72,7 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --cflags "-Wall -Wextra"
 ```
 
-store 布局是 `$CT_HOME/pkg/ct/std/0.21.0`，包的命名空间根仍是其中的 `std/` 子目录；
+store 布局是 `$CT_HOME/pkg/ct/std/0.21.1`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
@@ -86,11 +86,11 @@ ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.21.0` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.21.1` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.21.0`（`v0-PH-21`）是当前包版本：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.21.1`（PATCH，issue 0011）是当前包版本：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是最近 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -446,7 +446,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 1.2.1**：0.21.0 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.1 上
+- **编译器下限 1.2.1**：0.21.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.2.1 上
   `tests/run.sh` 25/25（2026-12-02）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
@@ -460,6 +460,8 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
+| `0.21.1` | 无 tag（fix，V-7） | **测试门禁修复**：`tests/run.sh` 每次 `ct build` 使用 `--outdir` 按夹具隔离生成物，修复共享 `.ctbuild` 导致的 `thread` 假红；issue 0011。 |
+| `0.21.0` | 已打 `v0.21.0` | **`v0-PH-21`**：移除 `std::str`；ct 1.2 对齐（search 函子、`c-boundary` / `leaks`、`core::` 拼写、`own` 夹具、特性复核）。 |
 | `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.1 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；`requires` 保持 `0.67.0`。issue 0009。 |
 | `0.20.1` | 无 tag（fix，V-7） | **门禁 PATCH 修复**：`g8` 接受未打 tag 的 PATCH，`g6` 去掉 `0.19.x` 硬编码；见 issue 0006 / D-004。 |
 | `0.20.0` | 已打 `v0.20.0` | **`v0-PH-16` 改名（BREAKING，历史）**：`std::str::String` → `std::str::CharStr`，单元改为 `CharStr.m.ct` / `CharStr.shim.h`；方法名与 C 符号不变，不留兼容别名。0.21.0 起该单元已移入内建层并删除。 |

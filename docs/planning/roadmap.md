@@ -1,11 +1,11 @@
-applies-to: v0.21.0
+applies-to: v0.21.1
 
 # `std` Roadmap（规范版）
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.21.0`（`v0-PH-21` 已收口，tag `v0.21.0`；`v0.20.0` 是上一发布 tag，官方身份 `ct/std`） |
+| 当前版本 | `0.21.1`（PATCH，issue 0011；`0.21.0` 是 `v0-PH-21` 收口 tag；`v0.20.0` 是上一发布 tag，官方身份 `ct/std`） |
 | 当前 phase | 无；`v0-PH-22` 候选：`std::atomic`（CT 1.2 的 `atomic T` 已解除 language-side 阻塞） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 1.17.0 |
@@ -57,7 +57,7 @@ applies-to: v0.21.0
 | `v0-PH-16` | `std::str` 的 `CharStr` 改名与内建层边界对齐 | `0.20.0` | 已收口 | [card](../phases/v0-PH-16/card.md) |
 | `v0-PH-21` | 移除 `std::str` + ct 1.2 语法对齐（函子、清单键、`core::`、`own`、特性复核） | `0.21.0` | 已收口（`v0.21.0`） | [card](../phases/v0-PH-21/card.md) |
 
-当前**无待开工 phase**；`v0-PH-8`–`v0-PH-16`、`v0-PH-21` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。下一候选是 `v0-PH-22` 的 `std::atomic`：CT 1.2 已支持 `atomic T`，原 language-side 阻塞解除，但需单独立卡设计 API。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。新增工作按新卡立项。
+当前**无待开工 phase**；`v0-PH-8`–`v0-PH-16`、`v0-PH-21` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。下一候选是 `v0-PH-22` 的 `std::atomic`：CT 1.2 已支持 `atomic T`，原 language-side 阻塞解除，但需单独立卡设计 API。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。新增工作按新卡立项。
 
 ## 4. 各期目标
 

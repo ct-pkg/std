@@ -1,6 +1,6 @@
 ---
 id: 0011
-status: open
+status: verified
 ---
 
 # Issue 0011：`tests/run.sh` 共享 `.ctbuild` 导致单测假红
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0011 |
-| 状态 | **open**（待 DEV 修复；测试门禁缺陷） |
+| 状态 | **verified**（修复已复跑；`fixed` 见 §7） |
 | 类型 | 缺陷（测试基础设施） |
 | 版本落点 | `0.21.1`（PATCH；`v0-PH-21` 已收口于 `0.21.0`） |
 | 提出日期 | 2026-12-02 |
@@ -85,4 +85,15 @@ rc=1
 ## 8. 证据
 
 - 红证：`baseline: 0362412`，命令与输出见 §1–§2；
-- 绿证：修复提交后 `bash tests/run.sh` 连续两次 25/25，原始输出贴在该提交正文与本节更新中。
+- 绿证：修复提交后连续两次 `bash tests/run.sh`：
+
+```console
+$ bash tests/run.sh; echo rc=$?
+std: 25 passed, 0 failed
+rc=0
+$ bash tests/run.sh; echo rc=$?
+std: 25 passed, 0 failed
+rc=0
+```
+
+- 修复位置：`tests/run.sh` 的 `ct build` 增加 `--outdir "$out/ctbuild-$base"`。

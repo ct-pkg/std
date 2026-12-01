@@ -1,6 +1,12 @@
-applies-to: v0.21.0
+applies-to: v0.21.1
 
 # Changelog
+
+## 0.21.1 — 2026-12-02
+
+**PATCH（issue 0011）**：`tests/run.sh` 每次 `ct build` 使用 `--outdir "$out/ctbuild-$base"`，
+按夹具隔离生成物，修复共享 `.ctbuild` 导致 `thread` 夹具偶发链接到 `locale` 生成物的假红。
+API 与 `0.21.0` 相同。
 
 ## 0.21.0 — 2026-12-02
 

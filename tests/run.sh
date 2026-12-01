@@ -120,12 +120,17 @@ for dir in tests/*/; do
         [ -f "$src" ] || continue
         base="$(basename "$src" .ct)"
         bin="$work/$name-$base.bin"
+        # One generated outdir per fixture. A shared .ctbuild lets a later
+        # fixture link generated C left by an earlier one when the source is
+        # older than the previous output (issue 0011).
+        outdir="$out/ctbuild-$base"
+        mkdir -p "$outdir"
         # One source of truth for the C command: the driver composes it (shim
         # roots, the generated outdir, the shim sources) and runs it. A
         # hand-written `cc` line here drifted from that one once and silently
         # dropped the shim roots, so do not reintroduce a second spelling.
         if ! CC="$CC" "$CT" build -I . --cflags "-Wall -Wextra" --ldflags "-lm" \
-                "$src" -o "$bin" >"$out/$base.build.log" 2>&1; then
+                --outdir "$outdir" "$src" -o "$bin" >"$out/$base.build.log" 2>&1; then
             dir_ok=0
             detail="$detail
     $base does not build: $(sed 's/^/    /' "$out/$base.build.log")"
