@@ -1,0 +1,22 @@
+/* T5 negative fixture: a comparator with two `int` parameters must not satisfy
+ * the functor parameter `(const void *, const void *) => int`.
+ *
+ * This file is intentionally not compiled by tests/run.sh; `run.sh` in this
+ * directory asserts that `ct build` rejects it. */
+import std::search::Search;
+
+int cmp_two_ints(int a, int b)
+{
+    return (a > b) - (a < b);
+}
+
+int main(void)
+{
+    int values[2];
+    char *base = (char *)values;
+
+    values[0] = 2;
+    values[1] = 1;
+    std::search::Search.sort(base, 2, 4, cmp_two_ints);
+    return 0;
+}
