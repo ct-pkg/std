@@ -1,14 +1,14 @@
-applies-to: v0.21.1
+applies-to: v0.22.0
 
 # `std` Roadmap（规范版）
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.21.1`（PATCH，issue 0011；`0.21.0` 是 `v0-PH-21` 收口 tag；`v0.20.0` 是上一发布 tag，官方身份 `ct/std`） |
-| 当前 phase | `v0-PH-22`：`std::atomic`（第 20 个模块，C11 基线；`authorized`，D-006） |
+| 当前版本 | `0.22.0`（`v0-PH-22` 收口；`0.21.1` 是上一 PATCH，`0.21.0` 是 `v0-PH-21` 收口 tag） |
+| 当前 phase | 无；`v0-PH-22` 已收口（`0.22.0`） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
-| 规范版本 | 1.17.0 |
+| 规范版本 | 2.0.0 |
 
 ## 1. 范围
 
@@ -56,9 +56,9 @@ applies-to: v0.21.1
 | `v0-PH-14` | POSIX mqueue | `0.18.0` | 已收口 | [card](../phases/v0-PH-14/card.md) |
 | `v0-PH-16` | `std::str` 的 `CharStr` 改名与内建层边界对齐 | `0.20.0` | 已收口 | [card](../phases/v0-PH-16/card.md) |
 | `v0-PH-21` | 移除 `std::str` + ct 1.2 语法对齐（函子、清单键、`core::`、`own`、特性复核） | `0.21.0` | 已收口（`v0.21.0`） | [card](../phases/v0-PH-21/card.md) |
-| `v0-PH-22` | `std::atomic`（第 20 个模块，C11 基线，seq_cst 首版） | `0.22.0` | 进行中（`authorized`，D-006） | [card](../phases/v0-PH-22/card.md) |
+| `v0-PH-22` | `std::atomic`（第 20 个模块，C11 基线，seq_cst 首版） | `0.22.0` | 已收口（`v0.22.0`） | [card](../phases/v0-PH-22/card.md) |
 
-当前 `v0-PH-22` 已开卡：`std::atomic`（第 20 个模块，C11 基线），由 `draft-std-atomic` 定稿，授权行 `authorized`（USER 2026-12-02，D-006）。`v0-PH-8`–`v0-PH-16`、`v0-PH-21` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。`v0-PH-22` 的 G0/G9 红按 AGENTS 0.3 deviation 放宽，仅限开卡；issue 0012 接通且 g0/g9 转绿前不得收口。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。新增工作按新卡立项。
+`v0-PH-22` 已收口：`std::atomic`（第 20 个模块，C11 基线，seq_cst 首版），收口版本 `0.22.0`，annotated tag `v0.22.0`。`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。G0/G9 已随 spec 2.0 迁移转绿（issue 0012），D-006 开卡放宽已收敛。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。下一候选按 `docs/planning/pool.md` 立项。
 
 ## 4. 各期目标
 

@@ -24,3 +24,9 @@ applies-to: v0.21.1
    `AGENTS.md` 0.3 deviation 放宽：G0/G9 红不阻断 `v0-PH-22` 开卡。
 3. 放宽仅限开卡；收口前必须完成 issue 0012，g0/g9 转绿后复核。未转绿不得收口。
 4. 签字：USER 2026-12-02。
+
+## 收敛记录
+
+2026-12-02：独立复核 `python3 tools/spec.py g0/g9`、`stamp --check`、`bash tools/check.sh all`、
+`bash tools/tests/selftest.sh`、`python3 tools/spec.py selftest --root .` 全绿；issue 0012 为 `fixed`；
+AGENTS 0.3 的 G0/G9 放宽条目已标记失效。D-006 不再构成 `v0-PH-22` 的开卡放宽。

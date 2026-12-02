@@ -20,6 +20,7 @@ version-minor: 22
 - 正式编号：`v0-PH-22`
 - 收口版本：`0.22.0`（MINOR 22，按 PN-2）
 - 所有者授权：USER 2026-12-02（D-006）；G0/G9 红不阻断本次开卡，收敛条件见 D-006 与 AGENTS 0.3。
+- D-006 收敛：2026-12-02 独立复核 g0/g9 全绿，开卡放宽已失效。
 - 判据变更：退出判据 2 按 D-007 改为文档化 C11 合同（`ct.pkg` 注释 + README + `tests/run.sh --std=c11` + issue 0014）。
 
 ## 范围
@@ -72,22 +73,36 @@ version-minor: 22
 7. 任务清单每项可独立验收。
 8. 文档写明 C11 基线、seq_cst 范围，以及不覆盖指针/128 位/fence 的边界。
 
-## 规范迁移阻塞
+## 收口对照（2026-12-02）
 
-`spec.py g0` / `g9` 现在不能只靠改 `tools/check.sh` 接线：
+| 项 | 结果 / 证据 |
+| --- | --- |
+| T1 API/ABI 探针 | `docs/design/atomic-abi-probe.md`：`atomic int` 字段、C11 构建、方法签名与对齐结论 |
+| T2 实现 | `std/atomic/AtomicInt.h.ct` / `AtomicFlag.h.ct` + 两个同名 shim；生成 C 使用 C11 `atomic_*`，无手写锁 |
+| T3 夹具 | `tests/run.sh`：`std: 26 passed, 0 failed`（atomic 目录 0 failed） |
+| T4 包与文档 | `ct pkg check .` → `ok: 4 criteria`；`g4` 通过；根 README / `std/README.md` / T4 清单均 20 模块 |
+| T5 收口 | `ct.pkg` / README / roadmap / CHANGELOG 均为 `0.22.0`；annotated tag `v0.22.0` |
+| 退出判据 1 | `std/atomic` 是第 20 个模块；既有 19 个模块 API 未变 |
+| 退出判据 2 | 文档化 C11 合同：`ct.pkg` 注释 + 根/模块 README + `tests/run.sh --std=c11` 一致；issue 0014 跟踪上游（D-007） |
+| 退出判据 3 | `AtomicInt` / `AtomicFlag` 方法均有夹具；首版明确 seq_cst |
+| 退出判据 4 | `tests/run.sh` 26/26；`ct pkg check` 4/4 |
+| 退出判据 5 | `bash tools/check.sh all` → `gates: 10 ok, 0 failed/blocked`；g0/g9 已转绿 |
+| 退出判据 6 | MINOR = 22，版本 `0.22.0`，annotated tag `v0.22.0` |
+| 退出判据 7 | 任务清单 T1–T5 均在上表逐项验收 |
+| 退出判据 8 | README / ABI 探针写明 C11、seq_cst 与不覆盖指针/128 位/fence 的边界 |
+| spec 自证 | `python3 tools/spec.py selftest --root .` → `71 passed, 0 failed`；`stamp --check` 逐字一致 |
 
-- `spec.py g0` 报 `methodology/engineering.md`、`methodology/ai-engineering.md` 两份正文不存在；
-- 当前 `AGENTS.md` 的受控小节与 `spec.py` 新 schema 不一致；
-- `g0` 的「版本落点」解析失败，当前实例化节写的是说明句而不是 `spec.py` 期望的落点值。
+## 规范迁移（已解决）
 
-issue 0012 跟踪上述迁移。本次按 D-006 / AGENTS 0.3 deviation 放宽：G0/G9 红不阻断 `v0-PH-22` 开卡；
-但收口前必须完成 issue 0012 并让 g0/g9 转绿，放宽不延续到收口。
+B1 已把本仓迁到 spec 2.0：`methodology/` 双正文、`tools/spec.py`、AGENTS 2.0 受控块与
+`g0/g9` 接线均已落地。issue 0012 已 `fixed`；`spec.py g0/g9`、`bash tools/check.sh all`
+在 2026-12-02 独立复核通过。D-006 的开卡放宽已按收敛条件失效。
 
 ## 依赖
 
 - 前置：`v0-PH-21` 收口、`0.21.1` PATCH、CT 1.2.1 `atomic T` 可用。
 - 上游：CT 1.2.1 的 `ct.pkg` 没有 C 标准键；消费方需显式 `--std=c11`，按 D-007 文档化合同验收，由 issue 0014 跟踪上游缺口（不阻断收口）。
-- 收口阻塞：issue 0012（g0/g9 迁移）；未关闭不得收口。
+- 规范迁移：issue 0012 已 `fixed`（2026-12-02），g0/g9 已转绿；D-006 已收敛。
 
 ## 已知风险
 
@@ -96,4 +111,4 @@ issue 0012 跟踪上述迁移。本次按 D-006 / AGENTS 0.3 deviation 放宽：
 - 新增第 20 个模块会牵动模块表、T4 清单与收口版本；文档改动需与代码同批验收。
 - `AtomicFlag` 用 `_Atomic(int)`（4 字节），不是 C 的 `atomic_flag`（1 字节）；不与 C `atomic_flag` 互换，README 与 ABI 探针已写明。
 - CT 1.2.1 不能在 `ct.pkg` 声明 C11；消费方默认 `-std=c99` 在严格编译器上会报 `_Atomic` 扩展，需显式 `--std=c11`；按 D-007 接受为文档化合同，issue 0014 跟踪上游。
-- G0/G9 红只允许开卡（D-006）；收口前未转绿仍会拦，不得以 deviation 替代收口门禁。
+- G0/G9 已于 2026-12-02 转绿；D-006 开卡放宽已收敛，不再适用。

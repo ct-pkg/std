@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.21.0` |
+| 版本落点 | `v0.22.0` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -82,6 +82,16 @@
   - 理由: 规范来源迁到 2.0.0，`bin/sync-agents.sh` 缺失；迁移由 issue 0012 跟踪
   - 放宽: G0/G9 红不阻断新 phase 开卡
   - 收敛: issue 0012 接通且 g0/g9 转绿后复核；复核通过即失效
+  - 收敛记录: 2026-12-02 独立复核 `spec.py g0/g9`、`g4`、`selftest`、`check.sh all` 全绿；issue 0012 `fixed`；本条失效
+  - 签字: USER 2026-12-02
+- deviation: vendored `spec.py` 的块边界按行精确解析（issue 0015）
+  - 生效日期: 2026-12-02
+  - 范围: `tools/spec.py` 的 `stamp` / `stamp --check` / `verify` / `g0` / `g4` 块边界判定
+  - 理由: 上游用首次子串定位 `spec:end`，行内示例会被误认；B1 迁移曾因此留下旧块残留
+  - 放宽: 允许 vendored 副本要求标记独占一行、恰好一对、顺序正确；与上游此点不同
+  - 负例: `tools/tests/selftest.sh` 覆盖行内 `spec:end`、第二个 `spec:end`、块篡改、缺正文、版本落点非 tag；`python3 tools/spec.py selftest --root .` 71 passed
+  - 上游提案: 规范仓 `spec.py` 改用行匹配并校验恰好一对；本仓只改 vendored 副本，不写上游（issue 0015 §6）
+  - 收敛: 上游合入同等判定且本仓重新 vendor、`stamp --check` 与负例全绿后复核；复核通过即失效
   - 签字: USER 2026-12-02
 
 ## 1. 本仓事实
@@ -104,7 +114,7 @@
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.21.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.22.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 
