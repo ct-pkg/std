@@ -43,7 +43,7 @@ version-minor: 22
 
 ## 交付物清单
 
-- `std/atomic/AtomicInt.h.ct`、`std/atomic/AtomicFlag.h.ct`、`std/atomic/Atomic.shim.h`
+- `std/atomic/AtomicInt.h.ct`、`std/atomic/AtomicFlag.h.ct`、`std/atomic/AtomicInt.shim.h`、`std/atomic/AtomicFlag.shim.h`
 - `std/atomic/README.md`
 - `tests/atomic/` 夹具（单线程语义 + 线程冒烟）
 - `ct.pkg` 的 C11 基线声明
@@ -85,6 +85,7 @@ issue 0012 跟踪上述迁移。本次按 D-006 / AGENTS 0.3 deviation 放宽：
 ## 依赖
 
 - 前置：`v0-PH-21` 收口、`0.21.1` PATCH、CT 1.2.1 `atomic T` 可用。
+- 上游：CT 1.2.1 的 `ct.pkg` 没有 C 标准键；消费方需显式 `--std=c11`，由 issue 0014 跟踪。
 - 收口阻塞：issue 0012（g0/g9 迁移）；未关闭不得收口。
 
 ## 已知风险
@@ -92,4 +93,6 @@ issue 0012 跟踪上述迁移。本次按 D-006 / AGENTS 0.3 deviation 放宽：
 - C11 基线会改变包的最低构建要求，需要所有者确认。
 - `atomic` 的 ABI/对齐依赖平台与编译器；T1 必须先出探针结论。
 - 新增第 20 个模块会牵动模块表、T4 清单与收口版本；文档改动需与代码同批验收。
+- `AtomicFlag` 用 `_Atomic(int)`（4 字节），不是 C 的 `atomic_flag`（1 字节）；不与 C `atomic_flag` 互换，README 与 ABI 探针已写明。
+- CT 1.2.1 不能在 `ct.pkg` 声明 C11；消费方默认 `-std=c99` 在严格编译器上会报 `_Atomic` 扩展，需显式 `--std=c11`，由 issue 0014 跟踪。
 - G0/G9 红只允许开卡（D-006）；收口前未转绿仍会拦，不得以 deviation 替代收口门禁。
