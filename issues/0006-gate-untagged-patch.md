@@ -1,6 +1,6 @@
 ---
 id: 0006
-status: verified
+status: fix_verified
 ---
 
 # Issue 0006：`g8` 拒绝未打 tag 的 PATCH，和 V-7 冲突
@@ -102,3 +102,12 @@ gates: 10 ok, 0 failed/blocked
 - `selftest` 覆盖：未打 tag 的 PATCH 通过、phase 版本无 tag 失败、
   release tag 后的 code change 失败。
 - 本 issue 的 fix 是门禁修复，按 V-3 计一次 PATCH；`0.20.1` 无 tag。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0006 |
+| 状态 | fix_verified |
+| 写者角色 | DEV |
+| 落点 | `0.20.1` |

@@ -1,6 +1,6 @@
 ---
 id: 0011
-status: verified
+status: fix_verified
 ---
 
 # Issue 0011：`tests/run.sh` 共享 `.ctbuild` 导致单测假红
@@ -97,3 +97,12 @@ rc=0
 ```
 
 - 修复位置：`tests/run.sh` 的 `ct build` 增加 `--outdir "$out/ctbuild-$base"`。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0011 |
+| 状态 | fix_verified |
+| 写者角色 | DEV |
+| 落点 | `0.21.1` |

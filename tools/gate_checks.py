@@ -113,7 +113,7 @@ class Gate:
             if rel in legacy: continue  # D-001
             s = read(p)
             m = re.search(r"^status:\s*(\w+)", s, re.M)
-            if not m or m.group(1) not in {"open","fixed","verified","reopened","rejected","deferred","wontfix","superseded"}:
+            if not m or m.group(1) not in {"open","fixed","fix_verified","verified","reopened","rejected","deferred","wontfix","superseded"}:
                 self.fail(f"{rel}: invalid/missing status")
         # every version mismatch must have an issue: PH-8 checks its own release
         v = self.version()

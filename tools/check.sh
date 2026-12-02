@@ -79,7 +79,19 @@ g5() {
         bad "tools/tests/selftest.sh" "$(tail -1 /tmp/std-g5-selftest.log)"
     fi
 }
-g6() { echo "== g6: ledger =="; python3 "$root/tools/gate_checks.py" g6 --root "$root"; }
+g6() {
+    echo "== g6: ledger =="
+    if python3 "$SPEC_PY" g6 --root "$root" >/tmp/std-g6.log 2>&1; then
+        ok "spec.py g6: 台账字段与状态归一"
+    else
+        bad "spec.py g6" "$(tail -3 /tmp/std-g6.log | tr '\n' ' ')"
+    fi
+    if python3 "$root/tools/gate_checks.py" g6 --root "$root" >/tmp/std-g6-local.log 2>&1; then
+        ok "gate_checks g6: 本仓台账口径"
+    else
+        bad "gate_checks g6" "$(tail -2 /tmp/std-g6-local.log | tr '\n' ' ')"
+    fi
+}
 g7() { echo "== g7: security =="; python3 "$root/tools/gate_checks.py" g7 --root "$root" || return 1; bash "$root/tools/sanitizer.sh"; }
 g8() { echo "== g8: release =="; python3 "$root/tools/gate_checks.py" g8 --root "$root"; }
 

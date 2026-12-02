@@ -53,3 +53,12 @@ $ bash tools/check.sh g4
 ```
 
 CI `ubuntu/gcc` 已转绿；macOS clang 仍绿。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0016 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | `0.22.1` |

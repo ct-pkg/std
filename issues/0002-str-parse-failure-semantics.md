@@ -155,3 +155,12 @@ libc 的先例）。`tests/run.sh` 全绿是本条完成的唯一判据。
 `README.md` §4.2 的 `char *` 名字表已增 6 行（4 个 parse + 2 个 §9 方法）。
 
 **仍然不做**：不引入 `Result`，不改 `to_int` / `to_double`，不做 `parse_base`。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0002 |
+| 状态 | superseded |
+| 写者角色 | DEV |
+| 落点 | `0.11.0` |

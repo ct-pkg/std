@@ -1,6 +1,6 @@
 ---
 id: 0005
-status: verified
+status: fix_verified
 reviewed: 2026-11-29
 ---
 
@@ -52,3 +52,12 @@ $ grep -rn "trait Drop" .
 - 规划与清单：[builtin-layer-boundary.md](../planning/builtin-layer-boundary.md)
 - 相邻改名：issue [0004](0004-str-unit-name-charstr.md)（`std::str::String` → `CharStr`）
 - 编译器兼容缺陷：issue [0009](0009-ct-1-2-compat.md)
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0005 |
+| 状态 | fix_verified |
+| 写者角色 | DEV |
+| 落点 | ct 内建层（`1.2.x`） |

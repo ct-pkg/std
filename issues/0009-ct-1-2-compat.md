@@ -1,6 +1,6 @@
 ---
 id: 0009
-status: verified
+status: fix_verified
 ---
 
 # Issue 0009：ct 1.2.1 的 strict 边界与 `self` 返回使 0.20.x 不可用
@@ -178,3 +178,12 @@ $ git ls-remote --tags https://github.com/samxxu/ct-lang 'refs/tags/v1.2.*'
 079b4f3aad58268a2975e16ab6e869a7e80cb5e5	refs/tags/v1.2.1
 b80e966bc44627ec67b9627acdd1d71314dec91e	refs/tags/v1.2.1^{}
 ```
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0009 |
+| 状态 | fix_verified |
+| 写者角色 | DEV |
+| 落点 | `0.20.2` |

@@ -66,3 +66,12 @@ if "| status | draft |" not in ds: self.fail(f"{base}: missing status draft")
 - 红证：`bash tools/tests/selftest.sh` 在正例「draft head keys」处失败；
 - 绿证：修复后 `bash tools/tests/selftest.sh` → `selftest: 16 negative gates ok`；
   `python3 tools/gate_checks.py g1 --root .` → `ok g1`（`draft-std-atomic` 通过）。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0013 |
+| 状态 | fixed |
+| 写者角色 | DEV |
+| 落点 | `0.21.1` |
