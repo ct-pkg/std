@@ -62,14 +62,14 @@ echo
 
 echo "== layout (the package must not be empty) =="
 layout_bad=""
-for mod in io fs utf8 arena test num math search env process errno locale wchar time net mmap poll thread posix; do
+for mod in io fs utf8 arena test num math search atomic env process errno locale wchar time net mmap poll thread posix; do
     [ -d "std/$mod" ] || layout_bad="$layout_bad std/$mod(missing)"
 done
 if [ -z "$(find tests -mindepth 2 -name '*.ct' 2>/dev/null | head -1)" ]; then
     layout_bad="$layout_bad tests/*/*.ct(no fixtures)"
 fi
 if [ -z "$layout_bad" ]; then
-    ok "nineteen modules and at least one fixture per package"
+    ok "twenty modules and at least one fixture per package"
 else
     bad "layout" "$layout_bad"
 fi
@@ -129,7 +129,7 @@ for dir in tests/*/; do
         # roots, the generated outdir, the shim sources) and runs it. A
         # hand-written `cc` line here drifted from that one once and silently
         # dropped the shim roots, so do not reintroduce a second spelling.
-        if ! CC="$CC" "$CT" build -I . --cflags "-Wall -Wextra" --ldflags "-lm" \
+        if ! CC="$CC" "$CT" build -I . --std=c11 --cflags "-Wall -Wextra" --ldflags "-lm" \
                 --outdir "$outdir" "$src" -o "$bin" >"$out/$base.build.log" 2>&1; then
             dir_ok=0
             detail="$detail
