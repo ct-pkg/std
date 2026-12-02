@@ -1,26 +1,25 @@
 applies-to: v0.21.0
-phase-id: draft-std-atomic
-status: draft
+phase-id: v0-PH-22
+version-minor: 22
 
-# draft-std-atomic：`std::atomic`
+# v0-PH-22：`std::atomic`
 
 | 项 | 值 |
 | --- | --- |
-| 编号 | `draft-std-atomic` |
+| 编号 | `v0-PH-22` |
+| version-minor | 22 |
 | 目标 | 新增第 20 个模块 `std::atomic`：在 C11 基线上提供 C ABI 兼容的原子标量包装；不改现有 19 个模块的 API 与行为 |
-| 候选 MINOR | 22（定稿时正式卡补 MINOR 字段，收口 `0.22.0`；草案按 PN-12 不写该字段） |
 | 规范版本 | 1.17.0 |
-| 依赖 | `v0-PH-21` 已收口（`0.21.0`）；`0.21.1` PATCH 已推送；CT 1.2.1 的 `atomic T` 已实测可编译运行；issue 0012（g0/g9 接 `spec.py`）关闭后才能定稿 |
-| 状态 | draft |
-| 定稿前置 | issue 0012 关闭且 g0/g9 绿；PN-15 的 decision 或 roadmap 授权；PN-13 账本行 |
-| 已知风险 | C11 基线抬高；`atomic` 的 ABI/对齐需探针确认；第 20 个模块会牵动模块表、T4 清单与文档；g0 未绿前不能定稿 |
+| 依赖 | `v0-PH-21` 已收口（`0.21.0`）；`0.21.1` PATCH 已推送；CT 1.2.1 的 `atomic T` 已实测可编译运行；issue 0012（g0/g9 接 `spec.py`）在收口前关闭 |
+| 状态 | 进行中 |
+| 开卡授权 | USER 2026-12-02（D-006）；G0/G9 红按 AGENTS 0.3 deviation 放宽 |
+| 已知风险 | C11 基线抬高；`atomic` 的 ABI/对齐需探针确认；第 20 个模块会牵动模块表、T4 清单与文档；G0/G9 未绿只允许开卡，不允许收口 |
 
-## 定稿候选
+## 授权
 
-- 正式编号候选：`v0-PH-22`
-- 收口版本候选：`0.22.0`（MINOR 22，按 PN-2）
-- 草案按 PN-12 不写正式 MINOR 字段；定稿时补。
-- PN-14：本卡为 `draft`，不得派工、实施或收口；定稿前置见上表。
+- 正式编号：`v0-PH-22`
+- 收口版本：`0.22.0`（MINOR 22，按 PN-2）
+- 所有者授权：USER 2026-12-02（D-006）；G0/G9 红不阻断本次开卡，收敛条件见 D-006 与 AGENTS 0.3。
 
 ## 范围
 
@@ -67,12 +66,12 @@ status: draft
 2. `ct.pkg` 明确 C11 基线；ct 1.2.1 上全量构建与测试通过，旧夹具无回归。
 3. `AtomicInt` 的 init/load/store/fetch_add/compare_exchange 与 `AtomicFlag` 的 test_and_set/clear 均有夹具；首版语义明确为 seq_cst。
 4. `tests/run.sh` 0 failed，新增 atomic 夹具计入基线；`ct pkg check .` 通过。
-5. `g0`/`g1`/`g2`/`g3`/`g4`/`g5`/`g6`/`g7`/`g8` 全绿；g9 按 issue 0012 的迁移结论处理。
+5. `g0`/`g1`/`g2`/`g3`/`g4`/`g5`/`g6`/`g7`/`g8` 全绿；g9 按 issue 0012 的迁移结论处理。开卡放宽不延续到收口：g0/g9 必须在收口前转绿（D-006 收敛）。
 6. 正式卡 MINOR = 22，收口版本 `0.22.0`，annotated tag `v0.22.0` 指向收口提交。
 7. 任务清单每项可独立验收。
 8. 文档写明 C11 基线、seq_cst 范围，以及不覆盖指针/128 位/fence 的边界。
 
-## 定稿阻塞
+## 规范迁移阻塞
 
 `spec.py g0` / `g9` 现在不能只靠改 `tools/check.sh` 接线：
 
@@ -80,17 +79,17 @@ status: draft
 - 当前 `AGENTS.md` 的受控小节与 `spec.py` 新 schema 不一致；
 - `g0` 的「版本落点」解析失败，当前实例化节写的是说明句而不是 `spec.py` 期望的落点值。
 
-因此 issue 0012 仍是独立迁移项：先补 methodology 正文、重刷 AGENTS 块、修版本落点格式，再把
-g0/g9 指到 `tools/spec.py`。g0 绿之前本卡保持 `draft`，不进入正式定稿。
+issue 0012 跟踪上述迁移。本次按 D-006 / AGENTS 0.3 deviation 放宽：G0/G9 红不阻断 `v0-PH-22` 开卡；
+但收口前必须完成 issue 0012 并让 g0/g9 转绿，放宽不延续到收口。
 
 ## 依赖
 
 - 前置：`v0-PH-21` 收口、`0.21.1` PATCH、CT 1.2.1 `atomic T` 可用。
-- 阻塞：issue 0012（g0/g9 迁移）；未关闭不得定稿。
+- 收口阻塞：issue 0012（g0/g9 迁移）；未关闭不得收口。
 
 ## 已知风险
 
 - C11 基线会改变包的最低构建要求，需要所有者确认。
 - `atomic` 的 ABI/对齐依赖平台与编译器；T1 必须先出探针结论。
 - 新增第 20 个模块会牵动模块表、T4 清单与收口版本；文档改动需与代码同批验收。
-- g0 未绿时 G1 会拦正式定稿；草案阶段不得产生实施或收口证据。
+- G0/G9 红只允许开卡（D-006）；收口前未转绿仍会拦，不得以 deviation 替代收口门禁。
