@@ -5,14 +5,15 @@
 
 ## 1. 定位与边界
 
-- 十九个模块：`io` / `fs` / `utf8` / `num` / `math` / `search` / `arena` / `test` /
+- 二十个模块：`io` / `fs` / `utf8` / `num` / `math` / `search` / `atomic` / `arena` / `test` /
   `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` / `mmap` / `poll` /
   `posix` / `thread`。
 - 两种实现形态，机制不同，不要互相套用：
   - **C 宿主映射**（`.m.ct` + 同名 `.shim.h`）：`io` / `fs` / `utf8` / `num` / `math` /
     `search` / `env` / `process` / `errno` / `wchar` / `time` 的方法层。接收者是 C 已有类型
     （`char *`、`int`、`double` …），调用点直接展开成 C 调用。
-  - **CT 自有类型**（`.h.ct`）：`arena` / `test` 的值类型，以及资源句柄 `io::File` /
+  - **CT 自有类型**（`.h.ct`）：`atomic` 的 `AtomicInt` / `AtomicFlag`（C11 `atomic int` 字段），
+    `arena` / `test` 的值类型，以及资源句柄 `io::File` /
     `io::FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`；`net::Socket` 是
     `FileDesc` 的别名。`Arena` / `Test` 走 trait + vptr，资源句柄用固有 `impl` + `use Drop`
     （无 vptr）。
@@ -69,7 +70,7 @@ ct install             # 打印建议的构建命令
 或 `vendor/` 路径：
 
 ```sh
-ct build src/main.ct -o main --cflags "-Wall -Wextra"
+ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 ```
 
 store 布局是 `$CT_HOME/pkg/ct/std/0.21.1`，包的命名空间根仍是其中的 `std/` 子目录；
@@ -80,7 +81,7 @@ store 布局是 `$CT_HOME/pkg/ct/std/0.21.1`，包的命名空间根仍是其中
 本仓库根就是包根，直接指 `-I .`：
 
 ```sh
-ct build -I . src/main.ct -o /tmp/main --cflags "-Wall -Wextra"
+ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra"
 ```
 
 ### 离线 / 钉版本
@@ -187,6 +188,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 | `std::num` | `std::num::Num` | `int` / `long` / `long long` / `char` | 6 × 3 + 14 | [num/README.md](std/num/README.md) |
 | `std::math` | `std::math::Real`（`Float` / `Real`） | `float` / `double` | 35 + 39 | [math/README.md](std/math/README.md) |
 | `std::search` | `std::search::Search` | `char *` + 元素大小 | 2 | — |
+| `std::atomic` | `std::atomic::AtomicInt` / `AtomicFlag` | `AtomicInt *`、`AtomicFlag *` | 5 + 2 | [atomic/README.md](std/atomic/README.md) |
 | `std::arena` | `std::arena::Arena` | `Arena *` | 4 | [arena/README.md](std/arena/README.md) |
 | `std::test` | `std::test::Test` | `Test *` | 5 | [test/README.md](std/test/README.md) |
 | `std::time` | `std::time::Time` / `Timer` | namespace、`int`、`Timer *` | 14 + 2 + 4 | [time/README.md](std/time/README.md) |
@@ -201,7 +203,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 | `std::posix` | `std::posix::Posix` | namespace | — | 内部模块，不承诺 API |
 | `std::thread` | `std::thread::Thread` | namespace | — | 内部模块，不承诺 API |
 
-十九个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
+二十个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
 API 稳定性、不提供 README；公开它们需要单独的 phase（补 README 与 API 表）。
 
 `core::Vec<T>` / `core::Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
@@ -239,6 +241,8 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 | `FileDesc *` | `impl FileDesc`（CT struct + `Drop`） | `read` `write` `seek` `tell` `close` `raw_file_desc` `send` `receive` |
 | `Dir *` | `impl Dir`（CT struct + `Drop`） | `next` `rewind` `close` `tell` `seek` `path` `enter` |
 | `Stat *` | `impl Stat`（纯值） | `is_regular` `is_directory` `is_symlink` `is_other` |
+| `AtomicInt *` | `impl AtomicInt`（C11 `atomic int`） | `init` `load` `store` `fetch_add` `compare_exchange` |
+| `AtomicFlag *` | `impl AtomicFlag`（C11 `atomic int`） | `test_and_set` `clear` |
 | `Timer *` | `impl Timer`（CT struct + `Drop`） | `start` `stop` `remaining` `close` |
 | `Socket *` | `pub type Socket = FileDesc;` | 与 `FileDesc *` 同一套方法，另加 `bind_to` `bind_to_address` `listen_backlog` `accept` `local_address` `local_port` `shutdown_*` `set_option` `set_reuse_address` `set_*_timeout` `send_to` `receive_from` `send_message` `receive_message` |
 | namespace `std::net` | `Net` | `resolve_host` |

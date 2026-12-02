@@ -36,4 +36,7 @@ requires = ct >= 1.2.1
 # future default flip cannot silently loosen the package.
 c-boundary = strict
 leaks = warn
+# C11 baseline: std::atomic stores `atomic int`, which needs a C11 compiler.
+# ct 1.2.1 has no manifest key for the C standard (cflags / c-std / std are
+# ignored), so consumers must build with `--std=c11`; tests/run.sh does.
 ldflags = -lm
