@@ -47,24 +47,38 @@ g0() {
 }
 
 g1() { echo "== g1: phase card =="; python3 "$root/tools/gate_checks.py" g1 --root "$root"; }
-g2() { echo "== g2: acceptance =="; python3 "$root/tools/gate_checks.py" g2 --root "$root"; }
+g2() {
+    echo "== g2: acceptance =="
+    if python3 "$SPEC_PY" g2 --root "$root" >/tmp/std-g2.log 2>&1; then
+        ok "spec.py g2: 验收映射字段完整"
+    else
+        bad "spec.py g2" "$(tail -2 /tmp/std-g2.log | tr '\n' ' ')"
+    fi
+}
 
 g3() {
     echo "== g3: build and unit tests =="
-    if bash tests/run.sh >/tmp/std-g3-tests.log 2>&1; then
-        ok "tests/run.sh"
+    if python3 "$SPEC_PY" g3 --root "$root" >/tmp/std-g3.log 2>&1; then
+        ok "spec.py g3: 构建测试命令"
     else
-        bad "tests/run.sh" "$(tail -2 /tmp/std-g3-tests.log)"
-    fi
-    if ct pkg check . >/tmp/std-g3-pkg.log 2>&1; then
-        ok "ct pkg check"
-    else
-        bad "ct pkg check" "$(tail -2 /tmp/std-g3-pkg.log)"
+        bad "spec.py g3" "$(tail -3 /tmp/std-g3.log | tr '\n' ' ')"
     fi
 }
 
 g4() { echo "== g4: docs =="; python3 "$root/tools/gate_checks.py" g4 --root "$root"; }
-g5() { echo "== g5: self-proof =="; python3 "$root/tools/gate_checks.py" g5 --root "$root"; }
+g5() {
+    echo "== g5: self-proof =="
+    if python3 "$SPEC_PY" g5 --root "$root" >/tmp/std-g5.log 2>&1; then
+        ok "spec.py g5: 测试自证字段"
+    else
+        bad "spec.py g5" "$(tail -2 /tmp/std-g5.log | tr '\n' ' ')"
+    fi
+    if bash "$root/tools/tests/selftest.sh" >/tmp/std-g5-selftest.log 2>&1; then
+        ok "tools/tests/selftest.sh"
+    else
+        bad "tools/tests/selftest.sh" "$(tail -1 /tmp/std-g5-selftest.log)"
+    fi
+}
 g6() { echo "== g6: ledger =="; python3 "$root/tools/gate_checks.py" g6 --root "$root"; }
 g7() { echo "== g7: security =="; python3 "$root/tools/gate_checks.py" g7 --root "$root" || return 1; bash "$root/tools/sanitizer.sh"; }
 g8() { echo "== g8: release =="; python3 "$root/tools/gate_checks.py" g8 --root "$root"; }
@@ -108,8 +122,17 @@ case "${1:-all}" in
             if run_one "$gate"; then :; else total_bad=$((total_bad + 1)); fi
             echo
         done
-        echo "gates: $((10 - total_bad)) ok, $total_bad failed/blocked"
-        [ "$total_bad" -eq 0 ]
+        echo "== spec.py selftest =="
+        spec_bad=0
+        if python3 "$SPEC_PY" selftest --root "$root" >/tmp/std-spec-selftest.log 2>&1; then
+            ok "spec.py selftest"
+        else
+            bad "spec.py selftest" "$(tail -2 /tmp/std-spec-selftest.log | tr '\n' ' ')"
+            spec_bad=1
+        fi
+        echo
+        echo "gates: $((10 - total_bad)) ok, $total_bad failed/blocked; spec.py selftest $([ "$spec_bad" -eq 0 ] && echo ok || echo FAIL)"
+        [ "$total_bad" -eq 0 ] && [ "$spec_bad" -eq 0 ]
         ;;
     *) echo "usage: $0 [all|g0..g9]" >&2; exit 2 ;;
 esac

@@ -11,7 +11,8 @@
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
-| 测试自证文件 | `tools/tests/selftest.sh` |
+| 测试自证文件 | `docs/testing.md` |
+| 构建测试命令 | `bash tools/gates/build-test.sh` |
 | 问题目录 | `issues` |
 
 <!-- spec:begin version=2.0.0 sha256=9ed880f9cbaaf796 -->
@@ -24,7 +25,7 @@
 | AI 份路径 | `methodology/ai-engineering.md` |
 | 项目专属要求 | `（无）` |
 | 验收映射文件 | `docs/acceptance.md` |
-| 测试自证文件 | `tools/tests/selftest.sh` |
+| 测试自证文件 | `docs/testing.md` |
 | 问题目录 | `issues` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |

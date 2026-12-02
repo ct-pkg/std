@@ -13,6 +13,19 @@ applies-to: v0.22.1
 | `ACC-PH8-CARD` | PH-8 | 卡片必填字段齐全，任务可独立验收 | `bash tools/check.sh g1` |
 | `ACC-PH8-TESTS` | PH-8 | `tests/run.sh` 26/26；`ct pkg check` 通过 | `bash tests/run.sh && ct pkg check .` |
 
+## 验收方式与失败判定
+
+| 编号 | 验收方式 | 失败判定 |
+| --- | --- | --- |
+| `ACC-SCOPE-1` | 对照 ISO C17 头文件清单逐项核对缺口表 | 任一头文件无归属（已覆盖 / 待补 / 不适用）即失败 |
+| `ACC-SCOPE-2` | 对照 POSIX.1-2017 头文件清单逐项核对 | 任一头文件无归属即失败 |
+| `ACC-SCOPE-3` | 检查 `scope.md` §3 的排除清单 | 变参 / Windows / C++ 未明确排除即失败 |
+| `ACC-REG-1` | 执行 `bash tools/check.sh all` | 退出码非 0 即失败 |
+| `ACC-REG-2` | 比对 `tools/legacy-docs.txt` 与实际存量文档 | 新文档落入豁免清单或存量文档缺失即失败 |
+| `ACC-REG-3` | 核对 `ct.pkg`、roadmap 与 `git tag -n v0.12.0` | 版本落点不一致或 tag 未指向收口提交即失败 |
+| `ACC-PH8-CARD` | 执行 `bash tools/check.sh g1` | 卡片必填字段缺失或任务不可独立验收即失败 |
+| `ACC-PH8-TESTS` | 执行 `bash tests/run.sh && ct pkg check .` | 任一用例失败或包检查退出非 0 即失败 |
+
 ## 说明
 
 - `ACC-SCOPE-*` 在 PH-9/PH-10 正式定稿时细化到接口级；当前只钉范围。
