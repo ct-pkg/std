@@ -6,6 +6,17 @@ def read(p):
     with open(p, encoding="utf-8") as f:
         return f.read()
 
+def card_field(text, head_keys, table_labels):
+    """Field values carried as head `key: value`, table rows, or both (PN-12)."""
+    vals = []
+    for k in head_keys:
+        m = re.search(rf"^{re.escape(k)}:\s*(.+?)\s*$", text, re.M)
+        if m: vals.append(m.group(1).strip().strip('`').strip())
+    for lab in table_labels:
+        m = re.search(rf"^\|\s*{re.escape(lab)}\s*\|\s*(.+?)\s*\|\s*$", text, re.M)
+        if m: vals.append(m.group(1).strip().strip('`').strip())
+    return vals
+
 class Gate:
     def __init__(self, root):
         self.root = os.path.abspath(root)
@@ -31,8 +42,15 @@ class Gate:
                 self.fail(f"{base}: no decision target authorization")
         for d in glob.glob(self.path("docs/phases/draft-*/card.md")):
             ds = read(d); base = os.path.basename(os.path.dirname(d))
-            if f"| phase-id | `{base}` |" not in ds: self.fail(f"{base}: phase-id mismatch")
-            if "| status | draft |" not in ds: self.fail(f"{base}: missing status draft")
+            ids = card_field(ds, ["phase-id", "id"], ["phase-id", "id"])
+            sts = card_field(ds, ["status"], ["status", "状态"])
+            if len(set(ids)) > 1: self.fail(f"{base}: phase-id conflict {sorted(set(ids))}")
+            if len(set(sts)) > 1: self.fail(f"{base}: status conflict {sorted(set(sts))}")
+            if not ids: self.fail(f"{base}: phase-id missing")
+            elif ids[0] != base: self.fail(f"{base}: phase-id mismatch {ids[0]}")
+            elif re.match(r"^v\d+-PH-\d+$", ids[0]): self.fail(f"{base}: draft uses a formal id")
+            if not sts: self.fail(f"{base}: missing status draft")
+            elif sts[0] != "draft": self.fail(f"{base}: status is {sts[0]!r}, not draft")
             if "version-minor" in ds: self.fail(f"{base}: draft has version-minor")
 
     def g2(self):

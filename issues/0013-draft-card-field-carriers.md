@@ -1,6 +1,6 @@
 ---
 id: 0013
-status: open
+status: fixed
 ---
 
 # Issue 0013：`g1` 的草案分支只认表格行，误判合规草案卡
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0013 |
-| 状态 | **open**（待 DEV；门禁缺陷） |
+| 状态 | **fixed**（红证 `88ac7cb`，绿证见 §6） |
 | 类型 | 门禁缺陷（字段承载形态） |
 | 版本落点 | 无版本变更（按 issue 0008 先例，门禁修复不改版本） |
 | 提出日期 | 2026-12-02 |
@@ -64,4 +64,5 @@ if "| status | draft |" not in ds: self.fail(f"{base}: missing status draft")
 ## 6. 证据
 
 - 红证：`bash tools/tests/selftest.sh` 在正例「draft head keys」处失败；
-- 绿证：修复后 `selftest` 全绿，且 `g1` 对 `draft-std-atomic` 通过。
+- 绿证：修复后 `bash tools/tests/selftest.sh` → `selftest: 16 negative gates ok`；
+  `python3 tools/gate_checks.py g1 --root .` → `ok g1`（`draft-std-atomic` 通过）。
