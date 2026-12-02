@@ -114,6 +114,19 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
   - 收敛: 下一 phase tag 覆盖 0.22.1 后，或 V-7 规则修订后复核；复核通过即失效
   - 签字: USER 2026-12-02
 
+### 0.4 发布纪律（加严，D-008）
+
+打 tag 前必须**同时**满足，任一条不满足即不许发布：
+
+1. `bash tools/check.sh all` 末行是 `gates: 10 ok, 0 failed/blocked; spec.py selftest ok`；
+2. `python3 tools/spec.py selftest --root .` 全绿；
+3. 目标提交已推到 `main`，且该提交的 CI（`.github/workflows/test.yml`）为绿
+   （`gh run list --branch main -L 1` 看结论，`gh run view <id>` 看两个 host job）；
+4. tag 指向的提交就是核对过的 `main` HEAD：`git rev-parse HEAD` 与 `git rev-parse v0.<MINOR>.0` 相等。
+
+教训（`v0.22.0`）：`v0.22.0`（`ed3c751`）打在 `c4dfd34` 的 glibc / POSIX shim 修复之前，
+发布当时远端 CI 是红的。此后 tag 只允许打在本仓 CI 绿的提交上；CI 红期间不发布。
+
 ## 1. 本仓事实
 
 ### 1.1 目录与模块
