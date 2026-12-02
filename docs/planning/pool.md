@@ -1,4 +1,4 @@
-applies-to: v0.22.1
+applies-to: v0.24.0
 
 # 需求池 / 技术池
 

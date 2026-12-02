@@ -1,4 +1,4 @@
-applies-to: v0.22.1
+applies-to: v0.24.0
 
 # phase 编号账本
 
