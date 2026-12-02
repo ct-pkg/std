@@ -1,4 +1,4 @@
-applies-to: v0.12.0
+applies-to: v0.21.0
 
 # 依赖清单
 
