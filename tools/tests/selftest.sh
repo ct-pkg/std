@@ -68,6 +68,23 @@ elif mode=='bad-version': s=s.replace('version = 0.11.0','version = 0.11.1')
 open(p,'w').write(s)
 PY
 }
+# PN-12: a draft card may carry phase-id / status as head keys, as table rows,
+# or both; only a value conflict is a failure.
+copy
+mkdir -p "$base/r/docs/phases/draft-head"
+printf 'applies-to: v0.21.0\nphase-id: draft-head\nstatus: draft\n\n# draft-head\n' > "$base/r/docs/phases/draft-head/card.md"
+expect_pass g1 "draft head keys"
+
+copy
+mkdir -p "$base/r/docs/phases/draft-rows"
+printf 'applies-to: v0.21.0\n\n# draft-rows\n\n| phase-id | `draft-rows` |\n| status | draft |\n' > "$base/r/docs/phases/draft-rows/card.md"
+expect_pass g1 "draft table rows"
+
+copy
+mkdir -p "$base/r/docs/phases/draft-conflict"
+printf 'applies-to: v0.21.0\nphase-id: draft-other\nstatus: draft\n\n| phase-id | `draft-conflict` |\n' > "$base/r/docs/phases/draft-conflict/card.md"
+expect_fail g1 "draft field conflict"
+
 copy; mut docs/phases/v0-PH-8/card.md version-minor; expect_fail g1 "card version-minor"
 copy; mut docs/acceptance.md drop-acc; expect_fail g2 "missing ACC"
 copy; printf 'applies-to: v0.11.0\n\n# big\n' > "$base/r/docs/big.md"; for i in $(seq 1 305); do echo "line $i" >> "$base/r/docs/big.md"; done; expect_fail g4 "doc over 300 lines"
