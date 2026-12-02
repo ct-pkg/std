@@ -6,7 +6,7 @@ applies-to: v0.23.0
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
 | 当前版本 | `0.23.0`（`v0-PH-23` 收口；`0.22.1` 是上一 PATCH，`0.22.0` 是 `v0-PH-22` 收口，`0.21.1` 是上一 PATCH，`0.21.0` 是 `v0-PH-21` 收口 tag） |
-| 当前 phase | 无；`v0-PH-23` 已收口（`0.23.0`） |
+| 当前 phase | `v0-PH-24`（已开卡，待实施；收口 `0.24.0`）；`v0-PH-23` 已收口（`0.23.0`） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 2.0.0 |
 
@@ -58,6 +58,7 @@ applies-to: v0.23.0
 | `v0-PH-21` | 移除 `std::str` + ct 1.2 语法对齐（函子、清单键、`core::`、`own`、特性复核） | `0.21.0` | 已收口（`v0.21.0`） | [card](../phases/v0-PH-21/card.md) |
 | `v0-PH-22` | `std::atomic`（第 20 个模块，C11 基线，seq_cst 首版） | `0.22.0` | 已收口（`v0.22.0`） | [card](../phases/v0-PH-22/card.md) |
 | `v0-PH-23` | spec 2.0 全门禁接线与评审核对（g2/g3/g5/g6、台账、旧规范、发布纪律） | `0.23.0` | 已收口（`v0.23.0`） | [card](../phases/v0-PH-23/card.md) |
+| `v0-PH-24` | 门禁完整性二期（g8 六子检查、版本状态文件、g1/g4/g8 单一判据、负例、0005 口径） | `0.24.0` | 已开卡（待实施） | [card](../phases/v0-PH-24/card.md) |
 
 `v0-PH-22` 已收口：`std::atomic`（第 20 个模块，C11 基线，seq_cst 首版），收口版本 `0.22.0`，annotated tag `v0.22.0`。`0.22.1` 是收口后的 PATCH（issue 0016：glibc 严格 C11 下 POSIX shim 修复），按 V-7 破例打 annotated fix tag `v0.22.1`（AGENTS 0.3 deviation）。`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。G0/G9 已随 spec 2.0 迁移转绿（issue 0012），D-006 开卡放宽已收敛。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。
 
@@ -65,6 +66,10 @@ applies-to: v0.23.0
 把 `g2/g3/g5/g6` 接入 `spec.py`、`check.sh all` 纳入 `spec.py selftest`、补齐 16 个 issue
 台账、删除 1.17 旧规范副本、固化发布纪律（AGENTS 0.4）。`tests/run.sh` 26/26，
 `gates: 10 ok, 0 failed/blocked; spec.py selftest ok`，`spec.py selftest` 71/71。
+
+`v0-PH-24` 已按 D-009 开卡（`0.24.0`）：落地 `g8` 六个具名 skip、接通三份版本状态文件、
+把 `g1/g4/g8` 收敛到单一判据、补齐负例，并修正 issue 0005 的 pool/台账口径。本 phase 只开卡，
+未派工、未实施、未收口，完成后交审核人签收。
 
 ## 4. 各期目标
 
