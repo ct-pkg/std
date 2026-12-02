@@ -1,0 +1,33 @@
+/*
+ * AtomicFlag.h.ct - a seq_cst test-and-set flag for std::atomic.
+ *
+ * The storage is `atomic int` (4 bytes), not C's `atomic_flag` (1 byte): the
+ * two have different widths, so this type is CT-owned and never handed to a C
+ * API that expects `atomic_flag`. `test_and_set` swaps in 1 and returns the
+ * previous value (0 the first time, 1 after); `clear` stores 0 and also serves
+ * as the initialiser, since a local struct is not zeroed.
+ *
+ * A NULL receiver is tolerated: `test_and_set` returns 0 and `clear` does
+ * nothing.
+ *
+ * License: MIT (see LICENSE).
+ */
+namespace std::atomic;
+
+pub struct AtomicFlag {
+    atomic int v;
+};
+
+impl AtomicFlag {
+    /* Store 0; call it before the first `test_and_set`. */
+    pub void clear()
+    {
+        std_atomic_flag_clear(&self->v);
+    }
+
+    /* Swap in 1 and return the previous value (0 when it was clear). */
+    pub int test_and_set()
+    {
+        return std_atomic_flag_test_and_set(&self->v);
+    }
+}
