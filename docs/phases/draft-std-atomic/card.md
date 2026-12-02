@@ -1,4 +1,4 @@
-applies-to: v0.21.1
+applies-to: v0.21.0
 phase-id: draft-std-atomic
 status: draft
 
