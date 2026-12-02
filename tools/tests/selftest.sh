@@ -166,4 +166,18 @@ open(p, "w", encoding="utf-8").write(s)
 PY
 spec_expect_fail g0 "invalid version landing"
 
+copy; tag_landing
+python3 - "$base/r/AGENTS.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+s = s.replace("<!-- spec:end -->", "<!-- spec:end --> 行内残留", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+spec_expect_fail g0 "inline spec:end"
+
+copy; tag_landing
+printf '\n<!-- spec:end -->\n' >> "$base/r/AGENTS.md"
+spec_expect_fail g0 "second spec:end"
+
 echo "selftest: $case_no negative gates ok"
