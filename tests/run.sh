@@ -129,7 +129,7 @@ for dir in tests/*/; do
         # roots, the generated outdir, the shim sources) and runs it. A
         # hand-written `cc` line here drifted from that one once and silently
         # dropped the shim roots, so do not reintroduce a second spelling.
-        if ! CC="$CC" "$CT" build -I . --std=c11 --cflags "-Wall -Wextra" --ldflags "-lm" \
+        if ! CC="$CC" "$CT" build -I . --std=c11 --cflags "-Wall -Wextra -D_DEFAULT_SOURCE" --ldflags "-lm" \
                 --outdir "$outdir" "$src" -o "$bin" >"$out/$base.build.log" 2>&1; then
             dir_ok=0
             detail="$detail

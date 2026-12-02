@@ -57,6 +57,7 @@
 #include <errno.h>
 #include <unistd.h>
 #include <limits.h>
+#include <sys/types.h>
 #include <sys/stat.h>
 
 /* errno snapshot of the last std::fs call in this translation unit. */

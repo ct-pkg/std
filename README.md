@@ -85,8 +85,12 @@ store 布局是 `$CT_HOME/pkg/ct/std/0.22.0`，包的命名空间根仍是其中
 本仓库根就是包根，直接指 `-I .`：
 
 ```sh
-ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra"
+ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFAULT_SOURCE"
 ```
+
+`-D_DEFAULT_SOURCE` 是 glibc 的要求：`-std=c11` 是严格 ANSI 模式，会把
+`setenv` / `fileno` / `readlink` / `truncate` 等 POSIX 声明藏起来。macOS 的 clang
+默认暴露它们，Linux/GCC 不会；`tests/run.sh` 已带这个宏。
 
 ### 离线 / 钉版本
 
