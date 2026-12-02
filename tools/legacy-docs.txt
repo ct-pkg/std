@@ -13,7 +13,6 @@ docs/design/str-removal-work-order.md
 docs/libc-inventory.md
 docs/review/std-scope-con-argument.md
 docs/roadmap.md
-docs/spec/ai-coding-workflow.md
 std/README.md
 std/arena/README.md
 std/env/README.md
