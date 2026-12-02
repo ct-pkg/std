@@ -8,11 +8,13 @@ status: superseded
 > **2026-11-29 状态更新：superseded。** `CharStr` 已随 ct 1.2.1 迁入编译器内建层
 > （ADR D-036，`lib/core/CharStr.m.ct`），本包的 `std::str` 单元整体删除（`v0-PH-21` / `0.21.0`）。
 > 本记录保留为历史，不再有后续动作。
+>
+> **版本前提更正（2026-12-02）**：ct 1.2.0 从未发行，版本前提按 1.2.1 记；原始输出不改写。
 
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0004 |
-| 状态 | **verified**（REV 复核通过，2026-11-21；`v0.20.0` 已发布） |
+| 状态 | **superseded**（曾 verified，2026-11-21；见上方状态更新） |
 | 类型 | 破坏性改名（import 路径与 trait 名） |
 | 版本落点 | `0.20.0` + 新 tag `v0.20.0` |
 | 涉及文件 | `std/str/String.m.ct` → `std/str/CharStr.m.ct`；`std/str/String.shim.h` → `std/str/CharStr.shim.h` |
