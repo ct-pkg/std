@@ -29,7 +29,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.22.1
+version = 0.23.0
 licence = MIT
 requires = ct >= 1.2.1
 # v1.2 defaults to strict / warn when these keys are absent; write them so a

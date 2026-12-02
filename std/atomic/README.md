@@ -1,4 +1,4 @@
-applies-to: v0.21.0
+applies-to: v0.23.0
 
 # `std::atomic` — C11 原子标量（`AtomicInt` / `AtomicFlag`）
 

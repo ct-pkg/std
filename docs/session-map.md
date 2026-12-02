@@ -1,4 +1,4 @@
-applies-to: v0.22.1
+applies-to: v0.23.0
 
 # Session map
 
@@ -35,5 +35,5 @@ applies-to: v0.22.1
 ## 规则
 
 - phase 对话命名：`v<M>-PH-<n>-dev` / `-verify` / `-review`；草案（`draft-*`）不得进入本表。
-- 当前有待执行 phase：`v0-PH-23` 已按 D-008 开卡（`0.23.0`），尚未派工、未开工；`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22` 已收口；`v0-PH-15` 空号（D-004），`v0-PH-17`–`20` 空号（D-005）。`v0-PH-22`（`std::atomic`）由本会话完成验收与收口，未另建 phase 对话。`v0-PH-23` 的 phase 对话在派工时登记，不提前写入本表。
+- 当前无待执行 phase：`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22`、`v0-PH-23` 已收口；`v0-PH-15` 空号（D-004），`v0-PH-17`–`20` 空号（D-005）。`v0-PH-22`（`std::atomic`）与 `v0-PH-23`（评审核对与 spec 2.0 接线）均由本会话完成验收与收口，未另建 phase 对话。
 - 角色的读写边界见 `AGENTS.md` 生成块 §3 与 §5；`lead` 不写实现代码。

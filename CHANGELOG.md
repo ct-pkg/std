@@ -1,6 +1,17 @@
-applies-to: v0.22.1
+applies-to: v0.23.0
 
 # Changelog
+
+## 0.23.0 — 2026-12-02
+
+**`v0-PH-23`（评审核对与 spec 2.0 全门禁接线）**：`g2` / `g3` / `g5` 改由
+`tools/spec.py` 判定，`bash tools/check.sh all` 纳入 `spec.py selftest`；新增
+`docs/testing.md` 与 `tools/gates/build-test.sh`。16 个 issue 补齐 5.4 台账字段，
+`verified` 归一为 `fix_verified`，`g6` 同时跑 `spec.py` 与本仓口径。删除 1.17 旧副本
+`docs/spec/ai-coding-workflow.md`，改由 `docs/spec/README.md` 记录 2.0 溯源。
+`AGENTS.md` 0.4 固化发布纪律：tag 前 CI 绿 + 全门禁 + `spec.py selftest`。
+`tests/run.sh` 26/26，`gates: 10 ok, 0 failed/blocked; spec.py selftest ok`，
+`spec.py selftest` 71/71。annotated tag `v0.23.0` 指向收口提交；API 与 `0.22.1` 相同。
 
 ## 0.22.1 — 2026-12-02
 

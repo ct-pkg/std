@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.22.1` |
+| 版本落点 | `v0.23.0` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -112,6 +112,7 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
   - 理由: `v0.22.0` tag 早于 `c4dfd34` 的 glibc 修复；V-7 默认 fix 不打 tag，不 tag 则内置 pin 无法指向修复
   - 放宽: 允许 `v0.22.1` 打一次 annotated fix tag 并推送，指向 fix 收口提交
   - 收敛: 下一 phase tag 覆盖 0.22.1 后，或 V-7 规则修订后复核；复核通过即失效
+  - 收敛记录: 2026-12-02 `v0.23.0` tag 指向 `v0-PH-23` 收口提交并覆盖 `0.22.1`；复核通过，本条失效
   - 签字: USER 2026-12-02
 
 ### 0.4 发布纪律（加严，D-008）
@@ -132,7 +133,7 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
 ### 1.1 目录与模块
 
 - 仓库根就是包根，`std/` 是命名空间根（`import std::<mod>::<Unit>`）。
-- `std/` 下 19 个模块目录：`arena`、`env`、`errno`、`fs`、`io`、`locale`、`math`、`mmap`、`net`、`num`、`poll`、`posix`、`process`、`search`、`test`、`thread`、`time`、`utf8`、`wchar`。
+- `std/` 下 20 个模块目录：`arena`、`atomic`、`env`、`errno`、`fs`、`io`、`locale`、`math`、`mmap`、`net`、`num`、`poll`、`posix`、`process`、`search`、`test`、`thread`、`time`、`utf8`、`wchar`。
 - `tests/` 与模块一一对应（另有 `tests/all/`），`tests/run.sh` 是测试门。
 - `docs/`：`planning/`、`phases/`、`requirements/`、`decisions/`、`snippets/`、`design/`、`review/`、`backlog.md`、`coding-prerequisites-std.md`、`libc-inventory.md`、`roadmap.md`（历史）。
 - `tools/`：`bootstrap-ct.sh`、`migrate-from-ct.sh`、`check.sh`（G0–G9 全实现）。
@@ -147,7 +148,7 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.22.1`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.23.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

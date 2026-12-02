@@ -1,4 +1,4 @@
-applies-to: v0.22.1
+applies-to: v0.23.0
 
 # 测试自证
 
@@ -11,5 +11,5 @@ applies-to: v0.22.1
 | `bash tools/gates/build-test.sh` | 末行 `std: 26 passed, 0 failed`，且 `ct pkg check` 退出 0 |
 | `bash tools/tests/selftest.sh` | `selftest: 21 negative gates ok` |
 | `python3 tools/spec.py selftest --root .` | `selftest(spec): 71 passed, 0 failed` |
-| `bash tools/check.sh all` | `gates: 10 ok, 0 failed/blocked` |
+| `bash tools/check.sh all` | `gates: 10 ok, 0 failed/blocked; spec.py selftest ok` |
 | `python3 tools/spec.py g0 --root .` | 退出码 0，输出含 `ok   g0` |

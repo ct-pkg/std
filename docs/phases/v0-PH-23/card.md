@@ -11,7 +11,7 @@ version-minor: 23
 | 目标 | 把评审发现的两套门禁判据收敛成一套：`g2/g3/g5/g6` 接入 `spec.py`、issue 台账补齐、旧规范副本清理、发布纪律固化 |
 | 规范版本 | 2.0.0 |
 | 依赖 | `v0-PH-22` 已收口（`0.22.0`）；`0.22.1` PATCH 已发布；评审基线 `4e215f9`；issue 0016 `fixed`；issue 0014（上游 C11 清单键）不阻断本 phase |
-| 状态 | 已开卡（待实施） |
+| 状态 | 已收口（2026-12-02，`v0.23.0`） |
 | 开卡授权 | D-008（USER 2026-12-02） |
 | 已知风险 | `spec.py` 的 `g2/g3/g5` 字段契约与本仓现有文档结构差异较大；台账 16 份历史文件需逐条补字段；旧规范副本可能被外部引用；PN-11 禁止改判定逻辑 |
 
@@ -93,6 +93,25 @@ version-minor: 23
 5. `bash tools/check.sh all` 10/10；`python3 tools/spec.py g0/g9` 全绿。
 6. 正式卡 `MINOR = 23`，收口版本 `0.23.0`，annotated tag `v0.23.0` 指向收口提交。
 7. 任务清单每项可独立验收。
+
+## 收口对照（2026-12-02）
+
+| 项 | 结果 / 证据 |
+| --- | --- |
+| T1 g2/g3/g5 接线 | `a7a2285`；`spec.py g2/g3/g5 --root .` 均 rc=0；`check.sh all` 增加 `== spec.py selftest ==` |
+| T2 台账补齐 | `0637fb6`；`spec.py g6` → `16 条台账合法（fix_verified=6 fixed=4 open=1 superseded=5）` |
+| T3 旧规范清理 | `0c62bfe` 删除 1.17 副本，新增 `docs/spec/README.md` 溯源，`legacy-docs.txt` 同步 |
+| T4 发布纪律 | `5678e6c`；`AGENTS.md` 0.4 五条发布前检查 + `v0.22.0` 教训 |
+| T5 收口 | `ct.pkg` / README / roadmap / CHANGELOG 均为 `0.23.0`；annotated tag `v0.23.0` |
+| 退出判据 1 | `spec.py g2/g3/g5/g6` rc=0；`check.sh all` 末行 `gates: 10 ok, 0 failed/blocked; spec.py selftest ok` |
+| 退出判据 2 | 16 份 issue 均有「台账字段」，状态计数见 T2；无 `verified` |
+| 退出判据 3 | `docs/spec/ai-coding-workflow.md` 已删除；`std/atomic/README.md` 的 `applies-to` 为 `v0.23.0` |
+| 退出判据 4 | `AGENTS.md` 0.4 四条发布前检查，教训条目引用 `ed3c751` / `c4dfd34` |
+| 退出判据 5 | `bash tools/check.sh all` 10/10；`spec.py g0/g9` rc=0 |
+| 退出判据 6 | `MINOR = 23`，版本 `0.23.0`，annotated tag `v0.23.0` |
+| 退出判据 7 | T1–T5 均在上表逐项验收 |
+| 测试与自证 | `tests/run.sh` → `std: 26 passed, 0 failed`；`spec.py selftest` → 71 passed, 0 failed |
+| 偏差状态 | D-006 已于 2026-12-02 收敛；`v0.22.1` fix tag 偏离随本 tag 覆盖而失效（AGENTS 0.3） |
 
 ## 依赖
 

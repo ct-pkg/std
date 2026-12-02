@@ -162,8 +162,9 @@ FAIL g0
 rc=1
 ```
 
-遗留（不属 B1）：`docs/spec/ai-coding-workflow.md` 是 1.17 的旧副本，按 B2 历史账本范围，
-本轮未删；`AGENTS.md` 0.3 的 D-006 放宽待主张方复核后失效。
+遗留（已在 `v0-PH-23` 解决）：`docs/spec/ai-coding-workflow.md` 的 1.17 旧副本已由
+`0c62bfe`（T3）删除，改由 `docs/spec/README.md` 记录 2.0 溯源；`AGENTS.md` 0.3 的 D-006
+放宽已在 2026-12-02 复核后标记失效（见该条「收敛记录」与 D-006 文档）。
 
 ## 台账字段
 
