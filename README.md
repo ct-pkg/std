@@ -73,6 +73,10 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 ```
 
+`std::atomic` 需要 C11 构建：消费方必须显式带 `--std=c11`。这是 `v0-PH-22` 的文档化
+C11 合同（D-007）；`ct.pkg` 在 CT 1.2.1 没有 C 标准键，上游缺口见
+[issue 0014](issues/0014-ct-pkg-c11-key.md)。
+
 store 布局是 `$CT_HOME/pkg/ct/std/0.21.1`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 

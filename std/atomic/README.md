@@ -20,7 +20,8 @@ applies-to: v0.21.0
 
 入口：`import std::atomic::AtomicInt;` 与 `import std::atomic::AtomicFlag;`。
 无第三方依赖；**构建必须带 `--std=c11`**（`ct.pkg` 在 ct 1.2.1 没有 C 标准键，
-`cflags` / `c-std` / `std` 都会被忽略）。
+`cflags` / `c-std` / `std` 都会被忽略）。这是 `v0-PH-22` 的文档化 C11 合同（D-007）；
+上游清单键缺口见 [issue 0014](../../issues/0014-ct-pkg-c11-key.md)。
 
 ## 3. 快速开始
 

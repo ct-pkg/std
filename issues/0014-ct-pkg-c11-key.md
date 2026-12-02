@@ -60,5 +60,5 @@ $ clang -std=c99 -pedantic-errors -I .ctbuild \
 - 本仓不改 `ct.pkg` 的未知键，不伪造 C11 声明；
 - `std/atomic/README.md`、根 README、`docs/planning/dependencies.md` 写明消费方必须带
   `--std=c11`；
-- 是否把“消费方默认构建必须零参数可用”作为 `v0-PH-22` 收口条件，需所有者拍板；当前按
-  文档化限制记录，不阻塞 T1–T4 的实现验收。
+- 2026-12-02 USER 选择①：接受文档化 C11 合同（D-007）；issue 0014 继续跟踪上游清单键，
+  不作为 `v0-PH-22` 的收口阻塞。
