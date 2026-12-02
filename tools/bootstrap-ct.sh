@@ -35,7 +35,10 @@ mkdir -p "$out"
 tmp="$(mktemp -d "${TMPDIR:-/tmp}/ct-bootstrap.XXXXXX")"
 trap 'rm -rf "$tmp"' EXIT HUP INT TERM
 
-cflags="-Wall -Wextra -std=c99"
+cflags="-Wall -Wextra -std=c99 -D_DEFAULT_SOURCE"
+# The seed calls POSIX `lstat`; glibc hides it under strict -std=c99, so the
+# Ubuntu/GCC job fails with "implicit declaration of function 'lstat'". ct-lang's
+# install.sh carries the same -D_DEFAULT_SOURCE for this reason (SEC-10).
 printf 'int main(void) { return 0; }\n' > "$tmp/probe.c"
 # GCC >= 8 reports snprintf truncation in the frozen seed; install.sh silences
 # that one class when the compiler accepts the flag.
