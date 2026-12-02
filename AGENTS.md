@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.22.0` |
+| 版本落点 | `v0.22.1` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -48,10 +48,22 @@
 | 触发话术 | 动作 | 产物 |
 | --- | --- | --- |
 | “开个新 phase” / “开始 v0-PH-n” | 先出卡再开工：目标、范围、任务清单、退出判据、`version-minor`；派发任务时给三要素 | `docs/phases/v0-PH-<n>/card.md`、`docs/session-map.md` |
-| “收口” / “发版” | 跑 `tools/check.sh all`，核退出判据，更新 roadmap/CHANGELOG，打 annotated tag 并推送 | 收口对照表、`CHANGELOG.md`、`v<版本>` tag |
+| “收口” / “发版” | 跑 `tools/check.sh all`，核退出判据，更新 roadmap/CHANGELOG，打 annotated tag 并推送；按 §0.2.1 向 ct-lang / ct-pkg-index 交接 | 收口对照表、`CHANGELOG.md`、`v<版本>` tag |
 | “修这个 issue” | 先复现并立红证（`baseline: <sha>` + 原始输出），再修复、再回归 | `issues/<id>.md`、`test(...) 红` 与实现提交 |
 | “评审” / “battle” | 三席隔离、证据 E1–E5、判决落 `docs/decisions/D-<n>.md` | `battle/<id>/`、`D-<n>` |
 | “跑门禁” | `bash tools/check.sh all`；失败按门禁编号回到对应角色 | 门禁输出 |
+
+### 0.2.1 收口交接（2026-12-02 起）
+
+std 收口除 tag 外，必须完成两项跨仓交接：
+
+1. 向 ct-lang 发布方提供：版本、annotated tag 名、tag 指向提交、按
+   `ct-pkg-index/tools/gen-index.sh` 计算的源 `sha256`；
+2. 由 ct-lang 更新内置官方 pin（`bootstrap/ct-ast/Pkg.c`、
+   `selfhost/ct-ast/tool/pkg/Pkg.h.ct`）；`ct-pkg-index` 如有官方行，由索引维护者同步。
+
+std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得视为可被
+`ct get std` 消费。
 
 ### 0.3 偏离项
 
@@ -93,6 +105,13 @@
   - 上游提案: 规范仓 `spec.py` 改用行匹配并校验恰好一对；本仓只改 vendored 副本，不写上游（issue 0015 §6）
   - 收敛: 上游合入同等判定且本仓重新 vendor、`stamp --check` 与负例全绿后复核；复核通过即失效
   - 签字: USER 2026-12-02
+- deviation: `v0.22.1` fix tag 破例（issue 0016）
+  - 生效日期: 2026-12-02
+  - 范围: `v0.22.1` PATCH（Linux/GCC POSIX shim 修复）
+  - 理由: `v0.22.0` tag 早于 `c4dfd34` 的 glibc 修复；V-7 默认 fix 不打 tag，不 tag 则内置 pin 无法指向修复
+  - 放宽: 允许 `v0.22.1` 打一次 annotated fix tag 并推送，指向 fix 收口提交
+  - 收敛: 下一 phase tag 覆盖 0.22.1 后，或 V-7 规则修订后复核；复核通过即失效
+  - 签字: USER 2026-12-02
 
 ## 1. 本仓事实
 
@@ -114,7 +133,7 @@
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.22.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.22.1`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

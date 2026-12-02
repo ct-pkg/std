@@ -92,6 +92,9 @@ version-minor: 22
 | 退出判据 8 | README / ABI 探针写明 C11、seq_cst 与不覆盖指针/128 位/fence 的边界 |
 | spec 自证 | `python3 tools/spec.py selftest --root .` → `71 passed, 0 failed`；`stamp --check` 逐字一致 |
 
+> `0.22.1` 是 `v0-PH-22` 收口后的 PATCH（issue 0016：glibc 严格 C11 POSIX shim 修复）；
+> phase 收口版本与 `v0.22.0` tag 不变，`v0.22.1` 是经所有者批准的 V-7 破例 fix tag。
+
 ## 规范迁移（已解决）
 
 B1 已把本仓迁到 spec 2.0：`methodology/` 双正文、`tools/spec.py`、AGENTS 2.0 受控块与

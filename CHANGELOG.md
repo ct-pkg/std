@@ -1,6 +1,17 @@
-applies-to: v0.22.0
+applies-to: v0.22.1
 
 # Changelog
+
+## 0.22.1 — 2026-12-02
+
+**Linux/GCC 严格 C11 POSIX 修复（issue 0016）**：`std/fs/Fs.shim.h` 在
+`<sys/stat.h>` 前补 `<sys/types.h>`；`tests/run.sh` 与 `tools/bootstrap-ct.sh`
+的 seed 构建补 `-D_DEFAULT_SOURCE`；README 同步消费方构建标志。修复 glibc 下
+`setenv` / `fileno` / `readlink` / `truncate` 与 `mode_t` / `off_t` / `time_t`
+不可见导致的 ubuntu/gcc CI 失败。`tests/run.sh` 26/26，macOS clang 仍绿。
+
+按 V-3 记一次 fix、PATCH +1；按 V-7 破例打 annotated fix tag `v0.22.1`
+（AGENTS 0.3 deviation，USER 2026-12-02）。API 与 `0.22.0` 相同。
 
 ## 0.22.0 — 2026-12-02
 
