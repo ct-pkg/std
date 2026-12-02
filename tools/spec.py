@@ -1104,6 +1104,28 @@ DOC_ENG = "methodology/engineering.md"
 DOC_AI = "methodology/ai-engineering.md"
 BEGIN = "<!-- spec:begin"
 END = "<!-- spec:end -->"
+
+
+def _block_span(text):
+    """受控小节的字符区间；BEGIN/END 必须各出现一次且独占一行。"""
+    nb, ne = text.count(BEGIN), text.count(END)
+    if nb != 1 or ne != 1:
+        return None, "受控小节标记必须恰好一对（begin %d / end %d）" % (nb, ne)
+    off, start, end = 0, None, None
+    for line in text.splitlines(keepends=True):
+        s = line.strip()
+        if BEGIN in s:
+            if not (s.startswith(BEGIN) and s.endswith("-->")):
+                return None, "spec:begin 必须独占一行"
+            start = off
+        elif END in s:
+            if s != END:
+                return None, "spec:end 必须独占一行"
+            end = off + len(line.rstrip("\n"))
+        off += len(line)
+    if start is None or end is None or start > end:
+        return None, "受控小节标记顺序颠倒"
+    return (start, end), ""
 FIELDS = ["采用版本", "工程份指纹", "AI 份指纹", "工程份路径", "AI 份路径",
           "项目专属要求", "验收映射文件", "测试自证文件", "问题目录",
           "公共路径", "spec.py 路径"]
@@ -1193,10 +1215,11 @@ def _stamp_check(root, overrides=None, tag="stamp --check"):
         print("FAIL %s: AGENTS.md 不存在" % tag)
         return 1
     text = agents.read_text(encoding="utf-8")
-    if BEGIN not in text or END not in text:
-        print("FAIL %s: 受控小节缺失" % tag)
+    span, why = _block_span(text)
+    if not span:
+        print("FAIL %s: %s" % (tag, why))
         return 1
-    got = text[text.index(BEGIN): text.index(END)] + END
+    got = text[span[0]:span[1]]
     if got == block:
         print("ok   %s: 受控小节与命令生成结果逐字一致" % tag)
         return 0
@@ -1222,8 +1245,12 @@ def cmd_stamp(root, overrides=None):
     ai = root / DOC_AI
     agents = root / "AGENTS.md"
     text = agents.read_text(encoding="utf-8") if agents.exists() else "# AGENTS\n"
-    if BEGIN in text and END in text:
-        text = text[: text.index(BEGIN)] + block + text[text.index(END) + len(END):]
+    span, why = _block_span(text)
+    if span:
+        text = text[:span[0]] + block + text[span[1]:]
+    elif BEGIN in text or END in text:
+        print("FAIL stamp: %s（未写入受控小节）" % why)
+        return 1
     else:
         text = text.rstrip() + "\n\n" + block + "\n"
     agents.write_text(text, encoding="utf-8")
@@ -1314,8 +1341,9 @@ def cmd_g0(root):
     agents = root / "AGENTS.md"
     if agents.exists():
         text = agents.read_text(encoding="utf-8")
-        if BEGIN in text and END in text:
-            for line in text[text.index(BEGIN): text.index(END)].splitlines():
+        span, _why = _block_span(text)
+        if span:
+            for line in text[span[0]:span[1]].splitlines():
                 if not line.strip().startswith("|"):
                     continue
                 cells = [c.strip() for c in line.strip().strip("|").split("|")]
@@ -1524,8 +1552,10 @@ def _g4_size(root):
         if p.resolve() in skip:
             continue
         text = p.read_text(encoding="utf-8")
-        if p.name == "AGENTS.md" and BEGIN in text and END in text:
-            text = text[: text.index(BEGIN)] + text[text.index(END) + len(END):]
+        if p.name == "AGENTS.md":
+            span, _why = _block_span(text)
+            if span:
+                text = text[:span[0]] + text[span[1]:]
         n = len(text.splitlines())
         if n > 300:
             errs.append("g4-size: %s 超过 300 行（%d）" % (p.relative_to(root), n))
@@ -1607,8 +1637,9 @@ def _api_docs(root):
     agents = root / "AGENTS.md"
     if agents.exists():
         text = agents.read_text(encoding="utf-8")
-        if BEGIN in text and END in text:
-            text = text[: text.index(BEGIN)] + text[text.index(END) + len(END):]
+        span, _why = _block_span(text)
+        if span:
+            text = text[:span[0]] + text[span[1]:]
         docs.append(("AGENTS.md", text))
     return docs
 
@@ -1650,8 +1681,9 @@ def _declared_paths(root):
     if not agents.exists():
         return out
     text = agents.read_text(encoding="utf-8")
-    if BEGIN in text and END in text:
-        text = text[text.index(BEGIN):text.index(END)]
+    span, _why = _block_span(text)
+    if span:
+        text = text[span[0]:span[1]]
     for line in text.splitlines():
         if not line.strip().startswith("|"):
             continue
