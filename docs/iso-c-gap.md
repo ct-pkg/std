@@ -1,4 +1,4 @@
-applies-to: v0.21.0
+applies-to: v0.22.1
 
 # ISO C17 缺口表（v0-PH-9 T1）
 
@@ -22,7 +22,7 @@ applies-to: v0.21.0
 | `signal.h` | `covered` | `signal` / `raise` / `alarm` 在 process |
 | `stdalign.h` | `direct` | 宏；不封装 |
 | `stdarg.h` | `na` | 变参；不封装 |
-| `stdatomic.h` | `missing` | 语言已支持（CT 1.2.1 的 `atomic T`，探针 rc=0）；`std::atomic` 模块待 `v0-PH-22` 立卡 |
+| `stdatomic.h` | `covered` | `std::atomic` 已随 `v0-PH-22` 交付（`AtomicInt` / `AtomicFlag`，seq_cst）；语言侧 `atomic T` 探针 rc=0 |
 | `stdbool.h` | `direct` | 宏；不封装 |
 | `stddef.h` | `direct` | `size_t` / `NULL` 等；不封装 |
 | `stdint.h` | `direct` | 定长整数；不封装 |
@@ -42,4 +42,4 @@ applies-to: v0.21.0
 1. `string` / `stdio` / `stdlib` / `time`：日常使用频率最高，先做。
 2. `uchar` / `wctype` / `fenv`：平台差异小，可做。
 3. `complex` / `threads`：仍为语言侧阻塞；`stdatomic` 的语言阻塞已解除（CT 1.2.1 的 `atomic T`），
-   模块待 `v0-PH-22` 立卡。
+   模块已随 `v0-PH-22` 交付。

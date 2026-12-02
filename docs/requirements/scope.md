@@ -1,4 +1,4 @@
-applies-to: v0.21.0
+applies-to: v0.22.1
 
 # std 主张层：范围与目标
 
@@ -19,9 +19,9 @@ applies-to: v0.21.0
 | REQ-SCOPE-1 | 范围包含 ISO C17 标准库 | `ACC-SCOPE-1`、roadmap PH-9 |
 | REQ-SCOPE-2 | 范围包含 POSIX.1-2017 | `ACC-SCOPE-2`、roadmap PH-10/PH-11 |
 | REQ-SCOPE-3 | 变参函数、Windows 原生 API、C++ 不在范围 | `ACC-SCOPE-3` |
-| REQ-REG-1 | 本仓按 1.17.0 规范纳管，G0–G9 可执行 | `ACC-REG-1`、PH-8 |
+| REQ-REG-1 | 本仓按 2.0.0 规范纳管，G0–G9 可执行 | `ACC-REG-1`、PH-8 |
 | REQ-REG-2 | 存量文档/issue/历史提交按 D-001 豁免，新对象按规范 | `ACC-REG-2` |
-| REQ-REG-3 | 版本从 `v0-PH-8` 起按偏移 `+4` 收口 | `ACC-REG-3` |
+| REQ-REG-3 | `v0-PH-8`–`v0-PH-16` 按偏移 `+4` 收口；自 `v0-PH-21` 起 `MINOR == n`（D-005） | `ACC-REG-3` |
 
 ## 3. 非目标
 

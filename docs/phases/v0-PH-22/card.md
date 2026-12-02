@@ -1,4 +1,4 @@
-applies-to: v0.21.0
+applies-to: v0.22.0
 phase-id: v0-PH-22
 version-minor: 22
 
@@ -9,9 +9,9 @@ version-minor: 22
 | 编号 | `v0-PH-22` |
 | version-minor | 22 |
 | 目标 | 新增第 20 个模块 `std::atomic`：在 C11 基线上提供 C ABI 兼容的原子标量包装；不改现有 19 个模块的 API 与行为 |
-| 规范版本 | 1.17.0 |
+| 规范版本 | 2.0.0 |
 | 依赖 | `v0-PH-21` 已收口（`0.21.0`）；`0.21.1` PATCH 已推送；CT 1.2.1 的 `atomic T` 已实测可编译运行；issue 0012（g0/g9 接 `spec.py`）在收口前关闭 |
-| 状态 | 进行中 |
+| 状态 | 已收口（2026-12-02，`v0.22.0`） |
 | 开卡授权 | USER 2026-12-02（D-006）；G0/G9 红按 AGENTS 0.3 deviation 放宽 |
 | 已知风险 | C11 基线抬高；`atomic` 的 ABI/对齐需探针确认；第 20 个模块会牵动模块表、T4 清单与文档；G0/G9 未绿只允许开卡，不允许收口 |
 
@@ -54,13 +54,13 @@ version-minor: 22
 
 ## 任务清单
 
-| # | 交付物 | 验收命令 |
-| --- | --- | --- |
-| T1 | API/ABI 探针与设计记录：`atomic int` 作为 struct 字段、C11 编译、方法生成签名 | 探针在 ct 1.2.1 + C11 上编译运行；记录对齐与 ABI 结论 |
-| T2 | 实现 `AtomicInt` / `AtomicFlag` 与 shim；方法按 seq_cst | `ct build` 通过；生成的 C 使用 C11 `atomic_*`，无手写锁 |
-| T3 | 夹具：init/load/store/fetch_add/CAS/flag；线程冒烟 | `tests/run.sh` 中 atomic 目录 0 failed |
-| T4 | 包与文档：`ct.pkg` C11 注释、根 README 20 模块、模块 README、T4 清单 20 行 | `ct pkg check .`；`g4` 通过；模块表 20 = 目录 20 |
-| T5 | 0.22.0 收口：版本、CHANGELOG、roadmap、annotated tag | `g0`/`g1`/`g2`/`g3`/`g4`/`g5`/`g6`/`g7`/`g8` 全绿（g9 按 issue 0012 结论）后建 `v0.22.0` |
+| 任务 | 交付物 | 验收命令 | 回滚方式 |
+| --- | --- | --- | --- |
+| T1 | API/ABI 探针与设计记录：`atomic int` 作为 struct 字段、C11 编译、方法生成签名 | 探针在 ct 1.2.1 + C11 上编译运行；记录对齐与 ABI 结论 | 删除探针记录；此时尚未引入 `std::atomic` 代码，无运行影响 |
+| T2 | 实现 `AtomicInt` / `AtomicFlag` 与 shim；方法按 seq_cst | `ct build` 通过；生成的 C 使用 C11 `atomic_*`，无手写锁 | 删除 `std/atomic/` 与 shim，恢复 19 模块状态 |
+| T3 | 夹具：init/load/store/fetch_add/CAS/flag；线程冒烟 | `tests/run.sh` 中 atomic 目录 0 failed | 删除 `tests/atomic/` 夹具并复跑 `tests/run.sh` |
+| T4 | 包与文档：`ct.pkg` C11 注释、根 README 20 模块、模块 README、T4 清单 20 行 | `ct pkg check .`；`g4` 通过；模块表 20 = 目录 20 | 模块表与文档回退到 19 模块，保留 `std/atomic` 代码不动 |
+| T5 | 0.22.0 收口：版本、CHANGELOG、roadmap、annotated tag | `g0`/`g1`/`g2`/`g3`/`g4`/`g5`/`g6`/`g7`/`g8` 全绿（g9 按 issue 0012 结论）后建 `v0.22.0` | 收口提交与 tag 未推送时撤销；已推送则不改 tag，按 fix 走 PATCH |
 
 ## 退出判据
 
@@ -100,6 +100,8 @@ version-minor: 22
 B1 已把本仓迁到 spec 2.0：`methodology/` 双正文、`tools/spec.py`、AGENTS 2.0 受控块与
 `g0/g9` 接线均已落地。issue 0012 已 `fixed`；`spec.py g0/g9`、`bash tools/check.sh all`
 在 2026-12-02 独立复核通过。D-006 的开卡放宽已按收敛条件失效。
+
+开卡时卡片声明的规范版本是 1.17.0；B1 迁移后统一按 2.0.0 复核，卡头规范版本已更新为 2.0.0。
 
 ## 依赖
 

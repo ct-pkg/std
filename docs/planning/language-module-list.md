@@ -1,6 +1,6 @@
-applies-to: v0.21.0
+applies-to: v0.22.1
 
-# 语言仓模块清单（`v0-PH-21` T4）
+# 语言仓模块清单（`v0-PH-22` T4）
 
 用途：向语言仓回报本包最终交付的 20 个模块，只出内容、不写对方仓。
 公开性按根 `README.md` 与 `std/README.md` 的模块表：`mmap` / `poll` / `posix` / `thread`

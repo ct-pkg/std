@@ -93,7 +93,8 @@ applies-to: v0.22.1
 
 ## 5. 版本规则
 
-- 新 phase 的 `version-minor` 写 `n`（PH-8 写 8）；收口版本按 `MINOR = n + 4` 计算（偏移 deviation）。
+- 新 phase 的 `version-minor` 写 `n`；`v0-PH-8`–`v0-PH-16` 的收口版本按 `MINOR = n + 4` 计算
+  （偏移 deviation）；自 `v0-PH-21` 起偏移废止，`MINOR == n`（D-005）。
 - 每个 phase 收口一个 MINOR；PATCH 只记 fix；纯文档不 bump。
 - phase 收口打 annotated tag `v<版本>` 并推送；分支推送仍须用户指令。
 

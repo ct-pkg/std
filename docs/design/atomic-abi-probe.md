@@ -1,4 +1,4 @@
-applies-to: v0.21.0
+applies-to: v0.22.1
 
 # `std::atomic` 的 API/ABI 探针（`v0-PH-22` T1）
 
