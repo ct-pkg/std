@@ -127,4 +127,43 @@ set_version 0.20.1
 ( cd "$base/r" && git add ct.pkg README.md docs/planning/roadmap.md && git commit -qm patch )
 expect_pass g8 "untagged patch after phase tag"
 
+# B1: spec.py owns the controlled block. Tampering inside it, deleting one body,
+# or an unusable version landing must each turn g0 red.
+spec_expect_fail() {
+    local gate="$1" label="$2"
+    if ( cd "$base/r" && python3 tools/spec.py "$gate" --root . ) >/tmp/std-selftest-spec.out 2>&1; then
+        echo "FAIL: $label: spec $gate unexpectedly passed"; exit 1
+    fi
+    case_no=$((case_no + 1))
+}
+tag_landing() {
+    ( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+      && git config user.name t && git add -A && git commit -qm base \
+      && git tag -a v0.21.0 -m base )
+}
+
+copy; tag_landing
+python3 - "$base/r/AGENTS.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+s = s.replace("| 采用版本 | `2.0.0` |", "| 采用版本 | `2.0.1` |", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+spec_expect_fail g0 "controlled block tampered"
+
+copy; tag_landing
+rm -f "$base/r/methodology/ai-engineering.md"
+spec_expect_fail g0 "AI body deleted"
+
+copy; tag_landing
+python3 - "$base/r/AGENTS.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p, encoding="utf-8").read()
+s = s.replace("| 版本落点 | `v0.21.0` |", "| 版本落点 | `0.21.0` |", 1)
+open(p, "w", encoding="utf-8").write(s)
+PY
+spec_expect_fail g0 "invalid version landing"
+
 echo "selftest: $case_no negative gates ok"

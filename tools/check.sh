@@ -14,7 +14,7 @@ set -u
 root="${STD_CHECK_ROOT:-$(cd "$(dirname "$0")/.." && pwd)}"
 cd "$root" || exit 1
 
-SPEC_SRC="${AI_ENGINEERING_HOME:-/Users/samxx/trae-ws/.ai-engineering}"
+SPEC_PY="$root/tools/spec.py"
 pass=0
 fail=0
 ok()  { pass=$((pass + 1)); printf '  ok    %s\n' "$1"; }
@@ -26,10 +26,10 @@ need_file() {
 
 g0() {
     echo "== g0: spec landing =="
-    if bash "$SPEC_SRC/bin/sync-agents.sh" --check AGENTS.md >/tmp/std-g0-sync.log 2>&1; then
-        ok "AGENTS.md block + docs/spec copy match 1.17.0"
+    if python3 "$SPEC_PY" g0 --root "$root" >/tmp/std-g0-sync.log 2>&1; then
+        ok "spec.py g0: 正文 + 受控块 + 版本落点"
     else
-        bad "AGENTS.md block" "$(tail -1 /tmp/std-g0-sync.log)"
+        bad "spec.py g0" "$(tail -2 /tmp/std-g0-sync.log | tr '\n' ' ')"
     fi
     need_file docs/session-map.md "session map exists"
     if grep -q '^### 0\.2 话术路由' AGENTS.md && grep -q '^| .*开个新 phase' AGENTS.md; then
@@ -71,10 +71,10 @@ g8() { echo "== g8: release =="; python3 "$root/tools/gate_checks.py" g8 --root 
 
 g9() {
     echo "== g9: spec pin =="
-    if bash "$SPEC_SRC/bin/sync-agents.sh" --check AGENTS.md >/tmp/std-g9.log 2>&1; then
-        ok "spec-version and sha256"
+    if python3 "$SPEC_PY" g9 --root "$root" >/tmp/std-g9.log 2>&1; then
+        ok "spec-version, 双正文指纹与节号引用"
     else
-        bad "spec pin" "$(tail -1 /tmp/std-g9.log)"
+        bad "spec pin" "$(tail -2 /tmp/std-g9.log | tr '\n' ' ')"
     fi
 }
 

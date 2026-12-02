@@ -1,6 +1,6 @@
 ---
 id: 0012
-status: open
+status: fixed
 ---
 
 # Issue 0012：规范仓换成 `spec.py` 后，`g0` / `g9` 接线失效
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0012 |
-| 状态 | **open**（待 DEV；门禁接线缺陷） |
+| 状态 | **fixed**（B1 迁移落地，见 §8） |
 | 类型 | 门禁缺陷（外部规范来源迁移） |
 | 版本落点 | 待定（门禁接线变更，先按 issue 跟踪） |
 | 提出日期 | 2026-12-02 |
@@ -107,3 +107,60 @@ FAIL g0
 「篡改受控小节 / 删正文必红」两条负例；只改读取路径，不改判定逻辑。
 
 在 `g0` 变绿之前，按规范不新开 phase（`v0-PH-22` 候选继续不排期、不派工）。
+
+## 8. 迁移落地（B1，2026-12-02）
+
+按所有者选择的 B1 方案一次完成：
+
+1. **正文随仓**：逐字复制 `methodology/engineering.md`（sha256 `9ed880f9…`）与
+   `methodology/ai-engineering.md`（sha256 `220081c8…`），与规范仓一致。
+2. **脚本随仓**：`spec.py` 复制到 `tools/spec.py`；因为正文就在 `methodology/`，
+   `DOC_ENG` / `DOC_AI` 的相对路径无需任何改动（适配层零修改）。
+3. **受控块重写**：`python3 tools/spec.py stamp --root .` 生成 2.0.0 块；
+   `AGENTS.md` 块外 0.1 / 0.2 / 0.3 保留，另按 spec 要求补 `版本落点 = v0.21.0`
+   与 `spec.py 路径 = tools/spec.py` 等声明行。
+4. **门禁接线**：`tools/check.sh` 的 g0 / g9 改调 `tools/spec.py`，保留话术路由、
+   deviation、session-map 与版本落点一致性的本地检查。
+5. **负例**：`tools/tests/selftest.sh` 增加三条——块内改一个字符、删一份正文、
+   版本落点非法。
+
+验证原文：
+
+```console
+$ python3 tools/spec.py stamp --root .
+ok   stamp: version=2.0.0 eng=9ed880f9cbaaf796… ai=220081c8a48c2e02…
+$ python3 tools/spec.py g0 --root .
+ok   verify: 受控小节与命令生成结果逐字一致
+ok   g0: 采纳层产物齐全
+$ python3 tools/spec.py g9 --root .
+ok   verify: 受控小节与命令生成结果逐字一致
+$ bash tools/tests/selftest.sh
+selftest: 19 negative gates ok
+$ bash tools/check.sh all
+gates: 10 ok, 0 failed/blocked
+```
+
+三条负例的原始输出（各自在临时副本里造错后跑 `g0`）：
+
+```text
+FAIL verify: 受控小节第 4 行差异
+  现有: '| 采用版本 | `2.0.1` |'
+  应为: '| 采用版本 | `2.0.0` |'
+FAIL g0
+  受控小节校验失败（见上）
+rc=1
+
+FAIL verify: 两份正文不存在
+FAIL g0
+  缺正文: methodology/ai-engineering.md
+  受控小节校验失败（见上）
+rc=1
+
+ok   verify: 受控小节与命令生成结果逐字一致
+FAIL g0
+  g0: 版本落点不是合规 tag（须 v<MAJOR>.<MINOR>.<PATCH> 或 none）：0.21.0
+rc=1
+```
+
+遗留（不属 B1）：`docs/spec/ai-coding-workflow.md` 是 1.17 的旧副本，按 B2 历史账本范围，
+本轮未删；`AGENTS.md` 0.3 的 D-006 放宽待主张方复核后失效。
