@@ -200,15 +200,11 @@ prot_read() -> PROT_READ;
 
 注意：[Fs.m.ct](/Users/samxx/trae-ws/std/std/fs/Fs.m.ct) 的注释称“`.m.ct` 只允许 `#include`/`#define`”，与最新文档冲突，必须以 1.2.6 试点为准。
 
-### D. `--show-io-headers`
-
-新构建选项，可打印生成 C 的 include 顺序，用于验证 `.shim.c` 的功能宏问题是否真的无解，以及能否降为 header-only。
-
-### E. 其他选项
+### D. 其他选项
 
 `--emit-model` / `--emit-map`（审计映射展开）、`--diagnostics=json` / `--diag-codes` / `ct check --types`（CI 诊断）、`--alloc` / `--freestanding` / `--lib` / `--runtime-checks`（构建形态）。
 
-### F. 契约风险
+### E. 契约风险
 
 `std_*` 是 Ct 保留面（N-4），本包 shim 全部使用该前缀，长期应迁移到其他域前缀。
 
@@ -286,7 +282,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 **未能复现或需修正**
 
 - 已修订：符号总数统一为 **367**（283 inline + 84 out-of-line）；“未被 `.ct` 引用”按本仓定义正则改为 **11**（内部 helper 或 header 包装的 callee），示例 `std_io_adopt_file_desc` 已剔除（ct 生成符号）。
-- 5.D `--show-io-headers` 在 ct v1.2.6 中不存在。
+- 5.D 已删除：`--show-io-headers` 在 ct v1.2.6 中不存在；原 5.E/5.F 顺延为 5.D/5.E。
 - 5.C `#ct-raw` 函数体与 `Fs.m.ct` 注释冲突（hard parse error），需 1.2.6 试点，不能视为已成立收益。
 - 5.A / 5.B 有契约依据，但仍需试点确认 `.m.ct` 直接映射的编译结果。
 - `ct.pkg` / `README.md` / `AGENTS.md` 的 `c-boundary = allow` 未提交；与 D-032 的冲突待对齐。
