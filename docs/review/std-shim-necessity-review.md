@@ -278,7 +278,8 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 - M1 示例属实：`std_mmap_prot_read()` / `std_posix_o_creat()` / `std_stdlib_rand()` 分别为常量与 `rand()` 转发。
 - M2 属实：`std_fs_duplicate` / `std_fs_copy_string` 与 `std_locale_duplicate` / `std_locale_copy` 重复实现。
 - M3 属实：D-032 明确 `allow` 仅限两处内部 manifest。
-- M4 属实：ct v1.2.6 下 io/net 复现 `std_io_*` / `ct_std_io_*` 未声明错误。
+- M4 属实但影响面更大：ct v1.2.6 下 io/net 复现 `std_io_*` / `ct_std_io_*` 未声明错误；
+  全量 `tests/run.sh` 为 18/26，fs/iso_c/time 等同类失败，见 issue 0017 补充。
 - L1/L2/L3 属实：`is_readable`/`is_writable` 不刷新 errno 快照；net 三个函数返回 `void*`；N-4 保留 `std_*`。
 - 已修订：`.shim.h` 实际 **32** 个（原文 33），摘要、范围与 2.1 表已同步。
 

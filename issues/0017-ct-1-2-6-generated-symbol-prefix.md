@@ -88,6 +88,20 @@ $ bash tests/run.sh
 std: 26 passed, 0 failed
 ```
 
+## 6. 补充：全量测试影响面（2026-12-04）
+
+在 ct v1.2.6、`HEAD=c52eb7d` 上执行 `bash tests/run.sh`：`std: 18 passed, 8 failed`。
+失败模块：`all`、`fs`、`io`、`iso_c`、`locale`、`net`、`str`、`time`。
+
+- `all` / `fs` / `io` / `iso_c` / `net` / `time`：生成工厂符号旧名未声明（如
+  `std_fs_open_dir`、`std_time_make_timer`、`std_io_*`），与本 issue 的前缀变更同源。
+- `str`：`tests/str/*.ct` 调用的 `ct_str_slice` / `ct_str_compare` 未声明；属 ct 1.2.6
+  对外 `str` 接口变化，需单列核对。
+- `locale`：链接失败，首个错误之外还需单独定位。
+
+因此本 issue 的影响面不止 io/net；`requires = ct >= 1.2.1` 的下限/上限与兼容策略需一并定。
+ct v1.2.1 下同一套测试为 26/26。
+
 ## 台账字段
 
 | 字段 | 值 |
