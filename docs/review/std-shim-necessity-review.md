@@ -14,8 +14,8 @@ applies-to: v0.23.0
 
 ## 0. 摘要
 
-1. std 共有约 **374 个 SHIM 符号**：**283 个 `static inline`**（头文件内），**84 个 out-of-line**（3 个 `.shim.c`：Net 19、Process 37、Time 28）。
-2. **没有死 SHIM**。374 个符号中有 17 个未被 `.ct` 直接引用，逐个核实均为内部 helper 或生成代码入口。
+1. std 共有 **367 个已定位 SHIM 符号**：**283 个 `static inline`**（头文件内），**84 个 out-of-line**（3 个 `.shim.c`：Net 19、Process 37、Time 28）。
+2. **没有死 SHIM**。367 个符号中有 11 个未被 `.ct` 直接引用，逐个核实均为内部 helper 或 header 包装的 callee。
 3. **“薄封装不产生中间代码”在默认构建下不成立。** `ct build` 不传 `-O`（即 `-O0`），所有 `static inline` 都落成真实局部函数并被调用；3 个 `.shim.c` 的函数在任何优化级别下都是外部调用。
 4. **绝大多数 SHIM 是必要的**，但原因不是“薄”，而是 ct 的边界模型与 ABI 适配；约 **70～100 个**属于“零语义纯常量/纯转发”，是唯一明确的“可削减”面。
 5. **存在两个文档级风险**：
@@ -56,8 +56,8 @@ applies-to: v0.23.0
 | `.shim.c` 文件 | 3 | 同上 |
 | `static inline` 函数 | **283** | `grep -rhE '^static inline' std --include='*.shim.h' \| wc -l` |
 | out-of-line 函数 | **84** | Net 19（定义行）、Process 37（`nm -g`）、Time 28（`nm -g`） |
-| 唯一 SHIM 符号 | 约 374 | 定义/声明正则去重 |
-| 未被 `.ct` 引用 | 17 | 均为内部 helper 或生成入口，非死代码 |
+| 唯一 SHIM 符号 | 367 | 283 inline + 84 out-of-line |
+| 未被 `.ct` 引用 | 11 | 按本仓定义正则；内部 helper 或 header 包装的 callee，非死代码 |
 
 ### 2.2 默认构建没有优化
 
@@ -166,7 +166,7 @@ ct-lang `docs/c-shim-contract.md` §1：`allow` 仅用于 `selfhost/ct-ast/ct.pk
 ### 信息
 
 **I1：没有死 SHIM。**
-17 个“未被 `.ct` 引用”的符号均为内部 helper 或生成入口（如 `std_fs_note`、`std_time_field`、`std_io_adopt_file_desc`、`std_locale_make_locale`）。
+11 个“未被 `.ct` 引用”的符号均为内部 helper 或 header 包装的 callee（如 `std_fs_note`、`std_time_field`、`std_net_set_timeout`）。
 
 **I2：映射调用点确实零分派。**
 符合设计文档 [std-scope-and-presentation §3.1](/Users/samxx/trae-ws/std/docs/design/std-scope-and-presentation.md) 的“无接口值、无 vtable”描述；所谓“中间代码”是 C 函数本身，而非对象层。
@@ -285,8 +285,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 
 **未能复现或需修正**
 
-- “374 个唯一符号”与 `283 + 84 = 367` 口径不一致；固定复现命令前不宜作为硬数字。
-- “17 个未被 `.ct` 引用”未复现（本仓正则得 11 个）；示例 `std_io_adopt_file_desc` 是 ct 生成符号，不是 shim 导出。
+- 已修订：符号总数统一为 **367**（283 inline + 84 out-of-line）；“未被 `.ct` 引用”按本仓定义正则改为 **11**（内部 helper 或 header 包装的 callee），示例 `std_io_adopt_file_desc` 已剔除（ct 生成符号）。
 - 5.D `--show-io-headers` 在 ct v1.2.6 中不存在。
 - 5.C `#ct-raw` 函数体与 `Fs.m.ct` 注释冲突（hard parse error），需 1.2.6 试点，不能视为已成立收益。
 - 5.A / 5.B 有契约依据，但仍需试点确认 `.m.ct` 直接映射的编译结果。
