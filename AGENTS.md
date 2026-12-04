@@ -128,6 +128,14 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
   - 放宽: 允许 `v0.23.1` 打一次 annotated fix tag 并推送
   - 收敛: 下一 phase tag 覆盖 0.23.1 后复核；复核通过即失效
   - 签字: USER 2026-12-04（issue 0017 §7.5 记录的所有者决定）
+- deviation: g4 对 D-001 legacy 对象的适配层差异（PH-24 B4）
+  - 生效日期: 2026-12-04
+  - 范围: `tools/check.sh` 的 `g4` / `tools/gate_checks.py` 的 `g4`
+  - 依据: D-001（USER 2026-11-19）已授权存量文档豁免 G4 的 300 行 / snippet / `applies-to`
+  - 差异: 适配层对 `tools/legacy-docs.txt` 中的对象跳过 `g4-size` / `g4-anchors`；非 legacy 对象与 `spec.py g4` 同判据
+  - 量化: `spec.py g4` 当前 143 条（含 4 条 size 与 139 条 anchors）
+  - 收敛: 存量对象被实质改动（新增章节/重写 >30%）或 D-001 撤销时复核
+  - 签字: USER 2026-12-04（会话指令“我们现在解决这两个前置问题吧”）
 
 ### 0.4 发布纪律（加严，D-008）
 

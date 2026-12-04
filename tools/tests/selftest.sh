@@ -180,4 +180,16 @@ copy; tag_landing
 printf '\n<!-- spec:end -->\n' >> "$base/r/AGENTS.md"
 spec_expect_fail g0 "second spec:end"
 
+# g8 six checks (D-010): a fix commit without an issue baseline and a
+# commit with an empty body must both turn spec.py g8 red.
+copy
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -qm "fix(foo): no issue" )
+spec_expect_fail g8 "g8-red-proof missing issue"
+
+copy
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -q --allow-empty-message -m "" )
+spec_expect_fail g8 "g8-commit empty body"
+
 echo "selftest: $case_no negative gates ok"

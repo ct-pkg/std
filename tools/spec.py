@@ -480,6 +480,137 @@ def decision_exists(root: Path, major: int) -> bool:
     return False
 
 
+def _g8_git(root: Path, *args) -> tuple[int, str]:
+    r = _api_git(root, *args)
+    return r.returncode, r.stdout.strip()
+
+
+def _card_section(text: str, heading: str) -> str:
+    lines = text.splitlines()
+    out = []
+    active = False
+    for line in lines:
+        if line.startswith("## "):
+            if active:
+                break
+            active = line.strip() == "## " + heading
+            continue
+        if active:
+            out.append(line.rstrip())
+    return "\n".join(out).strip()
+
+
+def _g8_commit_errors(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    _rc, paths = _g8_git(root, "show", "--pretty=format:", "--name-only", "HEAD")
+    if not paths:
+        return ["g8-commit: HEAD 没有改动（一提交一事）"]
+    bad = []
+    for p in paths.splitlines():
+        if p.startswith(("/", "../")) or p.startswith((".temp/", ".ctbuild/")):
+            bad.append(p)
+    if bad:
+        return ["g8-commit: 路径越界：" + "、".join(bad)]
+    _rc, body = _g8_git(root, "log", "-1", "--format=%b")
+    if not body.strip():
+        return ["g8-commit: 提交正文为空，缺「为什么」（8.3）"]
+    return []
+
+
+def _g8_claim_cr_errors(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    _rc, paths = _g8_git(root, "show", "--pretty=format:", "--name-only", "HEAD")
+    claims = [p for p in paths.splitlines() if p in (
+        "docs/acceptance.md", "docs/requirements/scope.md", "docs/requirements/acceptance.md")]
+    if not claims:
+        return []
+    _rc, body = _g8_git(root, "log", "-1", "--format=%B")
+    if not re.search(r"CR-[0-9]+", body):
+        return ["g8-claim-cr: claim 变更未带 CR-<n>：" + "、".join(claims)]
+    return []
+
+
+def _g8_negative_errors(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    _rc, paths = _g8_git(root, "show", "--pretty=format:", "--name-only", "HEAD")
+    gate = [p for p in paths.splitlines() if p in (
+        "tools/check.sh", "tools/spec.py", "tools/gate_checks.py") or p.startswith("tools/tests/")]
+    if not gate:
+        return []
+    if any(p.startswith(("tools/tests/", "tests/")) for p in paths.splitlines()):
+        return []
+    _rc, body = _g8_git(root, "log", "-1", "--format=%B")
+    if "negative:" in body or "负例:" in body:
+        return []
+    return ["g8-negative: 门禁变更未带负例 fixture：" + "、".join(gate)]
+
+
+def _g8_phase_freeze_errors(root: Path, pid: str) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    card_text = (root / "docs/phases" / pid / "card.md").read_text(encoding="utf-8")
+    if "已收口" not in top_fields(card_text).get("status", ""):
+        return []
+    relcard = f"docs/phases/{pid}/card.md"
+    _rc, add = _g8_git(root, "log", "--diff-filter=A", "--format=%H", "--", relcard)
+    if not add:
+        return []
+    sha = add.splitlines()[-1].strip()
+    _rc, old = _g8_git(root, "show", f"{sha}:{relcard}")
+    if not old:
+        return []
+    cur = (root / relcard).read_text(encoding="utf-8")
+    errs = []
+    for heading in ("任务清单", "退出判据"):
+        if _card_section(old, heading) != _card_section(cur, heading):
+            errs.append(f"g8-phase-freeze: {pid} 的「{heading}」在开卡后被修改（6.6 T-6）")
+    return errs
+
+
+def _g8_red_proof_errors(root: Path) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    _rc, subject = _g8_git(root, "log", "-1", "--format=%s")
+    if subject.startswith(("fix(ci)", "chore(ci)")):
+        return []
+    if not re.match(r"^(fix|feat)(\(|:|!)", subject):
+        return []
+    _rc, body = _g8_git(root, "log", "-1", "--format=%B")
+    ids = set(re.findall(r"issues/(\d{4})", body))
+    m = re.search(r"Issues?:\s*([0-9,\s]+)", body)
+    if m:
+        ids.update(re.findall(r"\d{4}", m.group(1)))
+    if not ids:
+        return ["g8-red-proof: fix/feat 提交未引用 issue（6.6 T-7）"]
+    for iid in sorted(ids):
+        files = sorted((root / "issues").glob(f"{iid}-*.md"))
+        if not files:
+            continue
+        text = files[0].read_text(encoding="utf-8")
+        if "baseline:" in text or "基线" in text:
+            return []
+    return ["g8-red-proof: 引用的 issue 均无 baseline 红证（6.6 T-7）"]
+
+
+def _g8_tag_errors(root: Path, version: str, status: str) -> list[str]:
+    if not (root / ".git").exists():
+        return []
+    if "已收口" not in status:
+        return []
+    tag = f"v{version}"
+    rc, typ = _g8_git(root, "cat-file", "-t", tag)
+    if rc != 0 or typ != "tag":
+        return [f"g8-tag: {tag} 不是 annotated tag（V-7）"]
+    rc, peeled = _g8_git(root, "rev-parse", f"{tag}^{{commit}}")
+    rc2, head = _g8_git(root, "rev-parse", "HEAD")
+    if peeled != head:
+        return [f"g8-tag: {tag} 未指向 HEAD（V-7）"]
+    return []
+
+
 def check_g8(root: Path) -> list[str]:
     errs: list[str] = []
     window = read_window(root)
@@ -491,16 +622,17 @@ def check_g8(root: Path) -> list[str]:
     major, n, minor, pid = cur_card
     if minor != n:
         errs.append(f"{pid}: version-minor {minor} 与 phase 序号 {n} 不一致（PN-2）")
-    # G8 的六条判据需要提交历史或角色路径集合，本工具不实现，逐条声明跳过。
-    for name, reason in (
-        ("g8-commit", "一提交一事 / 路径在角色权限内：需提交历史与角色路径集合，未实现"),
-        ("g8-claim-cr", "claim 变更带 CR：需与 CR 索引比对，未实现"),
-        ("g8-negative", "门禁变更带负例：需提交历史与门禁清单比对，未实现"),
-        ("g8-phase-freeze", "phase 退出判据未被修改：需与开卡基线比对，未实现"),
-        ("g8-red-proof", "红证父提交（6.6 T-7）：需提交历史，未实现"),
-        ("g8-tag", "phase tag 名 / annotated / 指向提交（V-7）：需 git tag 比对，未实现"),
-    ):
-        _skip(name, reason)
+    card_text = (root / "docs/phases" / pid / "card.md").read_text(encoding="utf-8")
+    status = top_fields(card_text).get("status", "")
+    version_file = root / "docs/version.txt"
+    version = version_file.read_text().strip() if version_file.exists() else ""
+    errs += _g8_commit_errors(root)
+    errs += _g8_claim_cr_errors(root)
+    errs += _g8_negative_errors(root)
+    errs += _g8_phase_freeze_errors(root, pid)
+    errs += _g8_red_proof_errors(root)
+    if version:
+        errs += _g8_tag_errors(root, version, status)
     version_files = ("docs/version.txt", "docs/version-prev.txt", "docs/version-log.txt")
     present = [rel for rel in version_files if (root / rel).exists()]
     missing = [rel for rel in version_files if not (root / rel).exists()]
@@ -571,7 +703,6 @@ def check_g8(root: Path) -> list[str]:
                 "同一 phase 只能 bump 一次（PN-10）"
             )
     return errs
-
 
 def ledger_rows(root: Path) -> list[dict]:
     ledger = root / "docs/planning/phase-id-ledger.md"

@@ -63,7 +63,7 @@ claim-cr / negative / phase-freeze / red-proof / tag）和 1 条 `skip g8-versio
 - `docs/planning/pool.md`、`issues/0005-builtin-layer-followups.md`：0005 三处口径
 - `CHANGELOG.md`、`docs/planning/roadmap.md`：0.24.0 收口
 
-## 待 USER 签字的 deviation（B4）
+## B4 deviation（已签）
 
 - deviation: g4 对 D-001 legacy 对象的适配层差异
   - 生效日期: 待签
@@ -73,7 +73,7 @@ claim-cr / negative / phase-freeze / red-proof / tag）和 1 条 `skip g8-versio
     非 legacy 对象与 `spec.py g4` 同判据
   - 量化: `spec.py g4` 当前 138 条（4 条 size + 134 条 anchors；`README.md` 657 行）
   - 收敛: 存量对象被实质改动（新增章节/重写 >30%）或 D-001 撤销时复核
-  - 签字: 待 USER
+  - 签字: USER 2026-12-04
 
 ## 任务清单
 
