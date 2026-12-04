@@ -192,4 +192,67 @@ copy
   && git config user.name t && git add -A && git commit -q --allow-empty-message -m "" )
 spec_expect_fail g8 "g8-commit empty body"
 
+# g8-version and the remaining g8 checks. baseline: 6da045a (D-010)
+copy
+printf '0.25.0\n' > "$base/r/docs/version.txt"
+printf '0.23.1\n' > "$base/r/docs/version-prev.txt"
+printf 'v0-PH-24 0.25.0\n' > "$base/r/docs/version-log.txt"
+spec_expect_fail g8 "g8-version wrong MINOR"  # baseline: 6da045a
+
+copy
+printf '0.24.1\n' > "$base/r/docs/version.txt"
+printf '0.23.1\n' > "$base/r/docs/version-prev.txt"
+printf 'v0-PH-24 0.24.1\n' > "$base/r/docs/version-log.txt"
+spec_expect_fail g8 "g8-version nonzero PATCH"  # baseline: 6da045a
+
+copy
+printf '0.24.0\n' > "$base/r/docs/version.txt"
+printf '0.23.1\n' > "$base/r/docs/version-prev.txt"
+printf 'v0-PH-24 0.24.0\n' > "$base/r/docs/version-log.txt"
+python3 - "$base/r/docs/phases/v0-PH-24/card.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read().replace("| 状态 | 已开卡（待实施） |", "| 状态 | 已收口 |")
+open(p, "w").write(s)
+PY
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -qm base )
+spec_expect_fail g8 "g8-tag missing"  # baseline: 6da045a
+
+copy
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -qm base )
+printf '\nclaim\n' >> "$base/r/docs/acceptance.md"
+( cd "$base/r" && git add docs/acceptance.md && git commit -qm "docs(claim): change" )
+spec_expect_fail g8 "g8-claim-cr missing"  # baseline: 6da045a
+
+copy
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -qm base )
+printf '\n# gate change\n' >> "$base/r/tools/check.sh"
+( cd "$base/r" && git add tools/check.sh && git commit -qm "chore(gate): change" )
+spec_expect_fail g8 "g8-negative missing"  # baseline: 6da045a
+
+# g8-phase-freeze: changing the task list after a closed card's baseline.
+copy
+printf '0.24.0\n' > "$base/r/docs/version.txt"
+printf '0.23.1\n' > "$base/r/docs/version-prev.txt"
+printf 'v0-PH-24 0.24.0\n' > "$base/r/docs/version-log.txt"
+python3 - "$base/r/docs/phases/v0-PH-24/card.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read().replace("| 状态 | 已开卡（待实施） |", "| 状态 | 已收口 |")
+open(p, "w").write(s)
+PY
+( cd "$base/r" && git init -q && git config user.email t@example.invalid \
+  && git config user.name t && git add -A && git commit -qm base )
+python3 - "$base/r/docs/phases/v0-PH-24/card.md" <<'PY'
+import sys
+p = sys.argv[1]
+s = open(p).read().replace("| T1 |", "| T1x |", 1)
+open(p, "w").write(s)
+PY
+( cd "$base/r" && git add docs/phases/v0-PH-24/card.md && git commit -qm "docs: change task" )
+spec_expect_fail g8 "g8-phase-freeze changed tasks"  # baseline: 6da045a
+
 echo "selftest: $case_no negative gates ok"

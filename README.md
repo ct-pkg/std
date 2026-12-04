@@ -36,7 +36,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.23.1
+version = 0.24.0
 licence = MIT
 requires = ct >= 1.3.0
 c-boundary = allow
@@ -61,7 +61,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.23.1   # 解析并写入 ct.lock
+ct get ct/std@0.24.0   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -77,7 +77,7 @@ ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 C11 合同（D-007）；`ct.pkg` 在 CT 1.2.1 没有 C 标准键，上游缺口见
 [issue 0014](issues/0014-ct-pkg-c11-key.md)。
 
-store 布局是 `$CT_HOME/pkg/ct/std/0.23.1`，包的命名空间根仍是其中的 `std/` 子目录；
+store 布局是 `$CT_HOME/pkg/ct/std/0.24.0`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
@@ -95,11 +95,11 @@ ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFA
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.23.1` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.24.0` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.23.1`（PATCH，issues 0017/0018）是当前包版本：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.24.0`（`v0-PH-24`）是当前包版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -472,7 +472,8 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
-| `0.23.1` | 待打 `v0.23.1` | **ct 1.3.0 兼容**：shim 改用 `ct_std_*`、`tests/str` 归还 core、`fs` errno 快照；`requires` 抬到 1.3.0；测试 25/25。 |
+| `0.24.0` | 已打 `v0.24.0` | **`v0-PH-24`**：六个 `g8` 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径；测试 25/25，gates 10/10。 |
+| `0.23.1` | 已打 `v0.23.1` | **ct 1.3.0 兼容**：shim 改用 `ct_std_*`、`tests/str` 归还 core、`fs` errno 快照；`requires` 抬到 1.3.0；测试 25/25。 |
 | `0.23.0` | 已打 `v0.23.0` | **`v0-PH-23`**：`g2/g3/g5` 接 `spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补台账字段、删除 1.17 旧副本、固化发布纪律；测试 26/26，gates 10/10，spec selftest 71/71；API 不变。 |
 | `0.22.1` | 已打 `v0.22.1`（V-7 破例 fix tag） | **Linux/GCC C11 POSIX 修复**：`std/fs/Fs.shim.h` 补 `<sys/types.h>`；`tests/run.sh` 与 bootstrap seed 补 `-D_DEFAULT_SOURCE`；消费方构建示例同步。issue 0016；API 不变。 |
 | `0.22.0` | 已打 `v0.22.0` | **`v0-PH-22`**：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版）；`AtomicFlag` 为 4 字节 CT 自有类型；消费方需 `--std=c11`（D-007，issue 0014）；测试 26/26。 |

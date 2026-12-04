@@ -552,7 +552,8 @@ def _g8_phase_freeze_errors(root: Path, pid: str) -> list[str]:
     if not (root / ".git").exists():
         return []
     card_text = (root / "docs/phases" / pid / "card.md").read_text(encoding="utf-8")
-    if "已收口" not in top_fields(card_text).get("status", ""):
+    statuses = card_values(card_text).get("status", [""])
+    if "已收口" not in (statuses[0] if statuses else ""):
         return []
     relcard = f"docs/phases/{pid}/card.md"
     _rc, add = _g8_git(root, "log", "--diff-filter=A", "--format=%H", "--", relcard)
@@ -623,7 +624,8 @@ def check_g8(root: Path) -> list[str]:
     if minor != n:
         errs.append(f"{pid}: version-minor {minor} 与 phase 序号 {n} 不一致（PN-2）")
     card_text = (root / "docs/phases" / pid / "card.md").read_text(encoding="utf-8")
-    status = top_fields(card_text).get("status", "")
+    statuses = card_values(card_text).get("status", [""])
+    status = statuses[0] if statuses else ""
     version_file = root / "docs/version.txt"
     version = version_file.read_text().strip() if version_file.exists() else ""
     errs += _g8_commit_errors(root)

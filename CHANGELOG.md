@@ -2,6 +2,13 @@ applies-to: v0.23.0
 
 # Changelog
 
+## 0.24.0 — 2026-12-04
+
+`v0-PH-24` 门禁完整性二期：六个 `g8` 子检查（commit / claim CR / negative /
+phase-freeze / red-proof / tag）落地；`docs/version*.txt` 三份版本状态文件
+接通；`g1/g4/g8` 等价比对与负例入库；issue 0005 口径统一。`tests/run.sh`
+25/25，gates 10/10，spec selftest 71/71。API 不变；annotated tag `v0.24.0`。
+
 ## 0.23.1 — 2026-12-04
 
 ct 1.3.0 兼容（issues 0017/0018）：shim 改调 `ct_std_*` 生成符号；

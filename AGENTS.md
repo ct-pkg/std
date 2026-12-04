@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.23.1` |
+| 版本落点 | `v0.24.0` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -170,7 +170,7 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.23.1`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.24.0`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 
