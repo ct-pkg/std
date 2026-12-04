@@ -21,7 +21,7 @@ applies-to: v0.23.0
 5. **存在两个文档级风险**：
    - `c-boundary = allow` 与 ct 契约 D-032 冲突（`allow` 仅限 `selfhost/ct-ast` 与 `lib/core` 两个内部 manifest）；
    - ct 1.2.6 生成工厂符号改为 `ct_std_*`，导致 io/net/fs/iso_c/time 等构建失败（全量 18/26，详见 issue 0017 补充）。
-6. **没有阻塞性的逻辑缺陷**；主要风险集中在“契约合规”与“编译器版本兼容”，而非功能正确性。
+6. 没有阻塞性的逻辑缺陷；但存在**阻塞性的版本兼容缺陷**——ct 1.3.0 下 `tests/run.sh` 仍为 18/26，发布前须先处置 issue 0017。
 
 ---
 
@@ -279,6 +279,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 - M3 属实：D-032 明确 `allow` 仅限两处内部 manifest。
 - M4 属实但影响面更大：ct v1.2.6 下 io/net 复现 `std_io_*` / `ct_std_io_*` 未声明错误；
   全量 `tests/run.sh` 为 18/26，fs/iso_c/time 等同类失败，见 issue 0017 补充。
+- ct v1.3.0 复测：`tests/run.sh` 仍为 18/26，失败模块与 1.2.6 相同。
 - L1/L2/L3 属实：`is_readable`/`is_writable` 不刷新 errno 快照；net 三个函数返回 `void*`；N-4 保留 `std_*`。
 - 已修订：`.shim.h` 实际 **32** 个（原文 33），摘要、范围与 2.1 表已同步。
 
