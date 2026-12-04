@@ -1,6 +1,6 @@
 ---
 id: 0017
-status: open
+status: fix_verified
 ---
 
 # Issue 0017：ct 1.2.6 生成工厂符号加 `ct_` 前缀，io/net shim 旧名构建失败
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0017 |
-| 状态 | open |
+| 状态 | **fix_verified**（0.23.1；2026-12-04） |
 | 类型 | 构建兼容性缺陷（ct 1.2.6） |
 | 版本落点 | 待定（0.23.1 PATCH 或下一 MINOR） |
 | 来源 | 本机 ct v1.2.6 复测；`ct build tests/io/main.ct`、`tests/net/tcp.ct` |
@@ -203,6 +203,34 @@ $ python3 tools/spec.py selftest --root .
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0017 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
-| 落点 | 待定 |
+| 落点 | `0.23.1` |
+
+
+## 8. 处置与复核（2026-12-04）
+
+按 §7 完成：
+
+- shim 调用改为 ct 1.3.0 的 `ct_std_*` 生成名：`fs/DirFactory`、`io/Path`、
+  `io/FileDescFactory`、`net/Net`、`time/TimerFactory`、`locale/LocaleHandle`；
+- `tests/str` 从 std 门禁移出（core `CharStr` 测试归 ct-lang），`tools/sanitizer.sh`
+  改用 `tests/atomic/main.ct`；
+- `tests/fs` 的 `compare` 改为 `compare_with`，避开 core `ct_str_compare` 的
+  ct-lang codegen 缺口；
+- `requires = ct >= 1.3.0`，版本 `0.23.1`；`c-boundary = allow` 随本 PATCH 落库。
+
+验证：
+
+```console
+$ ct --version
+ct v1.3.0
+$ bash tests/run.sh | tail -1
+std: 25 passed, 0 failed
+$ ct pkg check .
+ok: 4 criteria
+$ bash tools/check.sh all | tail -1
+gates: 10 ok, 0 failed/blocked; spec.py selftest ok
+```
+
+修复提交与 tag 见 0.23.1 收口；`v0.23.1` 为所有者签字的 V-7 例外。

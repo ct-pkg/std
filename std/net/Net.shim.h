@@ -33,7 +33,7 @@ static inline struct std_io_FileDesc *std_net_connect_path(const char *host_port
     int fd = std_net_connect_fd(host_port);
 
     if (fd < 0) return NULL;
-    return std_io_adopt_file_desc(fd);
+    return ct_std_io_adopt_file_desc(fd);
 }
 
 static inline struct std_io_FileDesc *std_net_accept_socket(void *sock)
@@ -41,7 +41,7 @@ static inline struct std_io_FileDesc *std_net_accept_socket(void *sock)
     int fd = std_net_accept_fd(sock);
 
     if (fd < 0) return NULL;
-    return std_io_adopt_file_desc(fd);
+    return ct_std_io_adopt_file_desc(fd);
 }
 
 static inline int std_net_local_port(void *sock)

@@ -26,7 +26,7 @@
 
 static inline struct std_io_File *std_io_open_path(const char *path, const char *mode)
 {
-    return std_io_open_file(path, mode);
+    return ct_std_io_open_file(path, mode);
 }
 
 #endif

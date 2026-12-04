@@ -26,7 +26,7 @@
 
 static inline struct std_io_FileDesc *std_io_open_desc_path(const char *path, int flags)
 {
-    return std_io_open_as_file_desc(path, flags);
+    return ct_std_io_open_as_file_desc(path, flags);
 }
 
 #endif

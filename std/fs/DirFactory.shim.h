@@ -25,7 +25,7 @@
 
 static inline struct std_fs_Dir *std_fs_open_dir_path(const char *path)
 {
-    return std_fs_open_dir(path);
+    return ct_std_fs_open_dir(path);
 }
 
 #endif

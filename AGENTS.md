@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.23.0` |
+| 版本落点 | `v0.23.1` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -114,6 +114,20 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
   - 收敛: 下一 phase tag 覆盖 0.22.1 后，或 V-7 规则修订后复核；复核通过即失效
   - 收敛记录: 2026-12-02 `v0.23.0` tag 指向 `v0-PH-23` 收口提交并覆盖 `0.22.1`；复核通过，本条失效
   - 签字: USER 2026-12-02
+- deviation: 底层库改用宽松 C 边界 `c-boundary = allow`
+  - 生效日期: 2026-12-04
+  - 范围: `ct.pkg` 的 `c-boundary`；后续 `.h.ct` / `.m.ct` 的 C 互操作
+  - 放宽: 取消 strict 对 `.h.ct` 直接 `#include` 与直接 C 调用的限制
+  - 理由: std 是底层库，需要直接 include 系统头、直接调用 libc，减少无谓 shim 层
+  - 收敛: shim 精简方案（含 `.shim.c` 去留）落地并复核后重评，届时决定是否恢复 strict
+  - 签字: USER 2026-12-04（会话指令“作为底层的库……用宽松的模式吧”）
+- deviation: `v0.23.1` fix tag 破例（issue 0017）
+  - 生效日期: 2026-12-04
+  - 范围: `v0.23.1` PATCH（ct 1.3.0 生成符号、`tests/str` 归属、`fs` errno 快照）
+  - 理由: `v0.23.0` 之后需要把 1.3.0 兼容修复与 0018 一起交给消费方；V-7 默认 fix 不打 tag，不 tag 则内置 pin 无法指向修复
+  - 放宽: 允许 `v0.23.1` 打一次 annotated fix tag 并推送
+  - 收敛: 下一 phase tag 覆盖 0.23.1 后复核；复核通过即失效
+  - 签字: USER 2026-12-04（issue 0017 §7.5 记录的所有者决定）
 
 ### 0.4 发布纪律（加严，D-008）
 
@@ -144,11 +158,11 @@ std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得
 - 包根内构建：`ct build -I . <file>.ct -o <out> --cflags "-Wall -Wextra"`。
 - 消费者安装：`ct get ct/std@<range>` → `ct verify` → `ct install`；`ct install` 打印构建命令；include 根由 lock 自动补，无需手写 `-I`。
 - 测试门：`bash tests/run.sh`；可用 `CT=<ct 路径>`、`CC=<C 编译器>` 覆盖。
-- 本机实测：`ct v1.2.1`（`ct.pkg` 的 `requires` 为 `ct >= 1.2.1`；`char *` 方法由内置层 `lib/core` 提供）。
+- 本机实测：`ct v1.3.0`（`ct.pkg` 的 `requires` 为 `ct >= 1.3.0`；`char *` 方法由内置层 `lib/core` 提供）。
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.23.0`、`licence = MIT`、`requires = ct >= 1.2.1`、`c-boundary = strict`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.23.1`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

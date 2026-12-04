@@ -24,7 +24,7 @@ int main(int argc, char **argv)
         if (d) {
             for (;;) {
                 if (d->next(name, 64) != 1) break;
-                if ("a.txt".compare(name) == 0 || "b.txt".compare(name) == 0) seen++;
+                if ("a.txt".compare_with(name, 5) == 0 || "b.txt".compare_with(name, 5) == 0) seen++;
             }
         }
     }

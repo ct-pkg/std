@@ -376,12 +376,18 @@ static inline int std_fs_modification_time(const char *path)
 
 static inline int std_fs_is_readable(const char *path)
 {
-    return (path && *path && access(path, R_OK) == 0) ? 1 : 0;
+    if (!path || !*path) { std_fs_note(EINVAL); return 0; }
+    if (access(path, R_OK) == 0) { std_fs_note(0); return 1; }
+    std_fs_note(errno);
+    return 0;
 }
 
 static inline int std_fs_is_writable(const char *path)
 {
-    return (path && *path && access(path, W_OK) == 0) ? 1 : 0;
+    if (!path || !*path) { std_fs_note(EINVAL); return 0; }
+    if (access(path, W_OK) == 0) { std_fs_note(0); return 1; }
+    std_fs_note(errno);
+    return 0;
 }
 
 /* Lexical absolute path: prepend getcwd() for relative input, then collapse

@@ -107,7 +107,7 @@ int std_net_datagram_fd(void)
 
 static inline int std_net_fd_of(void *sock)
 {
-    return std_io_FileDesc_raw_file_desc((struct std_io_FileDesc *)sock);
+    return ct_std_io_FileDesc_raw_file_desc((struct std_io_FileDesc *)sock);
 }
 
 int std_net_bind_any(void *sock, int port)

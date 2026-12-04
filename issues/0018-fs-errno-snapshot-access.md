@@ -1,6 +1,6 @@
 ---
 id: 0018
-status: open
+status: fix_verified
 ---
 
 # Issue 0018：`std::fs` 的 `is_readable` / `is_writable` 不刷新 errno 快照
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0018 |
-| 状态 | open |
+| 状态 | **fix_verified**（0.23.1；2026-12-04） |
 | 类型 | 行为一致性缺陷 |
 | 版本落点 | `0.23.1`（待发布） |
 | 来源 | [shim 必要性评审 §4 L1](../../docs/review/std-shim-necessity-review.md) |
@@ -63,7 +63,7 @@ missing writable: r=0 err=2
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0018 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | `0.23.1`（待发布） |
 
@@ -73,3 +73,10 @@ missing writable: r=0 err=2
 原因：`v0.23.0` tag 之后出现 `std/` 代码改动会使 `g8` 判红，而 `0.23.1` 又受
 issue 0017（ct 1.3.0 下 18/26）阻塞。待 0017 处置后随 `0.23.1` 一起落库；
 排期见 [issue 0017 §7](0017-ct-1-2-6-generated-symbol-prefix.md#7-0231-修复排期2026-12-04)。
+
+
+## 6. 复核（2026-12-04）
+
+修复随 0.23.1 落库：`std/fs/Fs.shim.h` 的两个函数按空路径 / 成功 / 失败三段
+`std_fs_note`。`bash tests/run.sh` 25/25（ct 1.3.0），`tests/fs` 通过；
+`ct pkg check .` ok。

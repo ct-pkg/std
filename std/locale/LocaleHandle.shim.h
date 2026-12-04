@@ -36,7 +36,7 @@
 #include <string.h>
 
 struct std_locale_LocaleHandle;
-struct std_locale_LocaleHandle *std_locale_make_locale(const char *name);
+struct std_locale_LocaleHandle *ct_std_locale_make_locale(const char *name);
 
 static inline char *std_locale_duplicate(const char *name)
 {
@@ -68,7 +68,7 @@ static inline int std_locale_copy(const char *name, char *out, int cap)
 /* The string-start factory used by Locale.m.ct. */
 static inline struct std_locale_LocaleHandle *std_locale_from_name(const char *name)
 {
-    return std_locale_make_locale(name);
+    return ct_std_locale_make_locale(name);
 }
 
 static inline int std_locale_apply(const char *name, int category)

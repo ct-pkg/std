@@ -112,6 +112,9 @@ echo
 echo "== modules =="
 for dir in tests/*/; do
     name="$(basename "$dir")"
+    # std::str moved to the compiler's lib/core in ct 1.2.x; tests/str is the
+    # core CharStr fixture set and is owned by ct-lang, not by this package.
+    if [ "$name" = "str" ]; then continue; fi
     out="$work/$name"
     mkdir -p "$out"
     dir_ok=1

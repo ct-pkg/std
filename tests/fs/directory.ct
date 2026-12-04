@@ -32,7 +32,7 @@ int main(int argc, char **argv)
 
     count = 0;
     while (d->next(name, 64) == 1) {
-        if ("a.txt".compare(name) == 0 || "b.txt".compare(name) == 0) count++;
+        if ("a.txt".compare_with(name, 5) == 0 || "b.txt".compare_with(name, 5) == 0) count++;
     }
     tp->check_eq_int(count, 2, "readdir exposes the two entries");
 

@@ -2,6 +2,13 @@ applies-to: v0.23.0
 
 # Changelog
 
+## 0.23.1 — 2026-12-04
+
+ct 1.3.0 兼容（issues 0017/0018）：shim 改调 `ct_std_*` 生成符号；
+`tests/str` 归还 ct-lang core 测试（std 门禁 25/25）；`std::fs` 的
+`is_readable` / `is_writable` 刷新 errno 快照。`requires = ct >= 1.3.0`。
+annotated fix tag `v0.23.1`（所有者签字的 V-7 例外）。无 API 变化。
+
 ## 0.23.0 — 2026-12-02
 
 **`v0-PH-23`（评审核对与 spec 2.0 全门禁接线）**：`g2` / `g3` / `g5` 改由

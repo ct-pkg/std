@@ -27,8 +27,8 @@ static inline struct std_time_Timer *std_time_timer_from_int(int milliseconds,
                                                              int signal_number,
                                                              int once)
 {
-    if (once) return std_time_make_timer_once(milliseconds, signal_number);
-    return std_time_make_timer(milliseconds, signal_number);
+    if (once) return ct_std_time_make_timer_once(milliseconds, signal_number);
+    return ct_std_time_make_timer(milliseconds, signal_number);
 }
 
 #endif
