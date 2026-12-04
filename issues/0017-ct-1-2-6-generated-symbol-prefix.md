@@ -96,8 +96,10 @@ std: 26 passed, 0 failed
 
 - `all` / `fs` / `io` / `iso_c` / `net` / `time`：生成工厂符号旧名未声明（如
   `std_fs_open_dir`、`std_time_make_timer`、`std_io_*`），与本 issue 的前缀变更同源。
-- `str`：`tests/str/*.ct` 调用的 `ct_str_slice` / `ct_str_compare` 未声明；属 ct 1.2.6
-  对外 `str` 接口变化，需单列核对。
+- `str`：`std/str` 已在 v0-PH-21 移除，`tests/str` 是 core `CharStr` 的遗留测试
+  （只 `import std::test::Test`）。ct 1.3.0 把 `slice`/`compare` 生成成
+  `ct_str_slice`/`ct_str_compare`，而 core 声明是 `ct_str_slice_copy`/
+  `ct_str_compare_n`；属 ct-lang 的 codegen/API 对齐，不在 std 加 shim。
 - `locale`：链接失败，首个错误之外还需单独定位。
 
 因此本 issue 的影响面不止 io/net；`requires = ct >= 1.2.1` 的下限/上限与兼容策略需一并定。
@@ -113,18 +115,18 @@ ct v1.2.1 下同一套测试为 26/26；ct v1.3.0 复测仍为 18/26，失败模
 | 决定 | 推荐 | 说明 |
 | --- | --- | --- |
 | D1 兼容范围 | **已定**：只支持 `ct >= 1.3.0`，不做双版本 | 所有者 2026-12-04 决定；不引入版本宏分支 |
-| D2 `c-boundary` | 在 1.3.0 上实测 allow/strict 后定 | 工作树已有未提交的 allow 改动（`AGENTS.md`/`README.md`/`ct.pkg`）；决定前不得提交或回退 |
+| D2 `c-boundary` | **已定：allow**（AGENTS §0.3 deviation，2026-12-04 USER 签字） | 工作树改动未提交；g8 不允许 `v0.23.0` 后改 `ct.pkg`，故随 `0.23.1` 发布提交落库，不单独提交，也不再重开 allow/strict 讨论 |
 
 ### 7.2 任务顺序
 
 | # | 任务 | 产物 | 验收 | 依赖 | effort |
 | --- | --- | --- | --- | --- | --- |
-| T0 | 逐模块收集未声明符号/链接错误；allow/strict 各构建一次 | §7.3 表 | 8 个失败模块的首错与新符号齐全；D2 结论 | — | S |
-| T1 | 按 T0 改 shim：`std_*` → `ct_std_*`、`str` → `ct_str_*`，补 include | `std/**/*.shim.h` | 8 个失败模块逐个 `ct build` 通过 | T0/D1 | M |
+| T0 | 逐模块收集未声明符号/链接错误；确认 `tests/str` 归属与 ct 1.3.0 生成名 | §7.3 表 | 8 个模块首错齐全；`str` 结论 | — | S |
+| T1 | 按 T0 改 shim：`std_*` → `ct_std_*`，补 include；**不含 `str`** | `std/**/*.shim.h` | 除 `str` 外的失败模块逐个 `ct build` 通过 | T0/D1 | M |
 | T2 | 依赖与文档：`requires`、README/AGENTS 的 ct 版本、`c-boundary` | `ct.pkg`、`README.md`、`AGENTS.md` | `ct pkg check .`；三处表述一致 | T1/D2 | S |
 | T3 | 落 issue 0018 的 fs errno 修复 | `std/fs/Fs.shim.h` | 复用 0018 §2 红绿证据；`tests/fs` 通过 | T1 | S |
 | T4 | 0.23.1 落点与台账 | `ct.pkg`、README、roadmap、AGENTS、CHANGELOG、0017/0018 | `g0/g4/g6/g8` | T2/T3 | S |
-| T5 | 全量验证 | §7.4 输出 | 26/26、包检查、全门禁、selftest | T4 | S |
+| T5 | 全量验证 | §7.4 输出 | 25/25（`str` 保留则 26/26）、包检查、全门禁、selftest | T4 | S |
 | T6 | 发布与交接 | tag/摘要 | AGENTS 0.4 四条 | T5 + 签字 | S |
 
 T3 说明：fs 补丁已在本地分支 `fix/0018-fs-errno`（`8d79553`）与工作树；该分支基于
@@ -139,15 +141,19 @@ T3 说明：fs 补丁已在本地分支 `fix/0018-fs-errno`（`8d79553`）与工
 | `net` | 待填 | 待填 | `std/net/*.shim.h` |
 | `time` | `std_time_make_timer` | 待确认 | `std/time/*.shim.h` |
 | `iso_c` | 待填 | 待填 | `tests/iso_c/*` |
-| `str` | `ct_str_slice` 未声明 | 待查 | `tests/str/*.ct` |
+| `str` | `ct_str_slice`/`ct_str_compare` 未声明 | core 声明为 `ct_str_slice_copy`/`ct_str_compare_n` | `tests/str/*.ct`（core `CharStr`，非 std） |
 | `locale` | 链接失败 | 待查 | `tests/locale/*` |
 | `all` | 聚合失败 | 随模块 | `tests/all/*` |
+
+`tests/str` 是 core `CharStr` 的遗留测试，std 已不拥有 `str`。T0 确认无 std 专属
+覆盖后，把它移出 std 门禁（`tests/run.sh` 自动发现目录），并把上面两处 codegen
+差异报 ct-lang；不在 std 增加 `ct_str_*` shim。
 
 ### 7.4 验收命令
 
 ```console
 $ bash tests/run.sh
-std: 26 passed, 0 failed
+std: 25 passed, 0 failed
 $ ct pkg check .
 ok: 4 criteria
 $ bash tools/check.sh all
@@ -155,6 +161,9 @@ gates: 10 ok, 0 failed/blocked; spec.py selftest ok
 $ python3 tools/spec.py selftest --root .
 71 passed, 0 failed
 ```
+
+`tests/str` 保留时仍为 26/26，但前提是 ct-lang 修复 1.3.x 的 `slice`/`compare`
+生成名；否则 0.23.1 会被该项阻塞。
 
 ### 7.5 发布与交接
 
