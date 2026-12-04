@@ -194,11 +194,12 @@ prot_read() -> PROT_READ;
 
 `WIFEXITED` / `WEXITSTATUS` / `WIFSIGNALED` / `WTERMSIG` / `WNOHANG` 可直接写在 `.m.ct`，减少 process shim 的 5～7 个宏包装。
 
-### C. `#ct-raw` 在 `.m.ct`（结构性收益最大，需验证）
+### C. `#ct-raw` 在 `.m.ct`（待试点，不作收益承诺）
 
-契约写明 `#ct-raw` 在 `.m.ct` / `.shim.c` 合法，在 `.ct` / `.h.ct` 是 strict 禁区。若 1.2.6 允许 `.m.ct` 的 `#ct-raw` 带函数体，映射单元可把 shim 函数体写进 `.m.ct`，删除大量 `.shim.h`。
-
-注意：[Fs.m.ct](/Users/samxx/trae-ws/std/std/fs/Fs.m.ct) 的注释称“`.m.ct` 只允许 `#include`/`#define`”，与最新文档冲突，必须以 1.2.6 试点为准。
+契约只确认 `#ct-raw` 在 `.m.ct` / `.shim.c` 合法，并未确认 `.m.ct` 的 `#ct-raw` 可带函数体。
+[Fs.m.ct](/Users/samxx/trae-ws/std/std/fs/Fs.m.ct) 的注释明确称 `.m.ct` 的 prologue 只接受
+`#include`/`#define`，`#ct-raw` 带函数体是 hard parse error。在 1.2.6 最小试点通过前，
+不得据此删除 shim，也不得据此回退 `strict`。
 
 ### D. 其他选项
 
@@ -214,13 +215,13 @@ prot_read() -> PROT_READ;
 
 | # | 问题 | 评审建议（供评估，非结论） |
 | --- | --- | --- |
-| Q1 | `c-boundary` 保留 `allow` 还是回退 `strict`？ | 若 A/B/C 可行，建议回退 `strict`，用宏透传与 `#ct-raw` 达到同样目的，避免 D-032 偏离 |
+| Q1 | `c-boundary` 保留 `allow` 还是回退 `strict`？ | 若 A/B 可行再评估；C 未验证前不得据此删除 shim 或回退 `strict`。注意 1.2.6 的 strict 目前会在 `lib/core` 报 `#include` 禁区 |
 | Q2 | 是否把 `-O2` 写入 CI/测试与文档？ | 与 shim 精简正交；可等精简后再定，避免优化将被删除的函数 |
 | Q3 | 纯常量 getter 是否改为直连？ | 先验证裸宏映射；成功后按模块分批 |
 | Q4 | 重复字符串 helper 合并还是删除？ | `allow` 下可删；`strict` 下建议合并为一份 |
 | Q5 | 3 个 `.shim.c` 是否改造？ | 功能宏顺序是硬约束；建议保留并记录 ct 侧需求（`-include` / 宏预置） |
 | Q6 | issue 0017 如何处置？ | 先确认 `ct_` 前缀引入版本，再在“改 shim + 提 `requires` 下限”与“兼容宏”之间选择 |
-| Q7 | 是否做 mmap 试点？ | 建议做一次，同时验证 A/B/C/D |
+| Q7 | 是否做 mmap 试点？ | 建议做一次，同时验证 A/B/C |
 
 ---
 
