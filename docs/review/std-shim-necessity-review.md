@@ -20,7 +20,7 @@ applies-to: v0.23.0
 4. **绝大多数 SHIM 是必要的**，但原因不是“薄”，而是 ct 的边界模型与 ABI 适配；约 **70～100 个**属于“零语义纯常量/纯转发”，是唯一明确的“可削减”面。
 5. **存在两个文档级风险**：
    - `c-boundary = allow` 与 ct 契约 D-032 冲突（`allow` 仅限 `selfhost/ct-ast` 与 `lib/core` 两个内部 manifest）；
-   - ct 1.2.6 生成工厂符号改为 `ct_std_*`，导致 io/net 构建失败（已立 issue 0017）。
+   - ct 1.2.6 生成工厂符号改为 `ct_std_*`，导致 io/net/fs/iso_c/time 等构建失败（全量 18/26，详见 issue 0017 补充）。
 6. **没有阻塞性的逻辑缺陷**；主要风险集中在“契约合规”与“编译器版本兼容”，而非功能正确性。
 
 ---
@@ -154,8 +154,10 @@ std_fs_read_file((file), (buf), (64))
 **M3：`c-boundary = allow` 与 ct 契约 D-032 冲突。**
 ct-lang `docs/c-shim-contract.md` §1：`allow` 仅用于 `selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg`，“两处内部 manifest 之外没有 allow 窗口”。编译器接受，但发布包使用属于契约偏离。
 
-**M4：ct 1.2.6 生成符号前缀变更导致 io/net 构建失败。**
-已立 [issue 0017](/Users/samxx/trae-ws/std/issues/0017-ct-1-2-6-generated-symbol-prefix.md)：`std_io_open_file` vs `ct_std_io_open_file`。
+**M4：ct 1.2.6 生成符号前缀变更导致 io/net、fs、iso_c、time 等构建失败。**
+影响面不止 io/net（全量 18/26）；已立
+[issue 0017](/Users/samxx/trae-ws/std/issues/0017-ct-1-2-6-generated-symbol-prefix.md)：
+`std_io_open_file` vs `ct_std_io_open_file`，并在其补充节记录其余模块。
 
 ### 低
 
