@@ -22,11 +22,10 @@ permissions:
 env:
   CT_REPO: samxxu/ct-lang
   # The host matrix runs against the compiler this package is verified with.
-  # ct 1.2.1 -- the first release whose built-in layer carries
-  # lib/core/CharStr.m.ct, which 0.21.0 depends on. (The 1.2.0 release never
-  # shipped; v1.2.1 is the first tag with this layer.)
-  # compiler-head below still tracks ct-lang main for early warning.
-  CT_REF: v1.2.1
+  # ct 1.3.0 is the supported compiler for 0.23.1: it emits the ct_std_*
+  # symbols this package's shims now call. compiler-head still tracks ct-lang
+  # main for early warning.
+  CT_REF: v1.3.0
 
 jobs:
   host:
