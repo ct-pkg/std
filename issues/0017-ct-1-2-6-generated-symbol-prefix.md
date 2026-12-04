@@ -77,7 +77,8 @@ ct 1.2.6 把生成的 C 符号从 `std_*` 改成 `ct_std_*`（`c-shim-contract` 
 3. **向 ct-lang 反馈**：生成符号前缀变更属于破坏性变更，应提供兼容层或在版本说明中标注。
 4. 不改 shim，改 `requires` 上限或 README 标注只支持旧版（不推荐）。
 
-建议先做 4 的取证（确认引入版本），再在 1 与 2 之间选。
+所有者 2026-12-04 决定：采用 1，**不做 1.2.x/1.3.0 双版本**；目标
+`requires = ct >= 1.3.0`，按 `0.23.1` PATCH 发布。
 
 ## 5. 验收
 
@@ -111,14 +112,14 @@ ct v1.2.1 下同一套测试为 26/26；ct v1.3.0 复测仍为 18/26，失败模
 
 | 决定 | 推荐 | 说明 |
 | --- | --- | --- |
-| D1 兼容范围 | 只支持 `ct >= 1.3.0`，除非确认存在版本宏 | 1.2.6 与 1.3.0 生成符号不同，C 预处理无法按函数名分支；有版本宏才做双版本 |
+| D1 兼容范围 | **已定**：只支持 `ct >= 1.3.0`，不做双版本 | 所有者 2026-12-04 决定；不引入版本宏分支 |
 | D2 `c-boundary` | 在 1.3.0 上实测 allow/strict 后定 | 工作树已有未提交的 allow 改动（`AGENTS.md`/`README.md`/`ct.pkg`）；决定前不得提交或回退 |
 
 ### 7.2 任务顺序
 
 | # | 任务 | 产物 | 验收 | 依赖 | effort |
 | --- | --- | --- | --- | --- | --- |
-| T0 | 逐模块收集未声明符号/链接错误；查 ct 1.3.0 版本宏；allow/strict 各构建一次 | §7.3 表 | 8 个失败模块的首错与新符号齐全 | — | S |
+| T0 | 逐模块收集未声明符号/链接错误；allow/strict 各构建一次 | §7.3 表 | 8 个失败模块的首错与新符号齐全；D2 结论 | — | S |
 | T1 | 按 T0 改 shim：`std_*` → `ct_std_*`、`str` → `ct_str_*`，补 include | `std/**/*.shim.h` | 8 个失败模块逐个 `ct build` 通过 | T0/D1 | M |
 | T2 | 依赖与文档：`requires`、README/AGENTS 的 ct 版本、`c-boundary` | `ct.pkg`、`README.md`、`AGENTS.md` | `ct pkg check .`；三处表述一致 | T1/D2 | S |
 | T3 | 落 issue 0018 的 fs errno 修复 | `std/fs/Fs.shim.h` | 复用 0018 §2 红绿证据；`tests/fs` 通过 | T1 | S |
@@ -158,9 +159,9 @@ $ python3 tools/spec.py selftest --root .
 ### 7.5 发布与交接
 
 1. 目标提交推 `main`，该提交 CI 两个 host job 绿；
-2. `HEAD` 与 tag 指向一致；V-7 默认 fix 不打 tag——若要让 `ct get std@0.23.1`
-   可消费，需所有者签 `v0.23.1` annotated fix tag deviation（同 `0.22.1` 先例）；
-3. 未签字则 `0.23.1` 只落 main，不 tag、不交接；
+2. `HEAD` 与 tag 指向一致；所有者 2026-12-04 已同意签 `v0.23.1` annotated
+   fix tag deviation（同 `0.22.1` 先例），T5 全绿后由 T6 打 tag；
+3. 若 T5 未全绿，不得打 tag，也不交接；
 4. tag 后按 AGENTS §0.2.1 向 ct-lang 提供版本/tag/提交/`gen-index.sh` 摘要；
    ct-pkg-index 由维护者同步；std 不改这两个仓。
 
