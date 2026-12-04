@@ -102,6 +102,74 @@ std: 26 passed, 0 failed
 因此本 issue 的影响面不止 io/net；`requires = ct >= 1.2.1` 的下限/上限与兼容策略需一并定。
 ct v1.2.1 下同一套测试为 26/26；ct v1.3.0 复测仍为 18/26，失败模块相同（2026-12-04）。
 
+## 7. 0.23.1 修复排期（2026-12-04）
+
+目标：用 `0.23.1` PATCH 完成 ct 1.3.0 兼容（本 issue）与 issue 0018 的 fs errno 修复；
+不新开 phase，`v0-PH-24` 暂不派工。
+
+### 7.1 开工前必须定的两件事（T0 产出）
+
+| 决定 | 推荐 | 说明 |
+| --- | --- | --- |
+| D1 兼容范围 | 只支持 `ct >= 1.3.0`，除非确认存在版本宏 | 1.2.6 与 1.3.0 生成符号不同，C 预处理无法按函数名分支；有版本宏才做双版本 |
+| D2 `c-boundary` | 在 1.3.0 上实测 allow/strict 后定 | 工作树已有未提交的 allow 改动（`AGENTS.md`/`README.md`/`ct.pkg`）；决定前不得提交或回退 |
+
+### 7.2 任务顺序
+
+| # | 任务 | 产物 | 验收 | 依赖 | effort |
+| --- | --- | --- | --- | --- | --- |
+| T0 | 逐模块收集未声明符号/链接错误；查 ct 1.3.0 版本宏；allow/strict 各构建一次 | §7.3 表 | 8 个失败模块的首错与新符号齐全 | — | S |
+| T1 | 按 T0 改 shim：`std_*` → `ct_std_*`、`str` → `ct_str_*`，补 include | `std/**/*.shim.h` | 8 个失败模块逐个 `ct build` 通过 | T0/D1 | M |
+| T2 | 依赖与文档：`requires`、README/AGENTS 的 ct 版本、`c-boundary` | `ct.pkg`、`README.md`、`AGENTS.md` | `ct pkg check .`；三处表述一致 | T1/D2 | S |
+| T3 | 落 issue 0018 的 fs errno 修复 | `std/fs/Fs.shim.h` | 复用 0018 §2 红绿证据；`tests/fs` 通过 | T1 | S |
+| T4 | 0.23.1 落点与台账 | `ct.pkg`、README、roadmap、AGENTS、CHANGELOG、0017/0018 | `g0/g4/g6/g8` | T2/T3 | S |
+| T5 | 全量验证 | §7.4 输出 | 26/26、包检查、全门禁、selftest | T4 | S |
+| T6 | 发布与交接 | tag/摘要 | AGENTS 0.4 四条 | T5 + 签字 | S |
+
+T3 说明：fs 补丁已在本地分支 `fix/0018-fs-errno`（`8d79553`）与工作树；该分支基于
+`114815e`，建议手工重放两个函数的改动，不要整支 merge。
+
+### 7.3 T0 取证表（执行方填写）
+
+| 模块 | 首个错误 | 新符号 | 文件 |
+| --- | --- | --- | --- |
+| `fs` | `std_fs_open_dir` | `ct_std_fs_open_dir`（待确认） | `std/fs/DirFactory.shim.h` |
+| `io` | `std_io_open_file` | `ct_std_io_open_file`（待确认） | `std/io/Path.shim.h` |
+| `net` | 待填 | 待填 | `std/net/*.shim.h` |
+| `time` | `std_time_make_timer` | 待确认 | `std/time/*.shim.h` |
+| `iso_c` | 待填 | 待填 | `tests/iso_c/*` |
+| `str` | `ct_str_slice` 未声明 | 待查 | `tests/str/*.ct` |
+| `locale` | 链接失败 | 待查 | `tests/locale/*` |
+| `all` | 聚合失败 | 随模块 | `tests/all/*` |
+
+### 7.4 验收命令
+
+```console
+$ bash tests/run.sh
+std: 26 passed, 0 failed
+$ ct pkg check .
+ok: 4 criteria
+$ bash tools/check.sh all
+gates: 10 ok, 0 failed/blocked; spec.py selftest ok
+$ python3 tools/spec.py selftest --root .
+71 passed, 0 failed
+```
+
+### 7.5 发布与交接
+
+1. 目标提交推 `main`，该提交 CI 两个 host job 绿；
+2. `HEAD` 与 tag 指向一致；V-7 默认 fix 不打 tag——若要让 `ct get std@0.23.1`
+   可消费，需所有者签 `v0.23.1` annotated fix tag deviation（同 `0.22.1` 先例）；
+3. 未签字则 `0.23.1` 只落 main，不 tag、不交接；
+4. tag 后按 AGENTS §0.2.1 向 ct-lang 提供版本/tag/提交/`gen-index.sh` 摘要；
+   ct-pkg-index 由维护者同步；std 不改这两个仓。
+
+### 7.6 停止条件
+
+- T0 若发现 1.3.0 仍兼容旧符号或提供版本宏，回到 D1 重选；
+- 任一 gate 红，停止，不进入 T6；
+- 不把本 issue 的兼容修复混入 `v0-PH-24` 卡。
+
 ## 台账字段
 
 | 字段 | 值 |
