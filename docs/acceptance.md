@@ -1,4 +1,4 @@
-applies-to: v0.24.0
+applies-to: v0.25.0
 
 # 验收映射
 
@@ -11,7 +11,7 @@ applies-to: v0.24.0
 | `ACC-REG-2` | REQ-REG-2 | 存量清单存在且 D-001 签字；新文档不在清单 | `tools/legacy-docs.txt` + `tools/check.sh g4` |
 | `ACC-REG-3` | REQ-REG-3 | `v0-PH-8` 收口版本 `0.12.0`，tag 指向收口提交 | `ct.pkg`、`docs/planning/roadmap.md`、`git tag -n v0.12.0` |
 | `ACC-PH8-CARD` | PH-8 | 卡片必填字段齐全，任务可独立验收 | `bash tools/check.sh g1` |
-| `ACC-PH8-TESTS` | PH-8 | `tests/run.sh` 25/25；`ct pkg check` 通过 | `bash tests/run.sh && ct pkg check .` |
+| `ACC-PH8-TESTS` | PH-8 | `tests/run.sh` 24/24；`ct pkg check` 通过 | `bash tests/run.sh && ct pkg check .` |
 
 ## 验收方式与失败判定
 

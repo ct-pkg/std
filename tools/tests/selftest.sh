@@ -251,6 +251,8 @@ open(p, "w").write(s)
 PY
 ( cd "$base/r" && git init -q && git config user.email t@example.invalid \
   && git config user.name t && git add -A && git commit -qm base )
+printf '\n/* implementation */\n' >> "$base/r/std/io/Stdout.m.ct"
+( cd "$base/r" && git add std/io/Stdout.m.ct && git commit -qm "feat: implementation" )
 python3 - "$base/r/docs/phases/v0-PH-24/card.md" <<'PY'
 import sys
 p = sys.argv[1]

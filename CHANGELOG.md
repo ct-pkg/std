@@ -2,6 +2,13 @@ applies-to: v0.23.0
 
 # Changelog
 
+## 0.25.0 — 2026-12-06
+
+`v0-PH-25`：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到
+C99/POSIX 基线；删除 `std/atomic` 与测试，模块数 20 → 19，测试 24/24。
+不再把 C11 作为 std 的包级要求。API 变动：`std::atomic` 不再由本包提供；
+迁移到 `concurrency::atomic`。annotated tag `v0.25.0`。
+
 ## 0.24.0 — 2026-12-04
 
 `v0-PH-24` 门禁完整性二期：六个 `g8` 子检查（commit / claim CR / negative /

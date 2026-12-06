@@ -7,7 +7,7 @@
 
 | 字段 | 值 |
 | --- | --- |
-| 版本落点 | `v0.24.0` |
+| 版本落点 | `v0.25.0` |
 | 公共路径 | `std` |
 | spec.py 路径 | `tools/spec.py` |
 | 验收映射文件 | `docs/acceptance.md` |
@@ -155,7 +155,7 @@ package → compiler 的交接。
 ### 1.1 目录与模块
 
 - 仓库根就是包根，`std/` 是命名空间根（`import std::<mod>::<Unit>`）。
-- `std/` 下 20 个模块目录：`arena`、`atomic`、`env`、`errno`、`fs`、`io`、`locale`、`math`、`mmap`、`net`、`num`、`poll`、`posix`、`process`、`search`、`test`、`thread`、`time`、`utf8`、`wchar`。
+- `std/` 下 19 个模块目录：`arena`、`env`、`errno`、`fs`、`io`、`locale`、`math`、`mmap`、`net`、`num`、`poll`、`posix`、`process`、`search`、`test`、`thread`、`time`、`utf8`、`wchar`。
 - `tests/` 与模块一一对应（另有 `tests/all/`），`tests/run.sh` 是测试门。
 - `docs/`：`planning/`、`phases/`、`requirements/`、`decisions/`、`snippets/`、`design/`、`review/`、`backlog.md`、`coding-prerequisites-std.md`、`libc-inventory.md`、`roadmap.md`（历史）。
 - `tools/`：`bootstrap-ct.sh`、`migrate-from-ct.sh`、`check.sh`（G0–G9 全实现）。
@@ -170,7 +170,7 @@ package → compiler 的交接。
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.24.0`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.25.0`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

@@ -1,4 +1,4 @@
-applies-to: v0.24.0
+applies-to: v0.25.0
 
 # 测试自证
 
@@ -8,7 +8,7 @@ applies-to: v0.24.0
 
 | 命令 | 期望结果 |
 | --- | --- |
-| `bash tools/gates/build-test.sh` | 末行 `std: 25 passed, 0 failed`，且 `ct pkg check` 退出 0 |
+| `bash tools/gates/build-test.sh` | 末行 `std: 24 passed, 0 failed`，且 `ct pkg check` 退出 0 |
 | `bash tools/tests/selftest.sh` | `selftest: 29 negative gates ok` |
 | `python3 tools/spec.py selftest --root .` | `selftest(spec): 71 passed, 0 failed` |
 | `bash tools/check.sh all` | `gates: 10 ok, 0 failed/blocked; spec.py selftest ok` |

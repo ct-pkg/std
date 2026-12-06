@@ -29,7 +29,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.24.0
+version = 0.25.0
 licence = MIT
 requires = ct >= 1.3.0
 # std is a low-level library: it includes system headers and calls libc
@@ -37,7 +37,4 @@ requires = ct >= 1.3.0
 # deviation signed 2026-12-04 in AGENTS.md §0.3).
 c-boundary = allow
 leaks = warn
-# C11 baseline: std::atomic stores `atomic int`, which needs a C11 compiler.
-# ct 1.2.1 has no manifest key for the C standard (cflags / c-std / std are
-# ignored), so consumers must build with `--std=c11`; tests/run.sh does.
 ldflags = -lm

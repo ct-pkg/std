@@ -11,7 +11,7 @@ version-minor: 25
 | 目标 | 将 `std::atomic` 从 `ct/std` 移出，落到同级 `ct/concurrency` 包；std 回到 C99/POSIX 基线，不再因单个 C11 单元承担包级 C11 要求 |
 | 规范版本 | 2.0.0 |
 | 依赖 | `v0-PH-24` 已收口（`0.24.0` / `v0.24.0`）；`ct/concurrency` 0.1.0 已建包并独立验证；std 分支 `split/atomic` 已移除旧单元 |
-| 状态 | 已开卡（待实施） |
+| 状态 | 已收口（`v0.25.0`） |
 | 开卡授权 | D-012（USER 2026-12-06） |
 | 已知风险 | std 删除 atomic 是 breaking；两包版本/tag 必须独立；C11 清单键仍是上游缺口，不能把 C11 写成 std 包级要求 |
 

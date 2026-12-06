@@ -5,15 +5,14 @@
 
 ## 1. 定位与边界
 
-- 二十个模块：`io` / `fs` / `utf8` / `num` / `math` / `search` / `atomic` / `arena` / `test` /
+- 十九个模块：`io` / `fs` / `utf8` / `num` / `math` / `search` / `arena` / `test` /
   `env` / `process` / `errno` / `locale` / `wchar` / `time` / `net` / `mmap` / `poll` /
   `posix` / `thread`。
 - 两种实现形态，机制不同，不要互相套用：
   - **C 宿主映射**（`.m.ct` + 同名 `.shim.h`）：`io` / `fs` / `utf8` / `num` / `math` /
     `search` / `env` / `process` / `errno` / `wchar` / `time` 的方法层。接收者是 C 已有类型
     （`char *`、`int`、`double` …），调用点直接展开成 C 调用。
-  - **CT 自有类型**（`.h.ct`）：`atomic` 的 `AtomicInt` / `AtomicFlag`（C11 `atomic int` 字段），
-    `arena` / `test` 的值类型，以及资源句柄 `io::File` /
+  - **CT 自有类型**（`.h.ct`）：`arena` / `test` 的值类型，以及资源句柄 `io::File` /
     `io::FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`；`net::Socket` 是
     `FileDesc` 的别名。`Arena` / `Test` 走 trait + vptr，资源句柄用固有 `impl` + `use Drop`
     （无 vptr）。
@@ -36,7 +35,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.24.0
+version = 0.25.0
 licence = MIT
 requires = ct >= 1.3.0
 c-boundary = allow
@@ -61,7 +60,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.24.0   # 解析并写入 ct.lock
+ct get ct/std@0.25.0   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -73,11 +72,7 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 ```
 
-`std::atomic` 需要 C11 构建：消费方必须显式带 `--std=c11`。这是 `v0-PH-22` 的文档化
-C11 合同（D-007）；`ct.pkg` 在 CT 1.2.1 没有 C 标准键，上游缺口见
-[issue 0014](issues/0014-ct-pkg-c11-key.md)。
-
-store 布局是 `$CT_HOME/pkg/ct/std/0.24.0`，包的命名空间根仍是其中的 `std/` 子目录；
+store 布局是 `$CT_HOME/pkg/ct/std/0.25.0`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
@@ -95,11 +90,11 @@ ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFA
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.24.0` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.25.0` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.24.0`（`v0-PH-24`）是当前包版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.25.0`（`v0-PH-25`）是当前包版本：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到 C99/POSIX 基线，模块数 20 → 19；`0.24.0`（`v0-PH-24`）是上一版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -196,7 +191,6 @@ file=ct-pkg bytes=6 upper=CT-PKG
 | `std::num` | `std::num::Num` | `int` / `long` / `long long` / `char` | 6 × 3 + 14 | [num/README.md](std/num/README.md) |
 | `std::math` | `std::math::Real`（`Float` / `Real`） | `float` / `double` | 35 + 39 | [math/README.md](std/math/README.md) |
 | `std::search` | `std::search::Search` | `char *` + 元素大小 | 2 | — |
-| `std::atomic` | `std::atomic::AtomicInt` / `AtomicFlag` | `AtomicInt *`、`AtomicFlag *` | 5 + 2 | [atomic/README.md](std/atomic/README.md) |
 | `std::arena` | `std::arena::Arena` | `Arena *` | 4 | [arena/README.md](std/arena/README.md) |
 | `std::test` | `std::test::Test` | `Test *` | 5 | [test/README.md](std/test/README.md) |
 | `std::time` | `std::time::Time` / `Timer` | namespace、`int`、`Timer *` | 14 + 2 + 4 | [time/README.md](std/time/README.md) |
@@ -211,7 +205,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 | `std::posix` | `std::posix::Posix` | namespace | — | 内部模块，不承诺 API |
 | `std::thread` | `std::thread::Thread` | namespace | — | 内部模块，不承诺 API |
 
-二十个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
+十九个模块中，`mmap` / `poll` / `posix` / `thread` 为**内部模块**：随包交付且有夹具，但不承诺
 API 稳定性、不提供 README；公开它们需要单独的 phase（补 README 与 API 表）。
 
 `core::Vec<T>` / `core::Map<K,V>` 不在表里，因为它们是编译器内置层，不属于本包（见 §1、§5.4）。
@@ -249,8 +243,6 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 | `FileDesc *` | `impl FileDesc`（CT struct + `Drop`） | `read` `write` `seek` `tell` `close` `raw_file_desc` `send` `receive` |
 | `Dir *` | `impl Dir`（CT struct + `Drop`） | `next` `rewind` `close` `tell` `seek` `path` `enter` |
 | `Stat *` | `impl Stat`（纯值） | `is_regular` `is_directory` `is_symlink` `is_other` |
-| `AtomicInt *` | `impl AtomicInt`（C11 `atomic int`） | `init` `load` `store` `fetch_add` `compare_exchange` |
-| `AtomicFlag *` | `impl AtomicFlag`（C11 `atomic int`） | `test_and_set` `clear` |
 | `Timer *` | `impl Timer`（CT struct + `Drop`） | `start` `stop` `remaining` `close` |
 | `Socket *` | `pub type Socket = FileDesc;` | 与 `FileDesc *` 同一套方法，另加 `bind_to` `bind_to_address` `listen_backlog` `accept` `local_address` `local_port` `shutdown_*` `set_option` `set_reuse_address` `set_*_timeout` `send_to` `receive_from` `send_message` `receive_message` |
 | namespace `std::net` | `Net` | `resolve_host` |
@@ -472,6 +464,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
+| `0.25.0` | 已打 `v0.25.0` | **`v0-PH-25`**：`std::atomic` 拆分到 `ct/concurrency` 0.1.0；std 19 模块、24/24；不再有包级 C11。 |
 | `0.24.0` | 已打 `v0.24.0` | **`v0-PH-24`**：六个 `g8` 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径；测试 25/25，gates 10/10。 |
 | `0.23.1` | 已打 `v0.23.1` | **ct 1.3.0 兼容**：shim 改用 `ct_std_*`、`tests/str` 归还 core、`fs` errno 快照；`requires` 抬到 1.3.0；测试 25/25。 |
 | `0.23.0` | 已打 `v0.23.0` | **`v0-PH-23`**：`g2/g3/g5` 接 `spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补台账字段、删除 1.17 旧副本、固化发布纪律；测试 26/26，gates 10/10，spec selftest 71/71；API 不变。 |

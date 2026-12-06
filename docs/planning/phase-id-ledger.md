@@ -20,7 +20,7 @@ window: W3
 | draft-std-atomic | v0-PH-22 | docs/phases/draft-std-atomic/card.md | docs/phases/v0-PH-22/card.md | 0.22.0 | migrated |
 | — | `v0-PH-23` | — | `docs/phases/v0-PH-23/card.md` | `0.23.0` | migrated |
 | — | `v0-PH-24` | — | `docs/phases/v0-PH-24/card.md` | `0.24.0` | migrated |
-| — | `v0-PH-25` | — | `docs/phases/v0-PH-25/card.md` | `0.25.0` | planned |
+| — | `v0-PH-25` | — | `docs/phases/v0-PH-25/card.md` | `0.25.0` | migrated |
 
 `v0-PH-15` 未开卡：`0.19.0` 是官方包身份归一发行，不属于 phase；该号位不复用（PN-7）。该例外由 D-004 签字登记。
 

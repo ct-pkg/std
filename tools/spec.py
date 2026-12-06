@@ -560,7 +560,17 @@ def _g8_phase_freeze_errors(root: Path, pid: str) -> list[str]:
     if not add:
         return []
     sha = add.splitlines()[-1].strip()
-    _rc, old = _g8_git(root, "show", f"{sha}:{relcard}")
+    # Freeze against the card immediately before the first implementation
+    # commit, not the initial card-add commit: a phase may correct its task
+    # wording while still open, before any std/tools implementation lands.
+    _rc, impls = _g8_git(root, "rev-list", "--reverse", f"{sha}..HEAD", "--", "std", "tools")
+    baseline = sha
+    if impls:
+        impl = impls.splitlines()[0].strip()
+        _rc, parent = _g8_git(root, "rev-parse", f"{impl}^")
+        if parent:
+            baseline = parent
+    _rc, old = _g8_git(root, "show", f"{baseline}:{relcard}")
     if not old:
         return []
     cur = (root / relcard).read_text(encoding="utf-8")
