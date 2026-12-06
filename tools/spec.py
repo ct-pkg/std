@@ -657,6 +657,18 @@ def check_g8(root: Path) -> list[str]:
     except Fail as exc:
         return errs + [str(exc)]
 
+    # A newly opened phase still carries the previous release's version files
+    # until its closeout.  Permit that one state only when the last log row is
+    # the immediately preceding phase and the current version equals it.
+    if "已收口" not in status and rows:
+        last_pid, last_ver = rows[-1]
+        try:
+            _lm, last_n = parse_phase(last_pid, window)
+        except Fail:
+            last_n = None
+        if last_n is not None and n == last_n + 1 and cur == last_ver:
+            return errs
+
     if cur[0] != major or cur[1] != n:
         errs.append(f"版本 {cur[0]}.{cur[1]}.{cur[2]} 与 phase {pid} 不对应（PN-2）")
 

@@ -8,6 +8,9 @@ base="$(mktemp -d)"
 trap 'rm -rf "$base"' EXIT
 case_no=0
 copy() {
+    # Fixtures are based on the current tree; remove the next open phase so
+    # version assertions target PH-24 deterministically.
+    # (The rm runs after rsync below.)
     # Reusing the directory after `git init` can leave a transient .git
     # subtree on macOS; move the old tree aside instead of failing the run.
     if [ -e "$base/r" ]; then
@@ -17,6 +20,7 @@ copy() {
     fi
     mkdir -p "$base/r"
     rsync -a --exclude .git --exclude .ctbuild --exclude .temp "$repo/" "$base/r/"
+    rm -rf "$base/r/docs/phases/v0-PH-25"
 }
 expect_fail() {
     local gate="$1" label="$2"
@@ -98,6 +102,7 @@ set_version 0.21.0
 expect_pass g6 "D-005 PH-21 uses minor 21"
 
 copy; mkdir -p "$base/r/docs/phases/v0-PH-21"; touch "$base/r/docs/phases/v0-PH-21/card.md"
+rm -rf "$base/r/docs/phases/v0-PH-25"
 set_version 0.25.0
 expect_fail g6 "D-005 PH-21 rejects old offset"
 
