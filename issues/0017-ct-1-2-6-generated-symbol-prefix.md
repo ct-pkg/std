@@ -214,7 +214,7 @@ $ python3 tools/spec.py selftest --root .
 
 - shim 调用改为 ct 1.3.0 的 `ct_std_*` 生成名：`fs/DirFactory`、`io/Path`、
   `io/FileDescFactory`、`net/Net`、`time/TimerFactory`、`locale/LocaleHandle`；
-- `tests/str` 从 std 门禁移出（core `CharStr` 测试归 ct-lang），`tools/sanitizer.sh`
+- `tests/str` 已从 std 删除（core `CharStr` 测试归 ct-lang），`tools/sanitizer.sh`
   改用 `tests/atomic/main.ct`；
 - `tests/fs` 的 `compare` 改为 `compare_with`，避开 core `ct_str_compare` 的
   ct-lang codegen 缺口；
@@ -238,7 +238,7 @@ gates: 10 ok, 0 failed/blocked; spec.py selftest ok
 - `ct v1.3.2` 下 `tests/run.sh` 为 25/25，`ct pkg check .` 为 `ok: 4 criteria`，
   `spec.py selftest` 71/71；io/net/fs/iso_c/time/locale/all 均通过。
 - `tests/str` 仍失败：`ct_str_slice` 对 `ct_str_slice_copy`、`ct_str_compare` 对
-  `ct_str_compare_n`；属 core codegen，见 issue 0019。std 门禁继续跳过该目录。
+  `ct_str_compare_n`；属 core codegen，见 issue 0019。std 已删除该目录，25/25 不受影响。
 - CI host 仍 pin `v1.3.0`，`compiler-head` 跟踪 ct-lang main；1.3.2 为本地验证通过。
 
 修复提交与 tag 见 0.23.1 收口；`v0.23.1` 为所有者签字的 V-7 例外。

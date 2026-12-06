@@ -10,10 +10,10 @@ status: open
 | 编号 | 0019 |
 | 状态 | **open**（上游依赖；待 ct-lang 修复） |
 | 类型 | 上游 codegen/API 不一致（core `CharStr`） |
-| 版本落点 | 无（std 不改 core；修复后恢复 `tests/str`） |
+| 版本落点 | 无（std 不改 core；std 已删除 `tests/str`） |
 | 提出日期 | 2026-12-06 |
 | 来源 | ct v1.3.2 复测 `tests/str/main.ct` |
-| 关联 | issue 0017 §8；`tests/str`（core 测试，归 ct-lang） |
+| 关联 | issue 0017 §8；`tests/str`（已从 std 删除，归 ct-lang） |
 
 ## 1. 现象
 
@@ -36,14 +36,14 @@ tests/str/main.ct:46:51: error: call to undeclared function 'ct_str_compare'
 ## 3. 影响
 
 - `std/str` 已在 v0-PH-21 移除，`tests/str` 是 core `CharStr` 的遗留测试；
-- std 门禁已跳过该目录，`tests/run.sh` 为 25/25，不受影响；
+- std 已删除该目录，`tests/run.sh` 为 25/25，不受影响；
 - 该缺陷属 ct-lang 的 core/codegen 对齐，std 不增加 `ct_str_*` shim。
 
 ## 4. 处置
 
 - 报 ct-lang 修复 `slice` / `compare` 的生成名或补声明；
-- 修复后把 `tests/str` 恢复进 std 门禁（26/26），并删除 `tests/run.sh` 的跳过；
-- 在此之前，std 以 issue 0017 的 0.23.1 兼容面为准，不把 core 缺陷计入 std 发布阻塞。
+- 修复后由 ct-lang 恢复其 core 测试；std 不重新引入 `tests/str`；
+- std 以 issue 0017 的 0.23.1 兼容面为准，不把 core 缺陷计入 std 发布阻塞。
 
 ## 台账字段
 

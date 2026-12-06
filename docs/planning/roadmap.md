@@ -7,7 +7,7 @@ applies-to: v0.24.0
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
 | 当前版本 | `0.24.0`（`v0-PH-24` 收口；`0.23.1` 是 ct 1.3.0 兼容 PATCH） |
 | 当前 phase | `v0-PH-24` 已收口（`0.24.0`）；`v0-PH-23` 已收口（`0.23.0`） |
-| 已发布的 PATCH | `0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 归还 core |
+| 已发布的 PATCH | `0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 已删除（core 归属） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 2.0.0 |
 
