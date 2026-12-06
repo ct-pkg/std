@@ -40,7 +40,7 @@
 | 门禁入口 | `bash tools/check.sh all`（g0–g9；PH-8 逐项实现） |
 | 文档 snippet | `docs/snippets/`（PH-8 T4 起使用） |
 | Issue 台账 | `issues/<id>.md`；存量 4 份按 D-001 豁免 front-matter，新 issue 按 5.4 |
-| 决策记录 | `docs/decisions/D-001`–`D-011`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖）；另见 `docs/design/decision-resource-ownership.md` |
+| 决策记录 | `docs/decisions/D-001`–`D-013`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖、D-013 取消内置 std pin）；另见 `docs/design/decision-resource-ownership.md` |
 | 版本落点说明 | `ct.pkg` 的 `version =`；`README.md` 的 `ct.pkg` 代码块、当前发布状态、版本表；`docs/planning/roadmap.md` 的「当前版本」 |
 | 偏离项 | 见 0.3：存量豁免、版本偏移已收敛（D-005） |
 
@@ -49,22 +49,22 @@
 | 触发话术 | 动作 | 产物 |
 | --- | --- | --- |
 | “开个新 phase” / “开始 v0-PH-n” | 先出卡再开工：目标、范围、任务清单、退出判据、`version-minor`；派发任务时给三要素 | `docs/phases/v0-PH-<n>/card.md`、`docs/session-map.md` |
-| “收口” / “发版” | 跑 `tools/check.sh all`，核退出判据，更新 roadmap/CHANGELOG，打 annotated tag 并推送；按 §0.2.1 向 ct-lang / ct-pkg-index 交接 | 收口对照表、`CHANGELOG.md`、`v<版本>` tag |
+| “收口” / “发版” | 跑 `tools/check.sh all`，核退出判据，更新 roadmap/CHANGELOG，打 annotated tag 并推送；按 §0.2.1 发布包索引元数据 | 收口对照表、`CHANGELOG.md`、`v<版本>` tag、索引行 |
 | “修这个 issue” | 先复现并立红证（`baseline: <sha>` + 原始输出），再修复、再回归 | `issues/<id>.md`、`test(...) 红` 与实现提交 |
 | “评审” / “battle” | 三席隔离、证据 E1–E5、判决落 `docs/decisions/D-<n>.md` | `battle/<id>/`、`D-<n>` |
 | “跑门禁” | `bash tools/check.sh all`；失败按门禁编号回到对应角色 | 门禁输出 |
 
-### 0.2.1 收口交接（2026-12-02 起）
+### 0.2.1 收口发布（2026-12-06 起，D-013）
 
-std 收口除 tag 外，必须完成两项跨仓交接：
+std 收口除 tag 外，只发布**包索引元数据**：
 
-1. 向 ct-lang 发布方提供：版本、annotated tag 名、tag 指向提交、按
-   `ct-pkg-index/tools/gen-index.sh` 计算的源 `sha256`；
-2. 由 ct-lang 更新内置官方 pin（`bootstrap/ct-ast/Pkg.c`、
-   `selfhost/ct-ast/tool/pkg/Pkg.h.ct`）；`ct-pkg-index` 如有官方行，由索引维护者同步。
+1. 向 `ct-pkg-index` 提供：包名、版本、annotated tag 名、tag 指向提交、源 `sha256`；
+2. 索引维护者登记后，`ct get std` / `ct get concurrency` 从索引与 lock 解析。
 
-std 不直接改 ct-lang 或 ct-pkg-index；未完成交接前，新版本不得视为可被
-`ct get std` 消费。
+**CT-lang 不再保存内置官方 std/concurrency 版本 pin，也不因包发版修改
+`bootstrap/ct-ast/Pkg.c` / `selfhost/ct-ast/tool/pkg/Pkg.h.ct`。** 编译器不依赖任何
+标准库包；消费项目按 `ct.pkg` 声明依赖，这是正常方向（consumer → package），不是
+package → compiler 的交接。
 
 ### 0.3 偏离项
 
