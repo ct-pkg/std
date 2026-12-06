@@ -5,7 +5,7 @@
 | 性质 | 主张稿：只改文档，不写实现、不动版本、不开相卡 |
 | 状态 | **待负责人过目**；点头前不落任何代码 |
 | 前提 | 底座是零代码映射（标准 C 有什么就直连什么）；在此之上，凡挂到 `char *` 或基础类型上能明显省书写、读着更自然的，补方法层，这一层可以铺宽；`Drop` 句柄只留给真正持有资源的情况 |
-| 风格准绳 | CT 自己的范式：字符串起头、工厂函数进、方法挂既有类型、链路一路走到底 |
+| 风格准绳 | Ct 自己的范式：字符串起头、工厂函数进、方法挂既有类型、链路一路走到底 |
 | 范围约束 | std 的事只在 std 仓处理，不向 ct-lang 提任何安排 |
 | 底稿 | [libc 覆盖盘点](../libc-inventory.md)、[issue 0001](../../issues/0001-str-string-trait-rename.md) |
 
@@ -34,9 +34,9 @@
 
 ### 1.3 在范围内
 
-C 标准库 + POSIX.1 的接口：只要有对应函数就纳入（① 映射优先）；唯一例外是 CT 无变参声明机制
+C 标准库 + POSIX.1 的接口：只要有对应函数就纳入（① 映射优先）；唯一例外是 Ct 无变参声明机制
 （`scanf` 族、`sprintf`、`fprintf` 等不做；0.3.0 遗留的 `printf` 一并删除，按破坏性变更记录），按 §2.9 的
-成对替代处理。CT 模型差异只写成使用注意事项，不构成排除。
+成对替代处理。Ct 模型差异只写成使用注意事项，不构成排除。
 字符串/内存、stdio、目录、`stat`、时间、环境变量、进程身份/控制/信号、错误码、socket、
 locale/宽字符、线程/异步等 POSIX 能力都在交付面。自有设施：`Arena`、`Test`、`Utf8Ops`。
 
@@ -48,9 +48,9 @@ locale/宽字符、线程/异步等 POSIX 能力都在交付面。自有设施�
 | 第三方包（JSON / HTTP / 日志 / CLI 框架） | 独立 ct-pkg；POSIX 正则 / 命令行解析不在此列，按 libc 纳入 |
 | 编译器诊断、构建工具、包管理器 | 属于 ct / ct-pkg |
 
-判据是：**libc／POSIX 有没有对应函数，有就映射**。CT 模型差异（`fork` 后的运行时状态、
+判据是：**libc／POSIX 有没有对应函数，有就映射**。Ct 模型差异（`fork` 后的运行时状态、
 `signal` 回调、`Locale.apply` 全局状态、平台差异、回调/`iovec` 等）只写成使用注意事项，不构成排除。
-变参不是模型差异，而是 CT 无变参声明机制，按 §2.9 的成对替代处理（0.3.0 遗留的 `printf` 按破坏性变更删除）。纯内存操作已由 `char *` 方法层封装（§2.1）。
+变参不是模型差异，而是 Ct 无变参声明机制，按 §2.9 的成对替代处理（0.3.0 遗留的 `printf` 按破坏性变更删除）。纯内存操作已由 `char *` 方法层封装（§2.1）。
 
 ### 1.5 ③ 的准入（只此一条）
 
@@ -59,7 +59,7 @@ locale/宽字符、线程/异步等 POSIX 能力都在交付面。自有设施�
 
 ### 1.6 风格准绳与偏离登记
 
-CT 范式：**字符串起头 → 工厂函数进 → 方法挂既有类型 → 链路走到底**。凡偏离，必须在 §3.6 登记
+Ct 范式：**字符串起头 → 工厂函数进 → 方法挂既有类型 → 链路走到底**。凡偏离，必须在 §3.6 登记
 取舍，不能默默引入「更标准但更别扭」的写法。
 
 ### 1.7 交付口径：全库覆盖，整块交付
@@ -71,9 +71,9 @@ std 是对标准库的一次整体转化，不是分批交付：在本方案划�
 
 ### 1.8 指针不对外，包内消化（负责人准绳）
 
-CT 里的裸指针（来自 C 互操作）是使用者的负担，接口应尽量走 CT 自己的「工厂方法 + 链式调用 + `own`」
+Ct 里的裸指针（来自 C 互操作）是使用者的负担，接口应尽量走 Ct 自己的「工厂方法 + 链式调用 + `own`」
 机制：由工厂产出对象，调用方拿 `own` 句柄按方法链继续用，释放责任留在包内，不要求调用方手工
-`free`/`close`。工厂方法、`own`、链式调用都是 CT 自身的机制，不按其他语言的 OO 类比来解释。
+`free`/`close`。工厂方法、`own`、链式调用都是 Ct 自身的机制，不按其他语言的 OO 类比来解释。
 
 两条硬要求：
 
@@ -118,7 +118,7 @@ CT 里的裸指针（来自 C 互操作）是使用者的负担，接口应尽�
 
 **`char *` 与语言侧内置 `Str` 共存所依赖的 Ct 语言机制（std 侧的依赖与假设）：**
 
-以下三条不是 std 定义的规则，也不是本仓提供的能力，而是 Ct 语言提供的机制；**若 CT 提供这些机制，
+以下三条不是 std 定义的规则，也不是本仓提供的能力，而是 Ct 语言提供的机制；**若 Ct 提供这些机制，
 则 std 的接口按此设计**。涉及 `Str` 的细节以语言侧规范为准，本仓不复述、不定义：
 
 1. **结果类型由声明处的目标类型决定**：产出型操作的返回类型随声明处走，转换由语言侧完成；
@@ -263,15 +263,15 @@ conn.receive(buf, 1024, &n)
 格式化（`snprintf`）；整数解析与格式化（`strtol` 族、`to_base`）不受影响。可执行建议二选一：
 启动时固定 `"C"`；或显式跟随环境，并在浮点往返处始终按同一 `Locale` 设置处理。
 | `<wchar.h>` 族（按 §5.1 展开，见 §6.2 索引） | ① 底座 | `std::wchar` | 宽字符宽度/编码随平台与 locale 变化；边界写清 |
-| `sort` / `binary_search` | ① 底座 | `std::search` | 回调式比较；CT 侧函数指针支持范围写清 |
+| `sort` / `binary_search` | ① 底座 | `std::search` | 回调式比较；Ct 侧函数指针支持范围写清 |
 | `scan_directory` | ① 底座 | `std::fs` | 回调过滤/排序；返回数组的释放责任写清 |
 | `scale_by_power_of_two` / `split_exponent` / `split_fraction` | ① 底座 | `std::math` | 出参形态；不建值类型 |
 | `send_message` / `receive_message` | ① 底座 | `std::net` | `iovec` 由调用方构造；边界与所有权写清 |
 
 上表的 ① 直连项不新增类型；方法层只在 §1.2 的便利性判据成立时另加。表外的 POSIX 长尾按上面的
-裁定直接调 libc，不再以「CT 模型不支持」或「全库覆盖」为由追加包装。
+裁定直接调 libc，不再以「Ct 模型不支持」或「全库覆盖」为由追加包装。
 
-**不封装：语言限制例外（与模型差异不同）**：CT 无变参声明机制，`scanf` 族、`sprintf`、`fprintf` 不做
+**不封装：语言限制例外（与模型差异不同）**：Ct 无变参声明机制，`scanf` 族、`sprintf`、`fprintf` 不做
 封装，也无法靠 shim 绕开。0.3.0 遗留的 `printf` 一并删除（破坏性变更）。成对替代：
 
 - 格式化拼接 → `to_str()` / `concat()`
@@ -284,7 +284,7 @@ conn.receive(buf, 1024, &n)
 struct 作为它的对等类型」**，一旦引入就多出装箱/拆箱、拷贝语义、所有权归属和与 libc 的互操作
 解释成本。以下只列事实与代价；**A1–A5 均已由负责人裁定，本表只作裁定记录**。
 
-先纠正一处事实，避免清单建立在错误前提上：**`char` 现在不是靠 struct 承载方法的**。CT 允许标量
+先纠正一处事实，避免清单建立在错误前提上：**`char` 现在不是靠 struct 承载方法的**。Ct 允许标量
 作宿主，`Char` 是一个直接映射到 `char` 的 trait（`std/num/Num.m.ct:94` 声明、`:104`
 `map trait Char for type char`），没有任何 struct、没有装箱。因此 `char` 不构成本节条目；
 负责人已裁定维持现状（A1 划掉，不建 struct），本表 A1 行只作裁定记录。
@@ -293,7 +293,7 @@ struct 作为它的对等类型」**，一旦引入就多出装箱/拆箱、拷�
 | --- | --- | --- | --- | --- | --- |
 | A1 | `char`（现状：标量宿主可直接挂方法） | 现状**不需要** struct；`Char` 是 trait 不是类型 | 若改为 struct：可携带状态（如编码/大小写表），但现有方法都是纯函数，无状态可带 | 装箱：每个字符一次 `malloc` → 热路径不可接受；拷贝：值语义与 `char` 不再等价；互操作：所有 C 侧 `char` 参数都要拆箱；命名/文档：`Char` 从 trait 变类型，语义双写 | **已定：不建 struct**。`Char` 保持 trait 直接映射 `char`；trait 编译期展开、无装箱；现有方法纯函数，无状态可带 |
 | A2 | `char *` 与语言侧内置 `Str`（非本包） | `char *` 能挂方法（`CharStr` 就是），但**不拥有**；长度要每次 `strlen`，且无法表达「内嵌 `\0` + 长度」。`Str` 由语言侧提供拥有语义，两者不是替代关系 | 拥有堆缓冲 + 显式长度 + `Drop`；非 NUL 结尾也能安全传递 | 装箱：每次构造一次 `malloc`；拷贝：带 `Drop` 的值不能浅拷贝，复制必须深拷贝或显式 `clone`；所有权：与借用 `char *` 混用时边界要写清；互操作：所有 libc/shim 入口仍要 `.data` 取裸指针；命名/文档：同一能力可能两种写法（`"s".length()` vs `s.length()`） | **已定：`Str` 归语言侧内置类型，本仓完全删除——不定义、不提供、不提供方法层，只作消费方**。`char *` 是借用视图、`Str` 是拥有型，二者关系与分工由语言侧决定，不在本仓定义 |
-| A3 | `DIR *` → 本方案 `Dir` | C 侧 `DIR` 是不透明类型，CT 看不到定义；裸指针无法挂方法（需要可命名的 CT 类型），且必须 `closedir` | 可命名、可 `Drop`、`close` 幂等；`next()` 等方法有接收者 | 装箱：每个目录句柄一个 `malloc`（约一个指针 + 状态）；拷贝：句柄不可拷贝，需禁止或只允许 `own` 转移；所有权：与 `open_dir()` 的工厂语义绑定；互操作：`readdir` 的 `struct dirent` 仍在 shim 内，返回的是拷出的名字，调用方拿不到原始 `dirent`；命名/文档：`Dir` 与 `FsOps.list` 两种列举方式并存，需说明取舍 | **已定：建 `Dir`（③ 资源对象）**；`File` 与 `Dir` 是两个独立对象，属性方法各不同 |
+| A3 | `DIR *` → 本方案 `Dir` | C 侧 `DIR` 是不透明类型，Ct 看不到定义；裸指针无法挂方法（需要可命名的 Ct 类型），且必须 `closedir` | 可命名、可 `Drop`、`close` 幂等；`next()` 等方法有接收者 | 装箱：每个目录句柄一个 `malloc`（约一个指针 + 状态）；拷贝：句柄不可拷贝，需禁止或只允许 `own` 转移；所有权：与 `open_dir()` 的工厂语义绑定；互操作：`readdir` 的 `struct dirent` 仍在 shim 内，返回的是拷出的名字，调用方拿不到原始 `dirent`；命名/文档：`Dir` 与 `FsOps.list` 两种列举方式并存，需说明取舍 | **已定：建 `Dir`（③ 资源对象）**；`File` 与 `Dir` 是两个独立对象，属性方法各不同 |
 | A4 | `int`（fd）→ 本方案 `FileDesc`（`Socket` 同义别名） | `int` 本身是合法宿主（`Int` 已存在），技术上能挂 `send`/`close`，但会把 socket 方法挂到**所有整数**上 | 可命名、可 `Drop`、`accept()` 产出新句柄，所有权清晰；`Socket` 与 `FileDesc` 是同一类型、方法一套、可互相赋值 | 装箱：每个句柄一个包装 struct；拷贝：fd 不可拷贝，需禁止；所有权：`accept` 产生新 `own`，与 `open_as_file_desc` 一致；互操作：需要 fd 时得开 `raw_file_desc()`（按 P6 实现），否则无法和 `select`/`poll` 等未包裹能力配合；命名/文档：`Socket` 是别名，不是第二套类型 | **已定：建 `FileDesc`（③ 资源对象），`Socket` 为同义别名**；别名能力依赖语言侧 |
 | A5 | 数组 / 动态列表 / `Map`（语言侧内置类型） | 不属本包：这些容器由语言侧提供，std 不再造对等类型 | — | — | **已定：不引入**。数组、动态列表、`Map` 均归语言侧，std 不涉及；删除 `make_list` 一类表述 |
 
@@ -311,7 +311,7 @@ struct 作为它的对等类型」**，一旦引入就多出装箱/拆箱、拷�
 
 ### 3.1 ① 底座：声明 + shim 直连
 
-CT 的映射是编译期展开：`m(a) -> libc(a)` 在调用点变成 C 调用，没有接口值、没有 vtable、没有运行时
+Ct 的映射是编译期展开：`m(a) -> libc(a)` 在调用点变成 C 调用，没有接口值、没有 vtable、没有运行时
 对象。语义能对上时它就是最优解：零分派开销、失败语义与 libc 一致、新增成本一个声明 + 一行 shim；
 函数调用层是否内联取决于优化级别（`-O1+` 可内联，`-O0` 保留调用）。
 
@@ -343,7 +343,7 @@ int main(void)
 
 ### 3.2 ② 便利层：方法挂到既有类型
 
-这是本版扩宽的一层。判断标准只有一条：**写起来是否明显更短、读起来是否更像 CT**。
+这是本版扩宽的一层。判断标准只有一条：**写起来是否明显更短、读起来是否更像 Ct**。
 
 ```ct
 import std::io::File;
@@ -371,7 +371,7 @@ stdlib
 
 ### 3.3 链路：一层套一层
 
-CT 范式要求「链路走到底」：基础类型 → 文本 → 文本方法，中间不需要临时变量。
+Ct 范式要求「链路走到底」：基础类型 → 文本 → 文本方法，中间不需要临时变量。
 
 ```ct
 import std::num::Num;
@@ -452,12 +452,12 @@ owned
 drop ran
 ```
 
-### 3.6 偏离 CT 范式的登记（必须显式取舍）
+### 3.6 偏离 Ct 范式的登记（必须显式取舍）
 
 | 编号 | 偏离 | 为什么保留 | 取舍/后续 |
 | --- | --- | --- | --- |
 | D1 | ~~`std::math::Math.sqrt(x)` namespace~~ **已删除** | 负责人裁定：数学函数只提供方法形态，namespace 入口不再保留 | 无偏离；数学只改 7 个生僻名，其余保留原名（§2.3） |
-| D2 | 变参格式化/解析不封装（`scanf`/`sprintf`/`fprintf`） | CT 无变参声明机制，shim 也绕不开；`printf` 按破坏性变更删除 | 不做；成对替代见 §2.9（`to_str`/`concat`、`parse_*`、格式化+`write`） |
+| D2 | 变参格式化/解析不封装（`scanf`/`sprintf`/`fprintf`） | Ct 无变参声明机制，shim 也绕不开；`printf` 按破坏性变更删除 | 不做；成对替代见 §2.9（`to_str`/`concat`、`parse_*`、格式化+`write`） |
 | D3 | ~~`get_dir(out, cap)`~~ **已删除** | 负责人裁定改为对象式：`Dir.current()` / `dir.path(out, cap)` / `dir.enter()` | 无偏离 |
 | D4 | `parse_long(out)` / `format_time(out, cap)` 出参 + 状态码 | 失败必须可报；链式返回值无法同时表达 | 与 `copy`/`read_line` 同类，包内已有先例 |
 | D5 | `std::env::Env.set` / `std::process::Process.get_pid` 走 namespace | 无接收者 | 不强行造接收者 |
@@ -670,7 +670,7 @@ P0–P7 是施工顺序，逐期交付到 `0.6.0`–`0.11.0`；最终统一发�
 「暂不排期」状态不再存在：`File`、`Dir`、`FileDesc`、`Timer` 均按 ③ 资源对象纳入交付面，形态已定；
 `FileStat`、`TimeParts` 只补能力、不建值类型。
 
-**落地时的两处形态变更**（详见 §10）：P3 的 `File` 不再是 `FILE *` 宿主，而是 CT struct +
+**落地时的两处形态变更**（详见 §10）：P3 的 `File` 不再是 `FILE *` 宿主，而是 Ct struct +
 `use Drop`；P4 的 `stat(&st)` 不再原样暴露 `struct stat`，而是 `Stat` 字段镜像 + `stat_path`。
 表内其余交付项按原样落地。表外的 `pthread_*` / `aio_*` / `mmap` / `poll` / `select` 等不包装。
 
@@ -685,11 +685,11 @@ P0–P7 是施工顺序，逐期交付到 `0.6.0`–`0.11.0`；最终统一发�
 | 时区/线程安全 | `localtime_r` 无时区参数；`strerror` 静态缓冲 | 文档写明「本地时区」与 `strerror` 非线程安全 |
 | `own` 初始化式很窄 | 只认 `malloc`/`calloc`/自由函数工厂；方法调用与别名不认；0.67.0 仍在方法返回值被局部捕获时静默丢掉释放 | 自由工厂 + `defer { delete h; }` 作为文档默认；`own` 只作可选糖；裁定见 [decision-resource-ownership.md](decision-resource-ownership.md) |
 | 栈上值不触发 `Drop` | 实测值不释放，只有 `own` 指针会 | 句柄必须指针 + `own` |
-| `File` 释放 | 0.7.0 起 `File` 是 CT struct + `use Drop` + 幂等 `close()`；释放协议 `defer { delete h; }` | `stdout` / `stderr` 走 `std::io::Stdout`，裸 `FILE *` 不归包管 |
+| `File` 释放 | 0.7.0 起 `File` 是 Ct struct + `use Drop` + 幂等 `close()`；释放协议 `defer { delete h; }` | `stdout` / `stderr` 走 `std::io::Stdout`，裸 `FILE *` 不归包管 |
 | 多次 `stat` | `size`/`mode`/`modification_time` 各一次 | `stat_path`/`lstat_path` 一次拿全部字段；三个便捷方法不替代它，重复代价写进 README |
 | 借用指针生命周期 | `getenv` / `strerror` 可能被覆盖 | 方法层提供带 `out` 的复制版；文档写死 |
 | 表达力注意 | 回调、`iovec`、`struct stat` 布局 | 回调走 `void *`；`iovec` 由调用方构造；`stat` 用 `Stat` 字段镜像 |
-| 变参限制 | CT 无变参声明机制；`scanf`/`sprintf`/`fprintf` 等不做 | 不做封装；按 §2.9 成对替代（`to_str`/`concat`、`parse_*`、格式化+`write`）；`printf` 按破坏性变更删除 |
+| 变参限制 | Ct 无变参声明机制；`scanf`/`sprintf`/`fprintf` 等不做 | 不做封装；按 §2.9 成对替代（`to_str`/`concat`、`parse_*`、格式化+`write`）；`printf` 按破坏性变更删除 |
 | `Socket` 别名 | 已具备：`pub type Socket = FileDesc;` 在同一 C tag 上，0.10.0 落地 | 不造第二套类型；`own Socket` 仍受别名限制，退回 `FileDesc` |
 | 数学全名清单 | 已定稿；`exp2` 在 0.11.0 补齐，`Float`/`Real` 为 35/39 个方法 | 短名是别名，不重复计数 |
 | 阻塞模型 | `Socket` 阻塞、DNS 无超时控制 | P7 写明阻塞语义与超时行为 |
@@ -703,7 +703,7 @@ P0–P7 是施工顺序，逐期交付到 `0.6.0`–`0.11.0`；最终统一发�
 - **Q4（已定）**：`env`/`process`/`errno` **不合并**为 `std::sys`，三者各自成模块，目录与 libc／POSIX 原有头文件一一对应。依据：降低 C 程序员的心智成本——做的是 OO 封装，不引入新的分类法。
 - **Q5（不再适用）**：P0–P7 改为施工顺序，不按相发布；合并相邻相发布的讨论随之取消，版本节奏见 §7 / §8.1。
 - **Q6（已定）**：`net` 一次做全，UDP、`resolve_host`、`set_option` 全部纳入，不再留在暂不排期。依据：不做半截模块——只封一半会让使用者不知道到底该用封装还是退回 libc。`Address` 不建类型（已定）：主机用 `char *`、端口用 `int`，方法寄生在这两个宿主上；`receive_from(buf, len, ipbuf, &port)` 以出参回报来源。依据：静态映射优先、能力寄生在基本类型上，不引入值类型。
-- **Q7（已定，落地形态调整）**：`stat` 暴露 `Stat` 字段镜像 + 自由函数 `stat_path`/`lstat_path`（CT 看不到 C 结构体字段）；`size`/`mode`/`modification_time` 为基于 `stat` 的便捷方法，不建 `FileStat` 包装。
+- **Q7（已定，落地形态调整）**：`stat` 暴露 `Stat` 字段镜像 + 自由函数 `stat_path`/`lstat_path`（Ct 看不到 C 结构体字段）；`size`/`mode`/`modification_time` 为基于 `stat` 的便捷方法，不建 `FileStat` 包装。
 - **Q8（已定）**：时间方法不挂 `long`——宿主语义不相合（`size.year()` 会返回 2023）；时间只做 ① 底座 + `Time` namespace 静态方法，「迁就 `long`」正式否掉。
 - **Q9（已定）**：删除 `Math` namespace；数学函数只提供方法形态，全名为主、短名为别名（全名清单待确认）。
 - **Q10（已定）**：`Str` 归语言侧内置类型，本仓完全删除——不定义、不提供、不提供方法层，只作消费方。此前「允许在 `Str` 上挂方法」的结论作废；`char *` 与 `Str` 的分工由语言侧决定，本仓不再制定。
@@ -732,9 +732,9 @@ P0–P7 的交付物已全部落地，但下列实现与正文的早期写法不
 
 | # | 正文写法 | 实际落地 | 性质 / 依据 |
 | --- | --- | --- | --- |
-| D-1 | P3 `File` 是 `FILE *` 宿主 | `File` 是 CT struct（`void *fp`）+ `use Drop`，方法用 `->` | 语言强制：`FILE *` 宿主无法挂 `Drop`/`own`；资源裁定见 [decision-resource-ownership.md](decision-resource-ownership.md) |
-| D-2 | P4 `stat(&st)` 原样暴露 `struct stat` | `Stat` 字段镜像 + 自由函数 `stat_path`/`lstat_path` | 语言强制：CT 看不到 C 结构体字段，`.m.ct` 也不能命名 `.h.ct` 类型 |
-| D-3 | `Dir.current()` 类型静态工厂 | 自由函数 `std::fs::current_dir()` | 语言强制：CT 没有类型静态工厂；`"dir".open_dir()` 保留 |
+| D-1 | P3 `File` 是 `FILE *` 宿主 | `File` 是 Ct struct（`void *fp`）+ `use Drop`，方法用 `->` | 语言强制：`FILE *` 宿主无法挂 `Drop`/`own`；资源裁定见 [decision-resource-ownership.md](decision-resource-ownership.md) |
+| D-2 | P4 `stat(&st)` 原样暴露 `struct stat` | `Stat` 字段镜像 + 自由函数 `stat_path`/`lstat_path` | 语言强制：Ct 看不到 C 结构体字段，`.m.ct` 也不能命名 `.h.ct` 类型 |
+| D-3 | `Dir.current()` 类型静态工厂 | 自由函数 `std::fs::current_dir()` | 语言强制：Ct 没有类型静态工厂；`"dir".open_dir()` 保留 |
 | D-4 | `Locale` 类型 + `conventions` 借出 `struct lconv *` | `LocaleHandle`；`conventions` 拷贝 decimal_point / thousands_sep | 命名受大小写不敏感文件系统限制（`Locale.h` 会顶替 `<locale.h>`）；借用 `lconv` 会把 libc 静态所有权漏出去 |
 | D-5 | `own File *f = "p".open_file(...)` | 方法工厂不能 `own`；释放协议为 `defer { delete h; }` | 编译器限制：`own` 只接自由函数；0.67.0 仍在方法返回值被捕获时静默丢掉释放 |
 | D-6 | `resolve_path` 对应 `realpath(3)` | 词法绝对路径（`getcwd` + 折叠 `.`/`..`），不解析符号链接 | 选择：strict `-std=c99` 下 `realpath` 声明不可靠；语义已在 fs/README 写明 |

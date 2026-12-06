@@ -2,13 +2,13 @@ applies-to: v0.22.1
 
 # ISO C17 缺口表（v0-PH-9 T1）
 
-状态词：`covered`（已有 CT 接口）、`direct`（宏/类型，直接调 C）、`partial`（部分覆盖）、
+状态词：`covered`（已有 Ct 接口）、`direct`（宏/类型，直接调 C）、`partial`（部分覆盖）、
 `missing`（待补）、`na`（变参/语言机制，不封装）。
 
 | 头文件 | 现状 | 缺口 / 处置 |
 | --- | --- | --- |
 | `assert.h` | `direct` | `assert` 是宏；文档写直调 |
-| `complex.h` | `blocked` | 探针见 `docs/iso-c-probes.md`；CT 无复数类型，等语言侧 |
+| `complex.h` | `blocked` | 探针见 `docs/iso-c-probes.md`；Ct 无复数类型，等语言侧 |
 | `ctype.h` | `covered` | 14 个方法；无缺口 |
 | `errno.h` | `covered` | `errno` / `strerror` / `perror`（perror 在 T3） |
 | `fenv.h` | `missing` | T7：舍入模式、异常标志 |
@@ -33,7 +33,7 @@ applies-to: v0.22.1
 | `tgmath.h` | `na` | 泛型宏；只写直调说明 |
 | `threads.h` | `blocked` | C11 可选，与 pthread 重叠；等语言侧 |
 | `time.h` | `partial` | T5 已补 UTC 字段、`timegm`、`now_timespec`；`asctime` / `ctime` 仍缺 |
-| `uchar.h` | `blocked` | CT 无 `char16_t` / `mbstate_t`，等语言侧 |
+| `uchar.h` | `blocked` | Ct 无 `char16_t` / `mbstate_t`，等语言侧 |
 | `wchar.h` | `partial` | 有转换；缺宽字符 I/O（T6 视成本） |
 | `wctype.h` | `covered` | T6 已补 7 个 `isw_*` 与 `towupper` / `towlower` |
 
@@ -41,5 +41,5 @@ applies-to: v0.22.1
 
 1. `string` / `stdio` / `stdlib` / `time`：日常使用频率最高，先做。
 2. `uchar` / `wctype` / `fenv`：平台差异小，可做。
-3. `complex` / `threads`：仍为语言侧阻塞；`stdatomic` 的语言阻塞已解除（CT 1.2.1 的 `atomic T`），
+3. `complex` / `threads`：仍为语言侧阻塞；`stdatomic` 的语言阻塞已解除（Ct 1.2.1 的 `atomic T`），
    模块已随 `v0-PH-22` 交付。

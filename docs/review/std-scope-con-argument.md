@@ -7,7 +7,7 @@
 | 性质 | 只读反证：不写实现、不改代码、不起版本 / tag；仅新增本文 |
 | 对象 | `docs/libc-inventory.md` 三档路线、两份 `issues/0001-*` |
 | 被判的路线 | **底座零代码映射（标准 C 有什么直连什么）+ 方法层铺宽（`char *` / 基础类型上挂方法，便利即可，不要求生命周期）+ 新类型加 `Drop` 只限真正持有资源** |
-| 约束 | 只在 std 仓处理，不往 `ct-lang` 排任何工作；判据用 CT 自己的风格（字符串起头、方法挂既有类型、链路走到底） |
+| 约束 | 只在 std 仓处理，不往 `ct-lang` 排任何工作；判据用 Ct 自己的风格（字符串起头、方法挂既有类型、链路走到底） |
 | 附加约束 | 凡是需要引入 **struct 对等类型**（`Char` / `Str` / 数组包装 …）的地方都要单列，由负责人本人评估必要性；本文 §2.6 逐项单列 |
 | 基线 | 包 `0.3.1`，编译器实测 **ct v0.53.0**，`cc` = 本机 clang；探针在 `/tmp`，不改本仓 |
 | 日期 | 2026-11-15 |
@@ -40,7 +40,7 @@
 | libc 直调（`strlen` / `printf` / `stat` / `rename` …） | **24 次** |
 | 出现的方法拼写 | 53 种 |
 
-也就是说本仓自己的样例、教程、回归夹具里，**96% 的调用是方法式**。这条我完全认同：判据用 CT 风格而不是传统 C 风格，方法层不是"糖"，是默认写法。`"abc".starts_with("x")`、`n.to_string()`、`p.decode(&cp)` 确实比函数式顺手，而且 `README.md:284-285` 的链式（`s.len().to_string()`）是这个风格的关键一环。
+也就是说本仓自己的样例、教程、回归夹具里，**96% 的调用是方法式**。这条我完全认同：判据用 Ct 风格而不是传统 C 风格，方法层不是"糖"，是默认写法。`"abc".starts_with("x")`、`n.to_string()`、`p.decode(&cp)` 确实比函数式顺手，而且 `README.md:284-285` 的链式（`s.len().to_string()`）是这个风格的关键一环。
 
 ### 1.2 但是：便利性的收益集中在少数名字上，长尾很薄
 
@@ -91,7 +91,7 @@ json.to_int();          /* 对任意字符串都能"转数字" */
 - 自动补全会把 40+ 个方法塞给每一个字符串变量，**可发现性反而下降**（你无法从候选里判断哪个属于当前语义）；
 - 新人最容易犯的错（把内容当路径、把路径当缓冲）恰好是这层最鼓励的写法。
 
-这不是"通用 C 库 vs CT 风格"的问题：CT 风格要求"字符串起头"，但没说"所有字符串共享全部语义"。要保住"起头"又能保住语义，只有一条路——**领域类型**（`path.exists()` 里的 `path` 是 `Path`，不是 `char *`）。清单把 `Path` 降级成 `char *` 上的方法层（`std/io/File.m.ct:11-16`），恰好把语义丢掉了。
+这不是"通用 C 库 vs Ct 风格"的问题：Ct 风格要求"字符串起头"，但没说"所有字符串共享全部语义"。要保住"起头"又能保住语义，只有一条路——**领域类型**（`path.exists()` 里的 `path` 是 `Path`，不是 `char *`）。清单把 `Path` 降级成 `char *` 上的方法层（`std/io/File.m.ct:11-16`），恰好把语义丢掉了。
 
 ### 1.4 反例 B：领域方法挂在基础类型上，等于挂给所有同类型值
 
@@ -111,9 +111,9 @@ ts.year=2023 size.year=2023
 
 文件大小也能问出"2023 年"。**对方会说**：用户不会对文件大小调 `.year()`。**但**：编译期不拦、补全里出现、代码评审靠人眼——这正是方法层"铺宽"的代价：便利是**给类型的**，不是给语义的。同理，`int` 上的 `to_base` / `abs` / `clamp` 对任何整数都成立（这条还算无害），但时间、货币、句柄这类"底层是标量、语义是领域"的东西，挂上去就是误用面。
 
-CT 风格下的正解不是放弃方法，而是**建一个零资源的小值类型**：`Timestamp { long secs; }` + `.year()`。它仍然是"字符串/值起头、方法挂类型、链路走到底"，但只对 `Timestamp` 可见。代价是 `size_t` 式的隐式转换没有了，需要显式构造——这是类型安全的正常价格。
+Ct 风格下的正解不是放弃方法，而是**建一个零资源的小值类型**：`Timestamp { long secs; }` + `.year()`。它仍然是"字符串/值起头、方法挂类型、链路走到底"，但只对 `Timestamp` 可见。代价是 `size_t` 式的隐式转换没有了，需要显式构造——这是类型安全的正常价格。
 
-**但也要标出这条的 CT 风格代价**：新类型的方法（无论 `use Trait` 派发还是固有 `impl`）都不接受"临时值作接收者"。实测 `chain_new(1).get()` 与固有方法版 `chain2_new(9).get()` 都报 `a method call on a temporary is only allowed at the start of a statement or of an assignment`（规范 `:2030-2033` 记录了同一限制），即 `now().year()` 写不出来，必须先落到变量。所以"用领域类型换类型安全"会**局部削弱链式风格**。这是真实的取舍，不能只说好话：要么接受一次变量落地，要么接受方法挂在 `long` 上、误用面扩大。
+**但也要标出这条的 Ct 风格代价**：新类型的方法（无论 `use Trait` 派发还是固有 `impl`）都不接受"临时值作接收者"。实测 `chain_new(1).get()` 与固有方法版 `chain2_new(9).get()` 都报 `a method call on a temporary is only allowed at the start of a statement or of an assignment`（规范 `:2030-2033` 记录了同一限制），即 `now().year()` 写不出来，必须先落到变量。所以"用领域类型换类型安全"会**局部削弱链式风格**。这是真实的取舍，不能只说好话：要么接受一次变量落地，要么接受方法挂在 `long` 上、误用面扩大。
 
 ### 1.5 反例 C：双拼写 + 参数顺序，同一个能力两套方向
 
@@ -130,7 +130,7 @@ rename(a, b);    /* a -> b */
 
 | 代码 | 方法层铺宽的净收益 |
 | --- | --- |
-| CT 单语言、单线程、纯新项目，且字符串语义单一（CLI、文本处理） | **正**——本节 1.1 的数据就是这批人 |
+| Ct 单语言、单线程、纯新项目，且字符串语义单一（CLI、文本处理） | **正**——本节 1.1 的数据就是这批人 |
 | 同一程序里路径 / 内容 / 缓冲区混用（几乎所有真实程序） | **零到负**——1.3 的误用面 |
 | 时间、货币、句柄等"标量底 + 领域语义" | **负**——1.4 的误用面 |
 | 需要 C/FFI 互操作（shim 无导出符号） | **负**——见 §2.4 |
@@ -160,10 +160,10 @@ rename(a, b);    /* a -> b */
 
 ### 2.3 新类型 + `Drop`（只限资源类，但这一层仍然不可靠）
 
-先给结论：CT 的 `Drop` 是**"手写 close 的自动调用点"**，不是 RAII。规范（`ct-lang/docs/language-spec.md`）：
+先给结论：Ct 的 `Drop` 是**"手写 close 的自动调用点"**，不是 RAII。规范（`ct-lang/docs/language-spec.md`）：
 
 - `:2548` `use Drop` 只置位、不进 `use[]`，无 vtable/vptr；写显式 `impl Drop` 即自负全责，不再生成字段胶水。
-- `:2549` 指针字段胶水只对"有 Drop 的 CT struct"生效，**不 free 子指针**。
+- `:2549` 指针字段胶水只对"有 Drop 的 Ct struct"生效，**不 free 子指针**。
 - `:2550` 跨单元 Drop 体由声明单元发射，`impl` 必须与 struct 同单元；需要 **ct ≥ 0.48.0**（`docs/history/phase-log.md:62`），而本包下限是 0.30.0。
 - `:469-484` `own` 初始化式只能是 `malloc` / `calloc` / 返回 `struct X *` 的**自由函数**；不支持数组；`goto` 跳出不释放；重新赋值取消兜底；逃逸判定保守。
 - `:460`、`:2035-2037` `break` / `continue` 出口只在 ct-ast 实现，冻结的 L2 会漏释放。
@@ -195,7 +195,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 | **per-TU 静态状态**：`errno` 快照跨 TU 读不到 | 实测：`Dep.c` 里 `mkdir` 失败返回 `-1`，`main.c` 读 `get_last_error()` 得 **0**；同 TU 得 17 | 文档只说"每翻译单元一份"（`README.md:459-460`），没说这会让**库函数返回的错误在调用方不可见** |
 | **失败表达不统一** | 现有 `to_int` 是"无错误报告"（`docs/libc-inventory.md:64`），清单新提的 `parse_long` 是"出参 + `-1`" | 同一个解析族两套模型，同一份文档里并存 |
 | **`exists` 三态坍缩** | `std/fs/Fs.shim.h:63-77`：`stat` 失败（如 `EACCES`）也返回 `0` | 调用方无法区分"不存在"和"看不到" |
-| **无符号边界 / 无 ABI** | `nm -g` 只有两个 vtable，`std_str_*` 不可见 | 换来零开销，也换来"只有 CT 能用"；C/FFI 侧零收益 |
+| **无符号边界 / 无 ABI** | `nm -g` 只有两个 vtable，`std_str_*` 不可见 | 换来零开销，也换来"只有 Ct 能用"；C/FFI 侧零收益 |
 | **逐消费者复制** | `README.md:197-199`：断点要下在消费者里 | 调试体验与库边界消失；出问题定位在消费者代码 |
 | **平台差异没有集中点** | `std/fs/Fs.shim.h:45` 直接 `#include <dirent.h>`，`:205` 用 POSIX `mkdir(path, mode)`，`:103` 用 `fstat`/`S_ISDIR`；无 feature-test 宏 | shim 被注入每个消费者 TU，编译选项/平台宏由消费者决定；`std/fs/README.md:11` 已承认 `list` 在 Windows 上不可用。正常库会把 `#ifdef` 关在实现文件里，这里关不掉 |
 | **同名函数双拼写** | §1.5 | 一旦方法层用 libc 原名（`Math.sqrt`），两套入口长期并存 |
@@ -212,7 +212,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 | `mktime` / `localtime` / `strftime` | 新类型 `TimeParts` | 直接用 `struct tm` + out 参 | 无 |
 | `open` / `lseek` / `pread` / `fsync` | 新类型 `Fd` + `Drop` | `int` 上的自由函数（`fd_seek(fd, off, whence)`）或 `int` 宿主方法 | 无；`close` 仍要显式 |
 | socket 族 | 新类型 `Socket` + `Drop` | `int` fd 上的自由函数 | 无（地址结构本来就得单独设计） |
-| `timer_create` 族 | 新类型 `Timer` + `Drop` | 不包（CT 无并发模型） | 无 |
+| `timer_create` 族 | 新类型 `Timer` + `Drop` | 不包（Ct 无并发模型） | 无 |
 | `opendir` / `readdir` / `closedir` | 新类型 `Dir` + `Drop` | 沿用 `IoFile` 的不透明指针先例：`path.open_dir()` + 显式 `d.close()` | 无自动 close；但 `Drop` 也保不住 C 资源 |
 | `pow` / `exp` / `log` / `sin` / `cos` / `isalnum` / `isxdigit` … | namespace 方法 | **不进 std**，直接调 libc | 无；少一层名字 |
 | `strtol` / `strtod` / `atol` | `parse_*` 方法 | 直接调 libc（需要错误码时用 `errno`） | 无；反而少一套 `-1` 约定 |
@@ -223,7 +223,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 
 ### 2.6 struct 对等类型：逐个评估（按附加约束单列）
 
-**先回答"不动 struct 能不能同样顺手"：能，而且现状已经证明。** CT 的 `map trait` 允许把方法挂到 **`char` / `char *` / `int` / `double` / namespace** 上——现有 `std::num::Char`（`std/num/Num.m.ct:94`，宿主 `char`）与 `std::str::String`（`std/str/String.m.ct:66`，宿主 `char *`）就是两例。也就是说，"给 `char` 加 `is_digit()`"和"给 `char *` 加 `starts_with()`"**今天不引入任何 struct 就能做到**。
+**先回答"不动 struct 能不能同样顺手"：能，而且现状已经证明。** Ct 的 `map trait` 允许把方法挂到 **`char` / `char *` / `int` / `double` / namespace** 上——现有 `std::num::Char`（`std/num/Num.m.ct:94`，宿主 `char`）与 `std::str::String`（`std/str/String.m.ct:66`，宿主 `char *`）就是两例。也就是说，"给 `char` 加 `is_digit()`"和"给 `char *` 加 `starts_with()`"**今天不引入任何 struct 就能做到**。
 
 因此 struct 对等类型的唯一正当理由是**便利之外**的三件事：
 
@@ -240,13 +240,13 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 | `Char`（`char` 的对等体） | 挂 `is_digit` / `to_upper` | **不必要** | 已有 `std::num::Char` trait 映射 `char` 宿主（`Num.m.ct:94-112`） | 再造 struct 等于同一批方法两套入口 |
 | `Str`（`char *` 的对等体） | 长度 + 拥有 + 方法 | **对"便利"不必要**；对"拥有"已有内置 `Str` | `std::str::String` 已映射 `char *`；语言侧内置 `Str` 已拥有（实现不在本仓） | 再造第三个"字符串"是语义重叠，见 §2.6.3 |
 | `Path` struct | 挂 `open` / `exists` | **不必要** | 现有 `Path` trait 已挂 `char *`（`std/io/File.m.ct:11-16`） | 变 struct 要先决定借用还是拥有，并为此加转换 |
-| 数组包装 struct | 让数组"有方法" | **不必要** | 传 `T *` + `len`（本仓 `slice` / `copy_to` 就是） | CT 的数组参数本来就退化为指针 |
-| `Dir`（`DIR *` 对等体） | 遍历 | **可作为不透明别名，不必是 CT struct** | 沿用 `IoFile` 先例：`pub type Dir = struct ct_dir;` + 显式 `close` | 不需要 vptr、不需要 `Drop` |
+| 数组包装 struct | 让数组"有方法" | **不必要** | 传 `T *` + `len`（本仓 `slice` / `copy_to` 就是） | Ct 的数组参数本来就退化为指针 |
+| `Dir`（`DIR *` 对等体） | 遍历 | **可作为不透明别名，不必是 Ct struct** | 沿用 `IoFile` 先例：`pub type Dir = struct ct_dir;` + 显式 `close` | 不需要 vptr、不需要 `Drop` |
 | `Fd` / `Socket` | fd 包装 | **不必要** | `int` + 自由函数，或 `int` 宿主方法 | §2.5 已列 |
 | `FileStat` / `TimeParts` | 出参结构 | **可作为纯数据 struct**（无方法、无 vptr、无 `Drop`） | 直接用 `struct stat` / `struct tm` | 纯数据 struct 不触发本节的问题 |
 | `Timestamp` | 时间戳方法 | **可选**，但优于挂在 `long` 上 | 零资源小值类型 + `impl` | 见 §1.4 的取舍：换来类型安全，代价是链式要在变量处落地 |
 
-结论：**需要单列评估的是 4 项**：`Dir`（不透明别名 vs CT struct）、`Timestamp`（值类型 vs `long` 宿主）、`FileStat` 与 `TimeParts`（纯数据 struct，无方法、无所有权，成本只是字段映射）。`Char` / `Str` / `Path` / 数组包装这四类"对等体"在便利性目标下都不成立。
+结论：**需要单列评估的是 4 项**：`Dir`（不透明别名 vs Ct struct）、`Timestamp`（值类型 vs `long` 宿主）、`FileStat` 与 `TimeParts`（纯数据 struct，无方法、无所有权，成本只是字段映射）。`Char` / `Str` / `Path` / 数组包装这四类"对等体"在便利性目标下都不成立。
 
 #### 2.6.2 引入之后的实测代价
 
@@ -257,7 +257,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 | **方法不再内联** | trait 形态经 `struct ..._vtbl *vt` 间接调用；固有方法形态是普通外部函数（`int pkg_x_Char2_is_digit(struct ...*)`） | 与 `.m.ct` 的 `static inline` 零开销不同，但固有方法的开销只是一次函数调用 |
 | **链式在第一环就断** | `chain_new(1).get()` → `error: a method call on a temporary is only allowed at the start of a statement or of an assignment` | 这正是"字符串起头、链路走到底"要避免的 |
 | **与既有 trait 同名会生成非法 C** | 同命名空间 `pub trait Char` + `pub struct Char` 编译通过，但生成的 `.c` 写 `pkg_x_Char *_self = (pkg_x_Char *)self;`（缺 `struct`），cc 报 3 个错 | `std::num::Char` 已占用该名字，再加 `struct Char` 必须改名 |
-| **值拷贝复制所有权** | `Pair { Res a; Res b; }` 两次值拷贝后 `delete` → 3 次 DROP（§2.3 #6） | CT 无移动语义，struct 对等体一旦拥有资源就重复释放 |
+| **值拷贝复制所有权** | `Pair { Res a; Res b; }` 两次值拷贝后 `delete` → 3 次 DROP（§2.3 #6） | Ct 无移动语义，struct 对等体一旦拥有资源就重复释放 |
 | **每次边界都要装/拆箱** | `char` ↔ `Char` 靠 `.c`；`char *` ↔ `Str` 靠 `str_from`（分配 + 拷贝）/ `str_c_str`（再分配一份副本，调用方 `free`），共享要 `retain()`（又分配） | 每次跨边界多一次分配或一次字段访问，抵掉零代码映射的全部优势 |
 | **数组 / C 互操作断裂** | C 函数要 `char`，拿到的是 `Char`；要 `char *`，拿到的是 `Str` | 每个调用点加一层转换，且借用/拥有责任要人工记 |
 
@@ -388,7 +388,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 
 ### 方案 D：只写 recipe 对照表
 
-- 把清单 §2 转成"libc → CT 写法"文档 + 3–5 个安全形态示例（有界拷贝、定长读、`errno` 分支）。零代码、零 tag 税。
+- 把清单 §2 转成"libc → Ct 写法"文档 + 3–5 个安全形态示例（有界拷贝、定长读、`errno` 分支）。零代码、零 tag 税。
 - 代价：不修 `Fs.list` 定长缓冲、不修 `IoFile` 包装体泄漏。
 - 适用条件：收益主要是"不用记拼写"。
 
@@ -409,7 +409,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 
 - `Fd`：与 `IoFile *` 重叠，先收集 3 个"必须 fd 层"的真实用例。
 - `Socket` / DNS：独立域，按方案 C 另包。
-- `Timer`：CT 无并发模型（清单 §2.6 自己也这么写）。
+- `Timer`：Ct 无并发模型（清单 §2.6 自己也这么写）。
 - `Float` / `Real` 的 `min` / `max`：搭车项，不单独排。
 
 ### 5.3 永不做
@@ -439,7 +439,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 
 | # | 条件 | 测量方法 | 判定 | 现状 |
 | --- | --- | --- | --- | --- |
-| F1 | 方法层的便利性确实被大量使用 | 统计真实 CT 代码（非夹具）的方法调用占比 | >50% 则铺宽有据 | 本仓夹具 554:24（96%），**倾向支持对方** |
+| F1 | 方法层的便利性确实被大量使用 | 统计真实 Ct 代码（非夹具）的方法调用占比 | >50% 则铺宽有据 | 本仓夹具 554:24（96%），**倾向支持对方** |
 | F2 | 新增名字不与生态冲突 | 两个包同名 `char *.parent` 同时 import | 0 条歧义 | **已失败**（实测报错） |
 | F3 | `errno` 快照能跨 TU 传递 | 库函数返回 `-1`，调用方读快照 | 应得 17 | **已失败**（得 0） |
 | F4 | 方法层能给出类型安全 | 路径/缓冲/JSON 互换编译 | 应被拒绝 | **已失败**（全部编过） |
@@ -462,7 +462,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 
 - 若 F1 在**真实代码**（排除夹具）里也 >50%，且 F2/F4/F5 证明不成立（即名字不冲突、用户确实不混用语义），那"铺宽"只是我的审美，我撤回 §1.3–1.5。
 - 若 F6/F7/F8 被后续 ct 版本修好（`own` 接受方法调用、`use Drop` 对 C 资源生成 close、值拷贝变 move），我撤回 §2.3，且"新类型 + Drop"应成为资源类的首选形态。
-- 若 CT 将来支持**无 vptr 的固有方法**或值类型方法（不再是 `use Trait` + 动态派发），F13/F14 的前提就不成立，我会重新评估 struct 对等体；但按本轮约束这不在 std 仓排期，只能登记为将来项。
+- 若 Ct 将来支持**无 vptr 的固有方法**或值类型方法（不再是 `use Trait` + 动态派发），F13/F14 的前提就不成立，我会重新评估 struct 对等体；但按本轮约束这不在 std 仓排期，只能登记为将来项。
 
 ## 7. 顺带发现的文档硬伤（影响论据可信度）
 

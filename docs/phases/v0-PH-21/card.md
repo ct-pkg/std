@@ -11,7 +11,7 @@ applies-to: v0.21.0
 | 依赖 | `v0-PH-16` 已收口；语言仓 ADR D-036 已随 ct 1.2.1 落地（本机实测） |
 | 状态 | 已收口（2026-12-02；执行方回执 T4–T9，验收通过，tag `v0.21.0`） |
 | 所有者裁定 | 2026-11-30：「全部放入 phase 21，21 还没有发布」——语法现代化不新开 phase，直接进 0.21.0 这一次 breaking minor |
-| 所有者授权（冻结项变更） | 2026-12-02：「当前版本 0.21.0 要充分利用 CT 最新（1.2.1）语言特性……包括此前评估中暂缓的 ref/out、T[] 与泛型、own 作为默认写法等，都要重新论证，能用则用；确实不适用或与包边界冲突的，逐条写清理由。据此更新 v0-PH-21 卡的范围、任务清单与退出判据（涉及冻结项变更须记录所有者授权）」——授权修订本卡范围、任务清单与退出判据 |
+| 所有者授权（冻结项变更） | 2026-12-02：「当前版本 0.21.0 要充分利用 Ct 最新（1.2.1）语言特性……包括此前评估中暂缓的 ref/out、T[] 与泛型、own 作为默认写法等，都要重新论证，能用则用；确实不适用或与包边界冲突的，逐条写清理由。据此更新 v0-PH-21 卡的范围、任务清单与退出判据（涉及冻结项变更须记录所有者授权）」——授权修订本卡范围、任务清单与退出判据 |
 | 版本前提更正 | 2026-12-02：ct 1.2.0 从未发布，首个带 `lib/core/CharStr.m.ct` 的正式 tag 是 `v1.2.1`；本卡与全仓的 `1.2.0` 引用按事实改为 `1.2.1`（不改任务、验收与退出判据的实质） |
 
 ## 范围
@@ -36,7 +36,7 @@ applies-to: v0.21.0
 
 **复核后不采纳（均有 1.2.1 原始探针，详见 T9 文档）**：
 
-- `ref` / `out`：原生 CT 函数可用，但 `map trait` 调用点仍生成 `demo_get(n)` 而非 `demo_get(&n)`；
+- `ref` / `out`：原生 Ct 函数可用，但 `map trait` 调用点仍生成 `demo_get(n)` 而非 `demo_get(&n)`；
   本包标量出参只在该映射层，公共 API 不改造。
 - `T[]` + 泛型：普通切片可用；泛型函数 + `T[]` 代码生成报 `use of undeclared identifier 'T'`。
   把 `std::search` 改成切片 + 泛型会放弃 `qsort` / `bsearch` 的 C ABI 与 `map trait`，不在本 phase 做。
@@ -67,7 +67,7 @@ applies-to: v0.21.0
 | T6 | `ct.pkg` 显式 `c-boundary = strict`、`leaks = warn` | `ct build` 全量夹具通过；`grep -E "^(c-boundary\|leaks) =" ct.pkg` 各 1 行 | S |
 | T7 | 文档内建类型改 `core::` 规范拼写（根 README、`std/README.md` 及各模块 README 中 `Vec` / `Map` / `Str` / `String` / `CharStr` 的首次引用） | `grep -rnE "\\b(Vec\|Map\|Str\|String\|CharStr)\\b" --include='*.md' .` 中未带 `core::` 的**内建类型引用**为 0（历史句、0.20.0 前记录除外，逐条列出） | M |
 | T8 | 资源句柄示例与夹具改 `own` 优先（`File` / `FileDesc` / `Dir` / `LocaleHandle` / `Timer`）；`defer { delete }` 标为替代；`Socket` 待所有者裁定，本轮不动 | `grep -rn "own .*=" tests std/*/README.md` 覆盖上述五类各 ≥1 处；`bash tests/run.sh` 25/25；`Socket` 条保持原状 | M |
-| T9 | CT 1.2.1 特性逐项复核记录（`docs/design/ct-1.2-feature-review.md`）：采纳 / 不采纳与原始探针 | 文档含 ≥12 项；每项有结论；`ref/out`、`T[]`+泛型、`own` 捕获、`atomic`、`ct check --types` 均有 1.2.1 原始输出 | M |
+| T9 | Ct 1.2.1 特性逐项复核记录（`docs/design/ct-1.2-feature-review.md`）：采纳 / 不采纳与原始探针 | 文档含 ≥12 项；每项有结论；`ref/out`、`T[]`+泛型、`own` 捕获、`atomic`、`ct check --types` 均有 1.2.1 原始输出 | M |
 
 ## 退出判据
 
@@ -83,7 +83,7 @@ applies-to: v0.21.0
 9. 文档里内建类型的当前引用均带 `core::`；剩余根拼写只出现在历史句（逐条列出）。
 10. 六类资源句柄（`File` / `FileDesc` / `Dir` / `LocaleHandle` / `Timer` / `Socket`）各有至少一处
     `own` 用法示例或夹具；`defer { delete }` 在文档中标注为替代写法。
-11. CT 1.2.1 特性逐项有结论：采纳项已落地；不采纳项在 T9 文档有 1.2.1 原始探针；
+11. Ct 1.2.1 特性逐项有结论：采纳项已落地；不采纳项在 T9 文档有 1.2.1 原始探针；
     `atomic` 等超出本 phase 的项登记为 `v0-PH-22` 候选。
 
 ## 技术探针（2026-11-30，ct v1.2.1，macOS arm64）
@@ -95,7 +95,7 @@ applies-to: v0.21.0
 | `.m.ct` 映射调用 `puts`（§4.67 补头） | 失败：生成 C 报 `call to undeclared function 'puts'` | 保留 shim 与 `#include <stdio.h>` |
 | `c-boundary = strict` / `leaks = warn` 清单键 | 通过：键可解析，构建与运行不变 | T6 可做 |
 | `ct check --types` 跨单元 | 失败：`cannot resolve import 'std/io/Path'` | 不进 CI |
-| `out` + 原生 CT 函数 | 通过：`get(n)` 编译运行，rc=0 | 原生可用，但本包无标量出参落点 |
+| `out` + 原生 Ct 函数 | 通过：`get(n)` 编译运行，rc=0 | 原生可用，但本包无标量出参落点 |
 | `out` + `map trait` | 失败：生成 `demo_get((n))`，`int`→`int *` 错误 | 公共映射层不采纳 |
 | `T[]` 普通切片 | 通过：`xs.len` / `xs[i]`，rc=0 | 可用，但公共 API 为 C 缓冲区契约 |
 | 泛型函数 + `T[]` | 失败：生成 C 报 `use of undeclared identifier 'T'` | 不采纳 Search 重写 |

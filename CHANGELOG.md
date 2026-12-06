@@ -49,8 +49,8 @@ annotated fix tag `v0.23.1`（所有者签字的 V-7 例外）。无 API 变化�
 
 **新增第 20 个模块 `std::atomic`（`v0-PH-22`）**：C11 基线，提供 `AtomicInt`
 （`init` / `load` / `store` / `fetch_add` / `compare_exchange`）与 `AtomicFlag`
-（`test_and_set` / `clear`），首版只承诺 `seq_cst`。`AtomicFlag` 是 CT 自有的
-4 字节 `_Atomic(int)`，不与 C 的 `atomic_flag` 互换。`ct.pkg` 在 CT 1.2.1 没有
+（`test_and_set` / `clear`），首版只承诺 `seq_cst`。`AtomicFlag` 是 Ct 自有的
+4 字节 `_Atomic(int)`，不与 C 的 `atomic_flag` 互换。`ct.pkg` 在 Ct 1.2.1 没有
 C 标准键，消费方必须显式 `--std=c11`（文档化合同 D-007；上游缺口见 issue 0014）。
 `tests/run.sh` 26/26，模块数 19 → 20；API 不破坏既有 19 个模块。
 

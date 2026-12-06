@@ -51,7 +51,7 @@
 | `snprintf` / `vsnprintf` | 无（`num.to_str` 内部用到 `snprintf`） | 不建议包 | 变参无法经 map recipe 透传；格式化限制在 `std::num` 的定点/进制接口里 |
 | `fprintf` / `vprintf` 族 | 无 | 不建议包 | 任意格式串 + 变参，`printf` 已是唯一例外 |
 | `fileno` | 无 | 不建议包 | 暴露 fd，破坏 `IoFile` 抽象 |
-| `fdopen` / `freopen` | 无 | 不建议包 | 句柄所有权转移在 CT 侧无法表达 |
+| `fdopen` / `freopen` | 无 | 不建议包 | 句柄所有权转移在 Ct 侧无法表达 |
 | `setvbuf` / `setbuf` | 无 | 不建议包 | 缓冲区所有权 + 低频 |
 | `perror` | 无 | 不建议包 | 直接写 stderr；错误码由 `FsEnv.get_last_error` 给 |
 | `remove` / `rename` | `Fs.remove` / `Fs.rename`（`Fs.m.ct:37-38`） | 已在 std | — |
@@ -70,7 +70,7 @@
 | `abs` / `labs` / `llabs` | `Int.abs` / `Long.abs` / `LLong.abs`（`README.md:164-166`） | 已在 std | — |
 | `div` / `ldiv` / `lldiv` | 无 | 不建议包 | 返回 struct，调用点极少；拆成两个方法更贵 |
 | `rand` / `srand` / `random` / `srandom` | 无 | 不建议包 | 全局状态 + 弱 PRNG；可复现随机应自建类型（另开 issue） |
-| `qsort` / `bsearch` | 无 | 不建议包 | 需要比较器回调；CT 方法层没有函数指针通道 |
+| `qsort` / `bsearch` | 无 | 不建议包 | 需要比较器回调；Ct 方法层没有函数指针通道 |
 | `getenv` | 无 | 建议包·第二档 | namespace `std::env`（trait `Env`）：`std::env::Env.get(name, out, cap)`；`-1` 未找到或放不下 |
 | `setenv` / `unsetenv` | 无 | 建议包·第二档 | `std::env::Env.set(name, value)` / `.unset(name)`；`-1` 失败；`putenv` 不包（引用语义） |
 | `realpath` | 无 | 建议包·第二档 | `resolve_path(out, cap)`，宿主 `char *`；`-1` 失败 |
@@ -196,7 +196,7 @@
 | `symlink` / `link` | 无 | 不建议包 | 低频、语义易错 |
 | `chown` / `fchown` / `lchown` | 无 | 不建议包 | 权限语义，通常需 root |
 | `pipe` / `dup` / `dup2` | 无 | 不建议包 | 需要 fd 生命周期分析，后续另议 |
-| `fork` / `exec*` / `waitpid` / `_exit` | 无 | 不建议包 | 进程控制；CT 无并发/进程模型 |
+| `fork` / `exec*` / `waitpid` / `_exit` | 无 | 不建议包 | 进程控制；Ct 无并发/进程模型 |
 | `sysconf` / `alarm` | 无 | 不建议包 | 参数宽泛 / 信号依赖 |
 
 ### 2.10 `fcntl.h`

@@ -14,7 +14,7 @@ applies-to: v0.17.0
 ## 范围
 
 **做**：Linux 的真实 mqueue；macOS 编译为返回 -1 的 stub，并用 `mq_supported()` 暴露能力。
-**不做**：不建 CT 值类型；mq_attr 用出参。
+**不做**：不建 Ct 值类型；mq_attr 用出参。
 
 ## 任务清单
 

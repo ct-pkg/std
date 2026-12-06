@@ -175,7 +175,7 @@ ct-lang `docs/c-shim-contract.md` §1：`allow` 仅用于 `selfhost/ct-ast/ct.pk
 
 ---
 
-## 5. CT 最新语言特性可利用清单
+## 5. Ct 最新语言特性可利用清单
 
 以下来自 ct-lang 源码包 `docs/`（最新文档），具体行为需在 1.2.6 上试点确认。
 

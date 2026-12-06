@@ -7,13 +7,13 @@ applies-to: v0.24.0
 | 提案编号 | P-001 |
 | 提出日期 | 2026-12-05 |
 | 提出方 | std 项目会话 |
-| 目标项目 | CT 工具链（ct-lang） |
+| 目标项目 | Ct 工具链（ct-lang） |
 | 关联本仓条目 | issue 0014 |
 | 性质 | 跨项目提案；是否受理、编号与排期由目标项目决定 |
 
 ## 1. 现象
 
-CT 包可以包含 C11 代码，但包清单没有可用的 C 标准键。**在本次实测的 ct v1.3.0 构建路径**
+Ct 包可以包含 C11 代码，但包清单没有可用的 C 标准键。**在本次实测的 ct v1.3.0 构建路径**
 生成的命令是 `-std=c99`；这不推断所有路径都固定为 c99（目标项目已说明存在自动升 c11 的路径）。
 把下列键写进 `ct.pkg` 都不会改变本次观测到的生成命令：
 
@@ -95,7 +95,7 @@ ct v1.3.0
 
 | 项 | 值 |
 | --- | --- |
-| CT | `v1.3.0`（另在 issue 0014 中记录过 `v1.2.1` 的同类结果） |
+| Ct | `v1.3.0`（另在 issue 0014 中记录过 `v1.2.1` 的同类结果） |
 | 平台 | macOS arm64，Apple clang |
 | 被测包 | std `0.24.0`，提交 `7aea0c7` |
 | 夹具 | `tests/atomic/main.ct`，生成物含 `_Atomic(int)` |
@@ -125,7 +125,7 @@ C 标准”的已声明承诺；请目标项目维护者确认是否已有对应
 
 | 层 | 位置 | 形态 |
 | --- | --- | --- |
-| 公开结构体 ABI | `std/atomic/AtomicInt.h.ct`、`AtomicFlag.h.ct` 的字段 | `atomic int v;`；CT 生成 C 时落为 `_Atomic(int)` |
+| 公开结构体 ABI | `std/atomic/AtomicInt.h.ct`、`AtomicFlag.h.ct` 的字段 | `atomic int v;`；Ct 生成 C 时落为 `_Atomic(int)` |
 | C 操作 | `std/atomic/AtomicInt.shim.h`、`AtomicFlag.shim.h` | `_Atomic(int) *`、`<stdatomic.h>`、`atomic_*_explicit`、`memory_order_seq_cst` |
 
 全仓扫描 C11 标记（`_Atomic` / `atomic_int` / `stdatomic` / `memory_order`）集中在

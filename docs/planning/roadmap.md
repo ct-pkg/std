@@ -14,7 +14,7 @@ applies-to: v0.25.0
 
 ## 1. 范围
 
-`std` 的交付面是 **ISO C17 标准库 + POSIX.1-2017**（变参函数除外），按 CT 的调用形态呈现：
+`std` 的交付面是 **ISO C17 标准库 + POSIX.1-2017**（变参函数除外），按 Ct 的调用形态呈现：
 
 - **ISO C17 头文件**：`assert` / `complex` / `ctype` / `errno` / `fenv` / `float` / `inttypes` /
   `iso646` / `limits` / `locale` / `math` / `setjmp` / `signal` / `stdalign` / `stdarg` / `stdatomic` /
@@ -92,7 +92,7 @@ applies-to: v0.25.0
 
 `pthread`（线程、mutex、cond、rwlock、once、key）、`semaphore`、`sys/mman`（`mmap` / `munmap` /
 `mprotect` / `msync` / `madvise`）、`poll` / `sys/select`。C 结构体（`pthread_mutex_t`、
-`pthread_cond_t`、`pollfd`、`fd_set`）用**不透明句柄 + 显式 `*_free`/`destroy`**，不建 CT 值类型；
+`pthread_cond_t`、`pollfd`、`fd_set`）用**不透明句柄 + 显式 `*_free`/`destroy`**，不建 Ct 值类型；
 回调（线程启动）走 `void *`。
 
 ### v0-PH-11 POSIX 服务

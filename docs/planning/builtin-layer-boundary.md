@@ -14,7 +14,7 @@ applies-to: v0.20.0
 | 类别 | 模块 | 判据 |
 | --- | --- | --- |
 | `char *` 方法映射（保留） | `str`、`fs`、`utf8` | 接收者是 C 已有类型，零分配，写调用方缓冲区 |
-| 纯库设施（保留） | `arena`、`test` | CT 自有值类型，不映射语言级语义 |
+| 纯库设施（保留） | `arena`、`test` | Ct 自有值类型，不映射语言级语义 |
 | C 资源句柄（逃生层，保留） | `io`（`File` / `FileDesc`）、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`、`net::Socket` | 包装 `FILE *` / fd / `DIR *` / `timer_t` 等 C 资源，不是语言级类型 |
 | 原语方法层（逃生层） | `num`、`math`、`search`、`env`、`process`、`errno`、`wchar` | 宿主是 C 原语或 namespace，不定义拥有型值 |
 | POSIX 直连（逃生层） | `posix`、`mmap`、`poll`、`thread`、`iso_c` | 只做 libc/POSIX 直映射 |

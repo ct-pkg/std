@@ -76,7 +76,7 @@ vtable、不分配、不持有长度。真正拥有内存、带长度的字符�
 **兜底：`TextOps`。** 形态合规、不暗示拥有；但本模块是**字节**层，码点/字素在 `std::utf8`，
 `text` 比 `str` 更容易让人以为这里管编码。
 
-**已否决：`CharOps`。** 在 CT 里 `char` 是**单字符标量**，`std::num` 的 `Char` trait
+**已否决：`CharOps`。** 在 Ct 里 `char` 是**单字符标量**，`std::num` 的 `Char` trait
 （`std/num/Num.m.ct:94`）已经承载 `is_digit` / `is_alpha` / `is_space` / `is_upper` / `is_lower` /
 `to_upper` / `to_lower` 这批字符判断方法（`:104-112` 映射到 `char` 宿主）。叫 `CharOps` 会把读者
 引向「字符判断层」，与真实含义（借用的字符串方法层）相差更远，误解比原名 `String` 更深，故排除。

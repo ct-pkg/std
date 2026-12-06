@@ -49,7 +49,7 @@ sizeof_atomic_flag=1 align_atomic_flag=1
 - `_Atomic(int)` 与 `int` 同宽同对齐，`AtomicInt` 可以按值嵌入其他结构体，不引入填充差异；
 - C 的 `atomic_flag` 只有 1 字节，与 `_Atomic(int)` **不同宽**，因此 `AtomicFlag` 不能用
   `atomic_flag` 的 ABI，也不能把 `AtomicFlag *` 传给期望 `atomic_flag *` 的 C API；
-- 本模块的类型是 CT 自有类型，只承诺 CT 侧方法，不与 C 的 `atomic_flag` 互换。
+- 本模块的类型是 Ct 自有类型，只承诺 Ct 侧方法，不与 C 的 `atomic_flag` 互换。
 
 ## 4. 方法生成
 

@@ -121,7 +121,7 @@ badtype.ct:5:5: error: a static trait has no interface value
 
 ## 5. 现状怎么用（真编译、真运行）
 
-样例（CT 源文件）：
+样例（Ct 源文件）：
 
 ```ct
 import std::io::Io;
@@ -208,7 +208,7 @@ missing.close-> 0
 本文的结论「两个都是方法层 trait，`File` 挂 `IoFile *`」在 **0.7.0（P3）** 之后不再成立：
 
 - `std/io/File.m.ct` 已删除；`IoFile` 别名退役。
-- `File` / `FileDesc` 改为 CT struct + `use Drop` + 幂等 `close()`（commit `54660df`），
+- `File` / `FileDesc` 改为 Ct struct + `use Drop` + 幂等 `close()`（commit `54660df`），
   方法用 `->`；`open` 在 0.4.0 已改名 `open_file`，`printf` 已删除。
 - 因此本文 §2 的方法表、§6 的改名建议（`Path` → `PathOps`、`File` → `FileOps`）**不再执行**：
   `File` 不再是 trait；`Path` 保留现名（0.7.0 的字符串工厂单元是 `Path.m.ct`，返回

@@ -14,7 +14,7 @@ applies-to: v0.15.0
 ## 范围
 
 **做**：`pwd` / `grp` 字段拷贝；`sched_yield` 与优先级范围；`shm_open`/`shm_unlink`；`termios` 的 `isatty`/`tcgetattr`/`tcsetattr` 基本项；`glob` 句柄；`aio` / `mq` / `posix_spawn` 按探针结果做或 deferred。
-**不做**：不建 CT 值类型；不承诺跨平台结构布局。
+**不做**：不建 Ct 值类型；不承诺跨平台结构布局。
 
 ## 交付物
 

@@ -1,4 +1,4 @@
-# `std` — CT 标准库（ct-pkg 包）
+# `std` — Ct 标准库（ct-pkg 包）
 
 `std` 是**源码库**，不是 `ct` 二进制的一部分：`import std::io::File` 只在显式 `-I` 下解析，
 编译器没有默认搜索路径。仓库根就是包根，`std/` 子目录是命名空间根。
@@ -12,7 +12,7 @@
   - **C 宿主映射**（`.m.ct` + 同名 `.shim.h`）：`io` / `fs` / `utf8` / `num` / `math` /
     `search` / `env` / `process` / `errno` / `wchar` / `time` 的方法层。接收者是 C 已有类型
     （`char *`、`int`、`double` …），调用点直接展开成 C 调用。
-  - **CT 自有类型**（`.h.ct`）：`arena` / `test` 的值类型，以及资源句柄 `io::File` /
+  - **Ct 自有类型**（`.h.ct`）：`arena` / `test` 的值类型，以及资源句柄 `io::File` /
     `io::FileDesc`、`fs::Dir`、`locale::LocaleHandle`、`time::Timer`；`net::Socket` 是
     `FileDesc` 的别名。`Arena` / `Test` 走 trait + vptr，资源句柄用固有 `impl` + `use Drop`
     （无 vptr）。
@@ -22,7 +22,7 @@
   `char *` 的 UTF-8 解码/编码、不定义类型；普通打印用 `core::Str.println()`，`std::io::Stdout`
   只用于流与文件句柄。
 - 范围已扩到 **ISO C17 + POSIX.1-2017**（变参除外）；新 phase 与逐项清单见
-  [`docs/planning/roadmap.md`](docs/planning/roadmap.md)。正则只做不透明句柄，不做 CT 语法糖。
+  [`docs/planning/roadmap.md`](docs/planning/roadmap.md)。正则只做不透明句柄，不做 Ct 语法糖。
 - 不提供：堆字符串类型、Unicode 规范化 / 字素簇、变参 `scanf`/`printf` 族。
 - 不分配内存的模块（`fs` / `utf8` / `num` / `math` 的文本化）一律写调用方缓冲区，
   容量不足返回 `-1`。
@@ -107,7 +107,7 @@ ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFA
 `defer { delete }` 释放）。`0.8.0`（P4）补全 `std::fs`：`access` / `read_link` / `resize` /
 `set_mode` / `size` / `mode` / `modification_time` / `is_readable` / `is_writable` / `resolve_path`、
 `scan_directory` 流式回调、`Dir` 目录流与 `Stat` 元数据镜像；`read_file` / `write_file` 改名
-`read` / `write`。`0.7.0`（P3）把 `std::io` 的资源句柄改成 CT struct：`File`（`FILE *`）
+`read` / `write`。`0.7.0`（P3）把 `std::io` 的资源句柄改成 Ct struct：`File`（`FILE *`）
 与 `FileDesc`（fd）都带 `use Drop` 与幂等 `close()`；新增 `seek` / `tell` / `rewind_start` /
 `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` /
 `read_line` / `write_line` / `flush`、`adopt_file` / `adopt_file_desc` 与 FileDesc flag 常量；
@@ -239,11 +239,11 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 | `int` | `IntTimer` | `make_timer` `make_timer_once`（`std::time`） |
 | namespace `std::io` | `Stdout` | `puts` `putchar` `getchar` `fflush` `write` `write_line` |
 | namespace `std::fs` | `FsEnv` | `get_last_error`（最近一次 `std::fs` 调用的 `errno` 快照，成功为 0） |
-| `File *` | `impl File`（CT struct + `Drop`） | `read` `write` `close` `seek` `tell` `rewind_start` `at_end_of_file` `has_error` `clear_error` `read_char` `write_char` `unread_char` `read_line` `write_line` `flush` |
-| `FileDesc *` | `impl FileDesc`（CT struct + `Drop`） | `read` `write` `seek` `tell` `close` `raw_file_desc` `send` `receive` |
-| `Dir *` | `impl Dir`（CT struct + `Drop`） | `next` `rewind` `close` `tell` `seek` `path` `enter` |
+| `File *` | `impl File`（Ct struct + `Drop`） | `read` `write` `close` `seek` `tell` `rewind_start` `at_end_of_file` `has_error` `clear_error` `read_char` `write_char` `unread_char` `read_line` `write_line` `flush` |
+| `FileDesc *` | `impl FileDesc`（Ct struct + `Drop`） | `read` `write` `seek` `tell` `close` `raw_file_desc` `send` `receive` |
+| `Dir *` | `impl Dir`（Ct struct + `Drop`） | `next` `rewind` `close` `tell` `seek` `path` `enter` |
 | `Stat *` | `impl Stat`（纯值） | `is_regular` `is_directory` `is_symlink` `is_other` |
-| `Timer *` | `impl Timer`（CT struct + `Drop`） | `start` `stop` `remaining` `close` |
+| `Timer *` | `impl Timer`（Ct struct + `Drop`） | `start` `stop` `remaining` `close` |
 | `Socket *` | `pub type Socket = FileDesc;` | 与 `FileDesc *` 同一套方法，另加 `bind_to` `bind_to_address` `listen_backlog` `accept` `local_address` `local_port` `shutdown_*` `set_option` `set_reuse_address` `set_*_timeout` `send_to` `receive_from` `send_message` `receive_message` |
 | namespace `std::net` | `Net` | `resolve_host` |
 | `int` | `Int` | `abs` `clamp` `max` `min` `to_str` `to_base` |
@@ -274,8 +274,8 @@ API 稳定性、不提供 README；公开它们需要单独的 phase（补 READM
 | --- | --- | --- |
 | `char *` 上的值方法 | `s.length()`、`path.exists()`、`buf.encode(cp, cap)` | 最常用；`encode` 的接收者是输出缓冲区 |
 | 命名空间函数 | `std::io::Stdout.puts(s)`、`std::search::Search.sort(base, n, size, cmp_int)` | 必须带全命名空间 |
-| 资源句柄（CT struct + `Drop`） | `File *f = path.open_file("w")`，再 `f->write(...)` / `f->close()`；或 `own File *f = std::io::open_file(...)` | 指针 + `use Drop`；`close()` 幂等，`Drop` 释放，方法用 `->` |
-| CT 自有类型 | `ap->alloc(8)`、`tp->report()` | 先声明值再取地址；裸 `malloc` 的 vptr 是垃圾 |
+| 资源句柄（Ct struct + `Drop`） | `File *f = path.open_file("w")`，再 `f->write(...)` / `f->close()`；或 `own File *f = std::io::open_file(...)` | 指针 + `use Drop`；`close()` 幂等，`Drop` 释放，方法用 `->` |
+| Ct 自有类型 | `ap->alloc(8)`、`tp->report()` | 先声明值再取地址；裸 `malloc` 的 vptr 是垃圾 |
 
 ### 5.2 两种实现，两个代价
 
@@ -338,7 +338,7 @@ int main(void)
 「内置层缺失」（ct-lang SH-76）；局部声明的 `core::Vec`/`core::Map` 不自动清零，先写 `v.h = 0`。
 
 `arena` / `test` 仍是本包的原生 OO：先声明值、取地址，再调方法，`Arena` 用 `reset()` /
-`free_all()`，`Test` 无资源。资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 是 CT struct +
+`free_all()`，`Test` 无资源。资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 是 Ct struct +
 `use Drop` + 幂等 `close()`。句柄只作语句调用时优先写 `own File *f = std::io::open_file(...)`；
 捕获方法返回值、转存或传参时写 `defer { delete h; }`（1.2.1 上 F-5 仍会丢掉 Drop；见
 [资源裁定](docs/design/decision-resource-ownership.md) 与
@@ -427,9 +427,9 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `use` | `struct ... use Trait` 把 vtable 指针追加到结构体尾部；`use Drop` 只置位、不加 vptr | `struct Arena { ... } use ArenaOps`、`struct File { ... } use Drop` |
 | `vptr` | 由 `use` 追加的 vtable 指针，方法调用经它间接分派 | 生成代码里的 `__vptr`，以及导出头里的 `__arenaops_vptr`；`sizeof(Arena) == 32`（24 字节字段 + 8 字节 vptr） |
 | `shim` | 与 `.m.ct` / `.h.ct` 同名的 `.shim.h`，C 实现在里面且是 `static inline`，每个消费单元各复制一份 | `CharStr.shim.h`、`Fs.shim.h`、`File.shim.h`、`FileDesc.shim.h`、`LocaleHandle.shim.h`、`Process.shim.h` |
-| `pub type` | CT 侧的类型别名，只改 CT 名字，不改任何 C 符号 | `FileDescFactory.m.ct` 的 `pub type FileDescHandle = struct std_io_FileDesc;`：映射单元用它命名 `.h.ct` 生成的 C tag |
-| `File` / `FileDesc` | 包内两个资源句柄：`File` 包 `FILE *`，`FileDesc` 包 fd；都是 CT struct + `use Drop` | `File *` 用 `->read` / `->write` / `->close`；`FileDesc *` 用 `->read` / `->send` / `->raw_file_desc` |
-| `handle`（句柄）与裸指针 | 句柄是包装私有 C 状态的 CT 指针，只能经方法使用；裸指针没有附加语义 | `File *` / `FileDesc *` 是句柄，`->close()` 关闭内部资源；`char *` / `void *` 是裸指针，`f->close()` 不是 `free(f)` |
+| `pub type` | Ct 侧的类型别名，只改 Ct 名字，不改任何 C 符号 | `FileDescFactory.m.ct` 的 `pub type FileDescHandle = struct std_io_FileDesc;`：映射单元用它命名 `.h.ct` 生成的 C tag |
+| `File` / `FileDesc` | 包内两个资源句柄：`File` 包 `FILE *`，`FileDesc` 包 fd；都是 Ct struct + `use Drop` | `File *` 用 `->read` / `->write` / `->close`；`FileDesc *` 用 `->read` / `->send` / `->raw_file_desc` |
+| `handle`（句柄）与裸指针 | 句柄是包装私有 C 状态的 Ct 指针，只能经方法使用；裸指针没有附加语义 | `File *` / `FileDesc *` 是句柄，`->close()` 关闭内部资源；`char *` / `void *` 是裸指针，`f->close()` 不是 `free(f)` |
 | `char *` | 全仓共享的映射宿主，任何模块都能往上挂 trait，代价是方法名全局唯一 | `core::CharStr`、`FsOps`、`Utf8Ops` 和 `Path` 都映射到它上面；新增方法前先查 §4.2 |
 | `type key`（类型键） | 编译器给宿主去重的键，丢弃顶层 `const` | `const char *` 与 `char *` 是同一宿主；字面量能直接作接收者，因为 `core::CharStr` 没有写接收者的方法 |
 | `borrow`（借用） | 只保存指针，不复制，也不负责释放 | 本包的 `fs` / `utf8` / `num` / `math` 只写调用方缓冲区、不保存指针；内建 `core::Vec` / `core::Map`（不属于本包）的元素与键是借用，`release` 不回收它们 |
@@ -469,7 +469,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `0.23.1` | 已打 `v0.23.1` | **ct 1.3.0 兼容**：shim 改用 `ct_std_*`、`tests/str` 归还 core、`fs` errno 快照；`requires` 抬到 1.3.0；测试 25/25。 |
 | `0.23.0` | 已打 `v0.23.0` | **`v0-PH-23`**：`g2/g3/g5` 接 `spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补台账字段、删除 1.17 旧副本、固化发布纪律；测试 26/26，gates 10/10，spec selftest 71/71；API 不变。 |
 | `0.22.1` | 已打 `v0.22.1`（V-7 破例 fix tag） | **Linux/GCC C11 POSIX 修复**：`std/fs/Fs.shim.h` 补 `<sys/types.h>`；`tests/run.sh` 与 bootstrap seed 补 `-D_DEFAULT_SOURCE`；消费方构建示例同步。issue 0016；API 不变。 |
-| `0.22.0` | 已打 `v0.22.0` | **`v0-PH-22`**：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版）；`AtomicFlag` 为 4 字节 CT 自有类型；消费方需 `--std=c11`（D-007，issue 0014）；测试 26/26。 |
+| `0.22.0` | 已打 `v0.22.0` | **`v0-PH-22`**：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版）；`AtomicFlag` 为 4 字节 Ct 自有类型；消费方需 `--std=c11`（D-007，issue 0014）；测试 26/26。 |
 | `0.21.1` | 无 tag（fix，V-7） | **测试门禁修复**：`tests/run.sh` 每次 `ct build` 使用 `--outdir` 按夹具隔离生成物，修复共享 `.ctbuild` 导致的 `thread` 假红；issue 0011。 |
 | `0.21.0` | 已打 `v0.21.0` | **`v0-PH-21`**：移除 `std::str`；ct 1.2 对齐（search 函子、`c-boundary` / `leaks`、`core::` 拼写、`own` 夹具、特性复核）。 |
 | `0.20.2` | 无 tag（fix，V-7） | **ct 1.2.1 兼容**：`Test` / `Arena` 去掉 `.h.ct` 的 libc include，`FileDesc` 的 `self` 返回加显式转换；`requires` 保持 `0.67.0`。issue 0009。 |
@@ -487,7 +487,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `0.10.0` | 未发布（开发里程碑，未打 tag） | **P6 资源模板收口**：`File` / `FileDesc` / `Dir` / `Timer` 的 `Drop` 统一调用幂等 `close()`；`Timer` 新增 `close`；`std::net::Socket` 声明为 `FileDesc` 别名（无新类型）。 |
 | `0.9.0` | 未发布（开发里程碑，未打 tag） | **P5 time**：`Time` namespace（`now_*` / `diff_seconds` / `sleep_milliseconds` / `get_cpu_ticks` / 日历字段 / `format` / `from_parts`）与 `Timer`（`make_timer` / `make_timer_once` + `start` / `stop` / `remaining`；无回调，到期走信号）。 |
 | `0.8.0` | 未发布（开发里程碑，未打 tag） | **P4 fs 补全**：路径方法补 10 个；`read_file`/`write_file` → `read`/`write`；新增 `Dir`（`own` 工厂 + 字符串工厂）与 `Stat` 字段镜像；`scan_directory` 流式回调；`resolve_path` 为词法绝对路径。 |
-| `0.7.0` | 未发布（开发里程碑，未打 tag） | **P3 stdio 资源化**：`IoFile` 退役，`File` / `FileDesc` 改为 CT struct + `use Drop`；补全 seek/tell/EOF/错误位/字符与行 IO/flush/adopt；方法调用改 `->`；`own` 只认自由工厂。 |
+| `0.7.0` | 未发布（开发里程碑，未打 tag） | **P3 stdio 资源化**：`IoFile` 退役，`File` / `FileDesc` 改为 Ct struct + `use Drop`；补全 seek/tell/EOF/错误位/字符与行 IO/flush/adopt；方法调用改 `->`；`own` 只认自由工厂。 |
 | `0.6.0` | 未发布（开发里程碑，未打 tag） | **P2 五个新模块**：`std::env` / `std::process` / `std::errno` / `std::locale` / `std::wchar`；`LocaleHandle` 用 `own` + `Drop`，`apply` 明确为进程全局副作用。 |
 | `0.5.0` | 已打 `v0.5.0` | **P1 补齐**：`Char` 新增 7 个谓词；`CStrOps`（现 `CharStr`）新增 `copy_from` / `move_from` / `fill` / `compare_with` / `find_byte` / `compare_prefix` / `split_into`（`copy_to` 移除）；`Float` / `Real` 扩到完整 libm 方法族，七个生僻名改全称，`is_inf` → `is_infinite`，数学只保留方法形态；新增 `std::search`。 |
 | `0.4.0` | 已打 `v0.4.0` | **破坏性改名与删除**（P0）：`String` → `CStrOps`（`0.20.0` 起为 `CharStr`）；`len` → `length`；`open` → `open_file`；`to_upper` / `to_lower` → `uppercase` / `lowercase`；删除 `to_string`（只剩 `to_str(out, cap)`）与 `std::io` 的变参 `printf`（`Io.h.ct` 移除，输出改用 `std::io::Stdout`）。 |
@@ -641,7 +641,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 
 - 内建 `core::CharStr` 的 `length()` —— 字符串长度查询的惯用名，首词不是动词，按保留名处理；
 - `std::num` 的 `max()` / `min()` —— `0.2.0` 起的存量名，数学惯用词，首词不是动词，
-  但已列入保留清单（CT 侧同步补进 §5.1）。
+  但已列入保留清单（Ct 侧同步补进 §5.1）。
 
 除以上保留名与 libc 直映射外，本包没有任何首词非动词的方法。
 

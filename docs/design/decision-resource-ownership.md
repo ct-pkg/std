@@ -1,10 +1,10 @@
-# 资源对象的形态裁定：CT struct + `Drop`，但释放协议用 `defer { delete }`
+# 资源对象的形态裁定：Ct struct + `Drop`，但释放协议用 `defer { delete }`
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 裁定记录；解决 P2–P7 施工中「`own` 能不能作为资源释放协议」的争议 |
 | 依据 | 正席 / 反席两轮对抗实测（ct v0.67.0，macOS arm64），探针分别在 `/tmp/battle-pro`、`/tmp/battle-con` |
-| 结论 | 资源类型用 **CT struct + `use Drop` + 幂等 `close()` + 双工厂**；**释放协议定为 `defer { delete h; }`**，`own` 不再是文档默认 |
+| 结论 | 资源类型用 **Ct struct + `use Drop` + 幂等 `close()` + 双工厂**；**释放协议定为 `defer { delete h; }`**，`own` 不再是文档默认 |
 | 影响 | P2 `LocaleHandle`、P3 `File` / `FileDesc`、P4 `Dir`、P5 `Timer`、P7 `Socket`（`FileDesc` 别名） |
 
 ## 1. 争议
@@ -31,7 +31,7 @@
 
 ## 3. 两席立场
 
-- **正席**：A（CT struct + Drop + 双工厂）在类型安全、零 vptr、同一 C tag 三点上成立；但 `own` 的
+- **正席**：A（Ct struct + Drop + 双工厂）在类型安全、零 vptr、同一 C tag 三点上成立；但 `own` 的
   自动释放不可靠，必须改成「自由工厂 + `defer { delete }`」或出参式方法。
 - **反席**：拒绝 A，理由是 `own` 与方法工厂不兼容、F8 一整套静默错误、Drop 不是 RAII、成本高于
   16 B/句柄的包装体泄漏；主张退回不透明别名 + 显式 `close()` + `defer`。
@@ -40,14 +40,14 @@
 
 **采用正席的类型与工厂结构，采用反席的释放协议。**
 
-1. **类型**：资源类型是 CT struct + `use Drop` + 固有 `impl`（无 vptr）。`Drop` 只调用显式
+1. **类型**：资源类型是 Ct struct + `use Drop` + 固有 `impl`（无 vptr）。`Drop` 只调用显式
    `close()`（`File` / `FileDesc` / `Dir` / `Timer`），绝不 `free(self)`——结构体由 `delete` 或
    `own` 释放。
 2. **双工厂**：`.h.ct` 里的自由函数工厂（`std::io::open_file`、`std::io::open_as_file_desc`、
    `std::fs::open_dir`、`std::fs::current_dir`、`std::time::make_timer`、`std::locale::make_locale`、
    `std::net::connect`）返回同一类型，供 `own` 使用；`.m.ct` 里的字符串 / 数值工厂
    （`path.open_file`、`path.open_as_file_desc`、`"d".open_dir`、`(100).make_timer`、
-   `"host:80".connect`、`"zh".make_locale`）保持 CT 的「字符串起头」写法。
+   `"host:80".connect`、`"zh".make_locale`）保持 Ct 的「字符串起头」写法。
 3. **释放协议（文档默认）**：拿到句柄后**下一行**写 `defer { delete h; }`。它覆盖正常落出、
    `return`、`break`、`continue`，在 v0.67.0 上 0 leak；`close()` 幂等，提前 close 后 defer 的
    `delete` 仍是安全的两步（Drop 看到已关闭的句柄直接返回）。
@@ -63,8 +63,8 @@
 | 设计写法 | 实际落地 | 原因 |
 | --- | --- | --- |
 | `own File *f = "p".open_file("r")` | `File *f = "p".open_file("r"); defer { delete f; }` 或 `own File *f = std::io::open_file("p", "r");` | F-1 / F-5 |
-| `Dir.current()` | 自由函数 `std::fs::current_dir()`；字符串工厂 `"d".open_dir()` | 类型静态工厂不能初始化 `own`，也不在 CT 的 `map trait` 形态里 |
-| `Time.year(t)` | namespace 形态 `std::time::Time.year(t)`（trait `Time` + `for namespace std::time`） | CT 的 namespace 静态方法就是 `namespace::Trait.method` |
+| `Dir.current()` | 自由函数 `std::fs::current_dir()`；字符串工厂 `"d".open_dir()` | 类型静态工厂不能初始化 `own`，也不在 Ct 的 `map trait` 形态里 |
+| `Time.year(t)` | namespace 形态 `std::time::Time.year(t)`（trait `Time` + `for namespace std::time`） | Ct 的 namespace 静态方法就是 `namespace::Trait.method` |
 | `"zh".make_locale()` → `own Locale` | 同一 `LocaleHandle`，方法工厂需 `delete`；自由工厂 `std::locale::make_locale(name)` 才有 `own` | F-1 |
 | `Socket` 为 `FileDesc` 同义别名 | `pub type Socket = FileDesc;`（同一 C tag，方法一套） | 实测跨单元别名可用；`own Socket` 受 F-1 限制时退回 `FileDesc` |
 

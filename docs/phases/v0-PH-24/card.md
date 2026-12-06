@@ -112,7 +112,7 @@ claim-cr / negative / phase-freeze / red-proof / tag）和 1 条 `skip g8-versio
 - 规范：2.0.0；`g8` 六项与 `g8-version` 判定以规范仓为准（PN-11）。
 - 偏离：issue 0015 的 vendored `spec.py` 行解析偏离仍生效，重新 vendor 时须复核；g4 legacy
   差异见「待 USER 签字的 deviation」。
-- 外部：issue 0014（CT 上游 C11 清单键）保持 `open`，不阻断本 phase。
+- 外部：issue 0014（Ct 上游 C11 清单键）保持 `open`，不阻断本 phase。
 
 ## 已知风险
 

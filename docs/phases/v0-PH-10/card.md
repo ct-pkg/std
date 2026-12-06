@@ -22,7 +22,7 @@ applies-to: v0.13.0
 - `semaphore`：`sem_init` / `sem_wait` / `sem_post` / `sem_destroy`。
 - PH-9 deferred 的 `complex` / `stdatomic` / `threads` / `uchar` 重新评估；不能做则维持 deferred 并写目标。
 
-**不做**：不建 `Mutex` / `Cond` / `PollSet` 等 CT 值类型；不承诺跨平台结构布局；不做 Windows。
+**不做**：不建 `Mutex` / `Cond` / `PollSet` 等 Ct 值类型；不承诺跨平台结构布局；不做 Windows。
 
 ## 交付物
 

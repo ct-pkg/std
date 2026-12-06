@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0014 |
-| 状态 | **open**（上游依赖；待 CT 提供 C 标准清单键或 install 传播） |
+| 状态 | **open**（上游依赖；待 Ct 提供 C 标准清单键或 install 传播） |
 | 类型 | 上游能力缺口（包清单 / 消费方构建） |
 | 版本落点 | 无版本变更（仅登记依赖；修复前由文档说明） |
 | 提出日期 | 2026-12-02 |
@@ -17,7 +17,7 @@ status: open
 
 ## 1. 现象
 
-`std::atomic` 的生成的 C 使用 C11 `_Atomic(int)`，但 CT 1.2.1 的 `ct.pkg` 没有可用的 C 标准键。
+`std::atomic` 的生成的 C 使用 C11 `_Atomic(int)`，但 Ct 1.2.1 的 `ct.pkg` 没有可用的 C 标准键。
 把 `cflags` / `c-std` / `std` / `c-standard` 写进清单后，`ct build` 生成的 `cc` 行仍是
 `-std=c99`；这些键被当作未知键跳过。
 

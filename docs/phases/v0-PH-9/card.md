@@ -5,7 +5,7 @@ applies-to: v0.12.0
 | 项 | 值 |
 | --- | --- |
 | 编号 | `v0-PH-9` |
-| 目标 | 按 ISO C17 头文件逐项补齐 std 的缺口，不引入 CT 值类型，变参函数除外 |
+| 目标 | 按 ISO C17 头文件逐项补齐 std 的缺口，不引入 Ct 值类型，变参函数除外 |
 | 规范版本 | 1.17.0 |
 | version-minor | 9（收口 `0.13.0`，含永久偏移 `+4`） |
 | 依赖 | `v0-PH-8` 已收口；D-002 |
@@ -27,7 +27,7 @@ applies-to: v0.12.0
 **不做**：
 
 - 变参 `scanf` / `printf` / `v*` 族；`setjmp` / `stdarg` / `tgmath` 只写直调说明。
-- 不建 CT 值类型；`div_t` / `ldiv_t` / `complex` 用出参或两数表示。
+- 不建 Ct 值类型；`div_t` / `ldiv_t` / `complex` 用出参或两数表示。
 
 ## 交付物
 
@@ -77,6 +77,6 @@ applies-to: v0.12.0
 
 | 风险 | 触发信号 | 处置 |
 | --- | --- | --- |
-| CT 没有 complex/atomic 类型 | 探针编译失败 | 缺口表标 `deferred`，目标 PH-10 或单独立项 |
+| Ct 没有 complex/atomic 类型 | 探针编译失败 | 缺口表标 `deferred`，目标 PH-10 或单独立项 |
 | `div_t` 结构体无法返回值 | 只能出参 | 用 `div_quot`/`div_rem` 两函数 |
 | 平台差异 | macOS/Linux 声明不同 | shim 条件编译 + Podman 复验 |

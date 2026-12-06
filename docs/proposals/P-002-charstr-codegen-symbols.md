@@ -7,7 +7,7 @@ applies-to: v0.24.0
 | 提案编号 | P-002 |
 | 提出日期 | 2026-12-06 |
 | 提出方 | std 项目会话 |
-| 目标项目 | CT 工具链（ct-lang） |
+| 目标项目 | Ct 工具链（ct-lang） |
 | 关联本仓条目 | issue 0019；相邻 issue 0017 §8 |
 | 性质 | 跨项目提案；受理、编号与排期由目标项目决定 |
 
@@ -94,7 +94,7 @@ ct_str_compare_n(const char *a, int alen, const char *b, int blen)
 
 | 项 | 值 |
 | --- | --- |
-| CT | `v1.3.2` |
+| Ct | `v1.3.2` |
 | 平台 | macOS arm64，Apple clang |
 | std | `0.24.0`，提交 `7aea0c7`（复现不依赖 std 的 `std/str`） |
 | 复现文件 | `/tmp/p002-charstr.ct`（仅 import `std::test::Test`，使用 core `CharStr`） |

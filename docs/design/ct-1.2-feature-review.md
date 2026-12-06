@@ -1,6 +1,6 @@
 applies-to: v0.21.0
 
-# CT 1.2.1 语言特性复核（`v0-PH-21` T9）
+# Ct 1.2.1 语言特性复核（`v0-PH-21` T9）
 
 所有者 2026-12-02 要求：对 ct 1.2.1 的语言特性逐项重新盘点，能用尽用；此前暂缓的
 `ref` / `out`、`T[]` 与泛型、`own` 默认写法也要重新论证；确实不适用或与包边界冲突的，
@@ -36,7 +36,7 @@ applies-to: v0.21.0
 
 ### 2.2 `ref` / `out`
 
-**原生 CT 函数可用。** 探针 `void get(out int x) { x = 7; }` + `get(n)`（调用点不写 `&`）：
+**原生 Ct 函数可用。** 探针 `void get(out int x) { x = 7; }` + `get(n)`（调用点不写 `&`）：
 
 ```text
 'cc' -std=c99 -I '.ctbuild' '.ctbuild/out_native.c' '-o' 'out_native.bin'
@@ -74,7 +74,7 @@ error: use of undeclared identifier 'T'
 
 **约束与边界。** 泛型实参不能进 `map trait`；`T[]` 只能出现在参数 / 局部 / 返回，不能进
 字段、接口值、容器或泛型实参。`std::search` 若要改成切片 + 泛型，只能放弃 `qsort` /
-`bsearch` 的 C ABI 与 `map trait`，另写一套 CT 侧算法；这属于新 API 设计，不是本 phase 的
+`bsearch` 的 C ABI 与 `map trait`，另写一套 Ct 侧算法；这属于新 API 设计，不是本 phase 的
 语法对齐。故不采纳。
 
 ### 2.4 `defer` / `errdefer` / `Result` / `?`
@@ -82,7 +82,7 @@ error: use of undeclared identifier 'T'
 - `defer` 已是资源释放的既有写法，保留。
 - `errdefer` 只在 `return err:` 错误出口触发；本包工厂以 `NULL` / `-1` 表示失败，没有
   `Result` 返回，故 `errdefer` 无可挂载的错误出口。
-- `Result` / `?` 会把公共 API 从 C ABI 的错误码改成 CT 专有返回类型，破坏 `.m.ct` 与
+- `Result` / `?` 会把公共 API 从 C ABI 的错误码改成 Ct 专有返回类型，破坏 `.m.ct` 与
   C 消费者的契约；不采纳。
 
 ### 2.5 `String` / `Str` / `Box` / ADT / 字符串扩展
@@ -103,7 +103,7 @@ error: use of undeclared identifier 'T'
 'cc' -std=c11 -I '.ctbuild' '.ctbuild/atomic.c' '-o' 'atomic.bin'
 atomic rc=0
 ```
-这解除了 `docs/iso-c-gap.md` 中 `stdatomic.h` 的“CT 无泛型原子类型”阻塞。
+这解除了 `docs/iso-c-gap.md` 中 `stdatomic.h` 的“Ct 无泛型原子类型”阻塞。
 
 但新增 `std::atomic` 会把模块数从 19 推到 20，并需要独立的 API 设计、夹具与文档；它超出
 `v0-PH-21`「删 `std::str` + 语法对齐」的范围。登记为 `v0-PH-22` 候选，本 phase 不实现。
