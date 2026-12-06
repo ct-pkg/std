@@ -1,0 +1,55 @@
+---
+id: 0019
+status: open
+---
+
+# Issue 0019：ct 1.3.2 的 `CharStr` `slice`/`compare` codegen 与 core 声明不一致
+
+| 项 | 值 |
+| --- | --- |
+| 编号 | 0019 |
+| 状态 | **open**（上游依赖；待 ct-lang 修复） |
+| 类型 | 上游 codegen/API 不一致（core `CharStr`） |
+| 版本落点 | 无（std 不改 core；修复后恢复 `tests/str`） |
+| 提出日期 | 2026-12-06 |
+| 来源 | ct v1.3.2 复测 `tests/str/main.ct` |
+| 关联 | issue 0017 §8；`tests/str`（core 测试，归 ct-lang） |
+
+## 1. 现象
+
+`tests/str/main.ct` 调用的内置字符串方法 `slice` / `compare`，在 ct v1.3.2 生成的 C
+里变成 `ct_str_slice` / `ct_str_compare`，但 core 实际声明的是
+`ct_str_slice_copy` / `ct_str_compare_n`。编译器因此报 implicit declaration。
+
+## 2. 复现
+
+```text
+$ ct --version
+ct v1.3.2
+$ ct build -I . tests/str/main.ct -o /tmp/std-str
+tests/str/main.ct:34:51: error: call to undeclared function 'ct_str_slice'
+  note: 'ct_str_slice_copy' declared here
+tests/str/main.ct:46:51: error: call to undeclared function 'ct_str_compare'
+  note: 'ct_str_compare_n' declared here
+```
+
+## 3. 影响
+
+- `std/str` 已在 v0-PH-21 移除，`tests/str` 是 core `CharStr` 的遗留测试；
+- std 门禁已跳过该目录，`tests/run.sh` 为 25/25，不受影响；
+- 该缺陷属 ct-lang 的 core/codegen 对齐，std 不增加 `ct_str_*` shim。
+
+## 4. 处置
+
+- 报 ct-lang 修复 `slice` / `compare` 的生成名或补声明；
+- 修复后把 `tests/str` 恢复进 std 门禁（26/26），并删除 `tests/run.sh` 的跳过；
+- 在此之前，std 以 issue 0017 的 0.23.1 兼容面为准，不把 core 缺陷计入 std 发布阻塞。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0019 |
+| 状态 | open |
+| 写者角色 | DEV |
+| 落点 | 外部（ct-lang） |

@@ -10,9 +10,9 @@ status: fix_verified
 | 编号 | 0017 |
 | 状态 | **fix_verified**（0.23.1；2026-12-04） |
 | 类型 | 构建兼容性缺陷（ct 1.2.6） |
-| 版本落点 | 待定（0.23.1 PATCH 或下一 MINOR） |
+| 版本落点 | `0.23.1`（已发布，`v0.23.1`） |
 | 来源 | 本机 ct v1.2.6 复测；`ct build tests/io/main.ct`、`tests/net/tcp.ct` |
-| 关联 | issue 0009（ct 1.2 strict 边界）、`ct.pkg` 的 `requires = ct >= 1.2.1` |
+| 关联 | issue 0009（ct 1.2 strict 边界）、`ct.pkg` 的 `requires = ct >= 1.3.0` |
 | 提出日期 | 2026-12-04 |
 
 ## 1. 现象
@@ -232,5 +232,13 @@ ok: 4 criteria
 $ bash tools/check.sh all | tail -1
 gates: 10 ok, 0 failed/blocked; spec.py selftest ok
 ```
+
+### 8.1 ct 1.3.2 复测（2026-12-06）
+
+- `ct v1.3.2` 下 `tests/run.sh` 为 25/25，`ct pkg check .` 为 `ok: 4 criteria`，
+  `spec.py selftest` 71/71；io/net/fs/iso_c/time/locale/all 均通过。
+- `tests/str` 仍失败：`ct_str_slice` 对 `ct_str_slice_copy`、`ct_str_compare` 对
+  `ct_str_compare_n`；属 core codegen，见 issue 0019。std 门禁继续跳过该目录。
+- CI host 仍 pin `v1.3.0`，`compiler-head` 跟踪 ct-lang main；1.3.2 为本地验证通过。
 
 修复提交与 tag 见 0.23.1 收口；`v0.23.1` 为所有者签字的 V-7 例外。
