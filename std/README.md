@@ -11,7 +11,6 @@
 | `std::num` | `std::num::Num` | [num/README.md](num/README.md) |
 | `std::math` | `std::math::Real`（`Float` / `Real`） | [math/README.md](math/README.md) |
 | `std::search` | `std::search::Search` | [search/README.md](search/README.md) |
-| `std::atomic` | `std::atomic::AtomicInt` / `AtomicFlag` | [atomic/README.md](atomic/README.md) |
 | `std::arena` | `std::arena::Arena` | [arena/README.md](arena/README.md) |
 | `std::test` | `std::test::Test` | [test/README.md](test/README.md) |
 | `std::env` | `std::env::Env` | [env/README.md](env/README.md) |
@@ -26,7 +25,7 @@
 | `std::posix` | `std::posix::Posix` | 内部模块，不承诺 API |
 | `std::thread` | `std::thread::Thread` | 内部模块，不承诺 API |
 
-二十个模块中，十六个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
+十九个模块中，十五个有 README 与教程；`mmap` / `poll` / `posix` / `thread` 为**内部模块**：
 随包交付、有夹具，但不承诺 API 稳定性，也不提供 README。package 内不再有独立的 `tutorial.md`。
 
 容器不在本包：`core::Vec<T>` / `core::Map<K,V>` / `core::MapEntry<K,V>` 等属编译器内置层（`lib/core/`），
