@@ -34,7 +34,8 @@ version-minor: 25
 
 **不做**：
 
-- 不把 `concurrency` 合并进 `ct/process`。`process` 的子进程/exec/pipe 语义与
+- 不把 `concurrency` 合并进 `ct/process`。
+- 不让 CT-lang 依赖 `concurrency`；concurrency 是普通可选包，由消费方按需依赖。`process` 的子进程/exec/pipe 语义与
   `concurrency` 的原子/线程/同步语义不同；合并会混淆职责，并把 C11 带到 POSIX
   process 用户。
 - 不把 thread/mutex/condvar 一起迁入；它们留给 concurrency 的 C1/C2 路线图。
@@ -57,7 +58,7 @@ version-minor: 25
 | T2 | std 文档与模块索引改为 19 模块，移除 atomic API 当前条目，保留 0.22 历史记录 | `grep -c '^| `std::' std/README.md` = 19；`bash tools/check.sh g1 g4` 绿 | 恢复 README / std README | S | 单提交 |
 | T3 | std 0.25.0 版本、CHANGELOG、roadmap、版本文件 | `ct.pkg version = 0.25.0`；`spec.py g8` 无 skip；三份 version 文件一致 | 恢复 0.24.0 版本文件 | S | 单提交 |
 | T4 | 发布 std 0.25.0 与 concurrency 0.1.0 | 两包各自 annotated tag 指向收口提交；CI/本地测试绿 | 删除未推送 tag；已推送按 PATCH 处理 | S | 单提交 |
-| T5 | ct-lang / ct-pkg-index 交接材料 | 版本、tag、commit、源 sha256 四项齐全；不直接修改目标仓 | 撤回交接材料 | S | 单提交 |
+| T5 | `ct-pkg-index` 登记 `concurrency` 0.1.0；std 0.25.0 仅按既有官方 pin 流程交接；**不要求 CT-lang 为 concurrency 改 pin，也不建立 CT-lang → concurrency 依赖** | 索引行含版本/tag/commit/源 sha256；`ct-lang` 无 concurrency 依赖改动 | 撤回索引登记 | S | 单提交 |
 
 ## 退出判据
 
@@ -66,7 +67,8 @@ version-minor: 25
 3. std 不再有 C11 包级要求或 `std::atomic` 当前 API 条目；0.22.0 历史记录保留。
 4. std 版本 `0.25.0`、concurrency 版本 `0.1.0`；两包版本文件/tag 各自一致。
 5. `bash tools/check.sh all` 10/10；目标提交 CI 绿。
-6. 任务清单每项可独立验收。
+6. `ct/concurrency` 通过 `ct-pkg-index` 被发现，CT-lang 不新增 concurrency 内置 pin 或反向依赖。
+7. 任务清单每项可独立验收。
 
 ## 依赖与边界
 
