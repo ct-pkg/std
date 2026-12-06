@@ -25,8 +25,8 @@ applies-to: v0.25.0
    反向依赖 std。
 4. thread/mutex/condvar 不随本 phase 迁移，留给 concurrency 路线图 C1/C2。
 5. `v0.24.0` 已发布 tag 不动；std 0.25.0 与 concurrency 0.1.0 各自独立收口。
-6. `ct/concurrency` 与 std 都只通过 `ct-pkg-index` 暴露；CT-lang 不保存内置官方版本 pin，
-   也不建立 `CT-lang → 包` 依赖。反向依赖由消费项目的 `ct.pkg` 按需声明（D-013）。
+6. `ct/concurrency` 与 std 都只通过 `ct-pkg-index` 暴露；`ct-lang` 不保存内置官方版本 pin，
+   也不建立 `ct-lang → 包` 依赖。反向依赖由消费项目的 `ct.pkg` 按需声明（D-013）。
 
 ## 签字
 

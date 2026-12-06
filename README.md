@@ -550,7 +550,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 **3) 全量改名到 `snake_case`（BREAKING）**
 
-CT 语言规范 §5.1「源码命名约定」把函数 / 方法统一到 `snake_case`（见 §11），本包相关方法随之改名，
+Ct 语言规范 §5.1「源码命名约定」把函数 / 方法统一到 `snake_case`（见 §11），本包相关方法随之改名，
 不保留旧名、不提供别名——旧名与新名同宿主会触发
 `ambiguous type-host map for method '<name>' on type 'char *'`，属性上也无法并存。
 
@@ -630,8 +630,8 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 小驼峰；直接映射 libc 的同名函数（`puts` / `putchar` / `getchar` / `fflush` / `sqrt` / `fabs` 等）
 保留原名。
 
-完整规则与评审判据见 **CT 语言规范 §5.1「源码命名约定」**（`ct-lang/docs/language-spec.md`），
-其适用范围覆盖 CT 语言自身暴露的名字、`lib/core` 内置层、本包以及所有 ct-pkg 包。本包不再另立
+完整规则与评审判据见 **Ct 语言规范 §5.1「源码命名约定」**（`ct-lang/docs/language-spec.md`），
+其适用范围覆盖 Ct 语言自身暴露的名字、`lib/core` 内置层、本包以及所有 ct-pkg 包。本包不再另立
 一套规则：本节只记录执行口径，规范修订时以 §5.1 为准。
 
 本包当前口径（`0.3.0` 起）：`char *` 宿主 25 个方法、其余宿主全部符合 §5.1 判据 1

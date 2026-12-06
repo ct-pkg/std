@@ -61,7 +61,7 @@ std 收口除 tag 外，只发布**包索引元数据**：
 1. 向 `ct-pkg-index` 提供：包名、版本、annotated tag 名、tag 指向提交、源 `sha256`；
 2. 索引维护者登记后，`ct get std` / `ct get concurrency` 从索引与 lock 解析。
 
-**CT-lang 不再保存内置官方 std/concurrency 版本 pin，也不因包发版修改
+**ct-lang 不再保存内置官方 std/concurrency 版本 pin，也不因包发版修改
 `bootstrap/ct-ast/Pkg.c` / `selfhost/ct-ast/tool/pkg/Pkg.h.ct`。** 编译器不依赖任何
 标准库包；消费项目按 `ct.pkg` 声明依赖，这是正常方向（consumer → package），不是
 package → compiler 的交接。
