@@ -44,6 +44,7 @@ tests/str/main.ct:46:51: error: call to undeclared function 'ct_str_compare'
 - 报 ct-lang 修复 `slice` / `compare` 的生成名或补声明；
 - 修复后由 ct-lang 恢复其 core 测试；std 不重新引入 `tests/str`；
 - std 以 issue 0017 的 0.23.1 兼容面为准，不把 core 缺陷计入 std 发布阻塞。
+- 交接材料：[P-002](../docs/proposals/P-002-charstr-codegen-symbols.md)（2026-12-06）。
 
 ## 台账字段
 
