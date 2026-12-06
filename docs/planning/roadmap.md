@@ -69,10 +69,6 @@ applies-to: v0.24.0
 台账、删除 1.17 旧规范副本、固化发布纪律（AGENTS 0.4）。`tests/run.sh` 26/26，
 `gates: 10 ok, 0 failed/blocked; spec.py selftest ok`，`spec.py selftest` 71/71。
 
-`v0-PH-24` 已按 D-009 开卡（`0.24.0`）：落地 `g8` 六个具名 skip、接通三份版本状态文件、
-把 `g1/g4/g8` 收敛到单一判据、补齐负例，并修正 issue 0005 的 pool/台账口径。本 phase 只开卡，
-未派工、未实施、未收口，完成后交审核人签收。
-
 ## 4. 各期目标
 
 ### v0-PH-8 工程规范纳管
