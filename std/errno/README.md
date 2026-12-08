@@ -10,7 +10,7 @@
   `set_last(code)`。
 - `strerror` 返回的是**借用**指针（下一次同类调用可能覆盖），所以本模块只提供拷贝式
   `error_message`：容量不够返回 `-1` 并清空缓冲，不截断。
-- 不提供 `E*` 常量表：常量值随平台变化，本包不在 CT 侧复制一份；需要判断具体错误时
+- 不提供 `E*` 常量表：常量值随平台变化，本包不在 Ct 侧复制一份；需要判断具体错误时
   用 `std::errno::Errno.get_last()` 与平台常量比较，或在调用方直接 `#define`。
 - 不做 `perror`：它直接写 `stderr`，输出目标不归这个模块管。
 - **跨翻译单元**：shim 是 `static inline`，`get_last()` 在调用方 TU 里读 `errno`，与失败
@@ -68,7 +68,7 @@ int main(void)
 
 ## 6. 限制与未支持
 
-- **没有常量表**：`ENOENT` 一类值不在 CT 侧提供，`.ct` 文件不能 `#include <errno.h>`。
+- **没有常量表**：`ENOENT` 一类值不在 Ct 侧提供，`.ct` 文件不能 `#include <errno.h>`。
 - **不保证线程语义**：`errno` 本身是线程局部的；本模块只做直读，不另建存储。
 - **文本随 locale 变化**：`strerror` 的文案受 `LC_MESSAGES` 影响，测试只校验长度与拷贝。
 - **不接受空缓冲**：`out == NULL` 或 `cap <= 0` 一律 `-1`。

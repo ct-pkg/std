@@ -1,6 +1,6 @@
 # `std::io` — stdio 流与文件描述符
 
-`File` 拥有一个 `FILE *`，`FileDesc` 拥有一个 fd；两者都是 CT struct + `use Drop`。
+`File` 拥有一个 `FILE *`，`FileDesc` 拥有一个 fd；两者都是 Ct struct + `use Drop`。
 `"path".open_file(mode)` / `"path".open_as_file_desc(flags)` 是表达式工厂，
 `std::io::open_file(path, mode)` / `std::io::open_as_file_desc(path, flags)` 是 `own` 工厂。
 
@@ -9,7 +9,7 @@
 - **两个资源对象**：`File`（`FILE *`）与 `FileDesc`（fd）。两者独立，不互相包装；
   `raw_file_desc()` 把 fd 交给未包装的 POSIX 接口。
 - **两个工厂，一个类型**：
-  - 字符串工厂 `path.open_file(mode)` 返回 `File *`，是 CT 的默认写法；
+  - 字符串工厂 `path.open_file(mode)` 返回 `File *`，是 Ct 的默认写法；
   - 自由函数 `std::io::open_file(path, mode)` 返回同一个 `File *`，可写 `own File *f = ...`。
   **`own` 优先用于语句式**：`own File *f = std::io::open_file(...)` 只在方法结果不作局部捕获时
   保留 Drop；捕获 `f->read(...)` / `f->write(...)` 等返回值、转存或传参时，写
@@ -18,13 +18,13 @@
   [资源对象裁定](../../docs/design/decision-resource-ownership.md) 与
   [特性复核](../../docs/design/ct-1.2-feature-review.md)。
   `FileDesc` 同理：`path.open_as_file_desc(flags)` 与 `std::io::open_as_file_desc(path, flags)`。
-- **方法用 `->`**：`File` / `FileDesc` 是 CT struct 指针，方法调用写成 `f->read(...)`，
+- **方法用 `->`**：`File` / `FileDesc` 是 Ct struct 指针，方法调用写成 `f->read(...)`，
   不是旧 `IoFile *` 时代的 `f.read(...)`。
 - **`close()` 幂等**：关闭后把内部句柄置空/`-1`，再次 `close`、`Drop`、或方法调用都安全。
   NULL 句柄同样被方法接受：`close` 返回 0，其它方法返回 `-1`。
 - **`stdout` / `stderr` / `stdin` 不包**：它们不是本包拥有的句柄，输出走
   `std::io::Stdout` 的 namespace 方法（`puts` / `write` / `write_line` / `putchar` /
-  `fflush`），输入用 `File` 打开文件或直接调 C。
+  `fflush` / `fputs`），输入用 `File` 打开文件或直接调 C。
 - **变参不包**：`printf` / `fprintf` / `scanf` / `sprintf` 族在 0.4.0 已删除，替代是
   `to_str` / `concat` 拼接后 `write`，解析用内建 `core::CharStr` 的 `parse_*`。
 - **不分配文本**：`read_line` 写调用方缓冲；行太长返回 `-1`，不返回半行。
@@ -32,7 +32,7 @@
 ## 2. 依赖与安装
 
 依赖 C 的 `<stdio.h>` / `<fcntl.h>` / `<unistd.h>` / `<sys/socket.h>`；
-`requires ct >= 1.2.1`。
+`requires ct >= 1.3.0`。
 
 | 文件 | 内容 |
 | --- | --- |
@@ -40,7 +40,7 @@
 | `Path.m.ct` | `char *` 宿主上的 `open_file(mode)`（返回同一个 `File *`） |
 | `FileDesc.h.ct` | `pub struct FileDesc { int fd; } use Drop`、自由工厂 `open_as_file_desc` / `adopt_file_desc`、flag 常量、`impl FileDesc` |
 | `FileDescFactory.m.ct` | `char *` 宿主上的 `open_as_file_desc(flags)` |
-| `Stdout.m.ct` | `std::io::Stdout` 的 namespace 方法（`puts` / `putchar` / `getchar` / `fflush` / `write` / `write_line`） |
+| `Stdout.m.ct` | `std::io::Stdout` 的 namespace 方法（`puts` / `putchar` / `getchar` / `fflush` / `write` / `write_line` / `fputs`） |
 | `*.shim.h` | 各自的 `static inline` C 实现 |
 
 引入：`import std::io::File;` 带入 `File`、`Path` 与 `Stdout` 的文件方法；
@@ -81,6 +81,7 @@ f->close();                    /* idempotent; the deferred delete still frees */
 | 入口 | 签名 | 语义 | 层 | 失败 |
 | --- | --- | --- | --- | --- |
 | `std::io::open_file` | `File *open_file(const char *path, const char *mode)` | `fopen`，`own` 可用（自由工厂） | ② | `0` |
+| `std::io::temp_name` | `int temp_name(char *out, int cap)` | `mkstemp` 后 `close`/`unlink`；只返回名字，不留下文件（仍有竞态，优先 `open_temp_file`） | ① | `-1` |
 | `path.open_file` | `File *path.open_file(const char *mode)` | 同上，字符串工厂；`defer { delete }` | ② | `0` |
 | `std::io::adopt_file` | `File *adopt_file(void *fp)` | 接管已打开的 `FILE *` | ② | `0` |
 | `std::io::open_as_file_desc` | `FileDesc *open_as_file_desc(const char *path, int flags)` | `open(2)`，`own` 可用（自由工厂） | ② | `0` |
@@ -109,6 +110,8 @@ f->close();                    /* idempotent; the deferred delete still frees */
 | `write_char` | `int f->write_char(int c)` | `fputc` | `-1` |
 | `unread_char` | `int f->unread_char(int c)` | `ungetc` | `-1` |
 | `read_line` | `int f->read_line(char *out, int cap)` | 读一行，去掉 `\n` | `-1`（含放不下） |
+| `fgets` | `char *f->fgets(char *out, int cap)` | `fgets`：保留 `\n`，最多 `cap-1` 字节 | `0`（EOF/错误/`cap<=1`） |
+| `fputs` | `int f->fputs(const char *text)` | `fputs`：不追加换行 | `-1` |
 | `write_line` | `int f->write_line(const char *text)` | 写文本 + `\n` | `-1` |
 | `flush` | `int f->flush()` | `fflush` | `-1` |
 
@@ -139,6 +142,8 @@ f->close();                    /* idempotent; the deferred delete still frees */
   默认用 `defer { delete }`。
 - **不要值拷贝句柄**：`File g = *f;` 会产生两个所有者；只传指针。
 - **`read_line` 行太长会消费到超限处**：返回 `-1` 时该行剩余字节仍在流里，下一次读会接着读。
+- **`putc` / `getc` 不新增 API**：分别用 `write_char` / `read_char`；它们是同一 `fputc` / `fgetc` 映射。
+- **`temp_name` 仍有竞态**：内部 `mkstemp` → `close` → `unlink`，返回的路径在调用后可能被别人占用；需要安全临时文件时用 `open_temp_file`。
 - **EOF 与错误不可分**：`read_char` 返回 `-1` 时用 `at_end_of_file()` / `has_error()` 区分。
 - **`FileDesc` 的 `send` / `receive` 对普通文件失败**：`ENOTSOCK`，错误从 `errno` 读。
 - **不提供 `fileno` / `fdopen`**：`File` 不暴露底层 fd；需要 fd 时用 `FileDesc` 打开，
@@ -149,7 +154,8 @@ f->close();                    /* idempotent; the deferred delete still frees */
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
-| `0.7.0` | 本轮变更 | `IoFile` 不透明句柄退役：`File` 改为 CT struct + `use Drop` + 自由工厂；新增 `seek` / `tell` / `rewind_start` / `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` / `read_line` / `write_line` / `flush`；新增 `FileDesc`、`adopt_file` / `adopt_file_desc` 与 flag 常量；`Stdout` 增加 `write` / `write_line`。 |
+| `0.26.0` | 本轮变更 | `File.fgets` / `File.fputs` / `Stdout.fputs`；`temp_name` 改为 `mkstemp` 薄封装；`putc` / `getc` 只做等价说明。 |
+| `0.7.0` | 历史 | `IoFile` 不透明句柄退役：`File` 改为 Ct struct + `use Drop` + 自由工厂；新增 `seek` / `tell` / `rewind_start` / `at_end_of_file` / `has_error` / `clear_error` / `read_char` / `write_char` / `unread_char` / `read_line` / `write_line` / `flush`；新增 `FileDesc`、`adopt_file` / `adopt_file_desc` 与 flag 常量；`Stdout` 增加 `write` / `write_line`。 |
 | `0.4.0` | 已发布 | 变参 `printf` 删除。 |
 
-编译器下限 `ct >= 1.2.1`。
+编译器下限 `ct >= 1.3.0`。

@@ -32,6 +32,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 
 static inline void *std_io_open_stream(const char *path, const char *mode)
 {
@@ -159,6 +160,22 @@ static inline int std_io_stream_read_line(void *handle, char *out, int cap)
     }
 }
 
+static inline char *std_io_stream_fgets(void *handle, char *out, int cap)
+{
+    FILE *fp = (FILE *)handle;
+
+    if (!fp || !out || cap <= 1) return NULL;
+    return fgets(out, cap, fp);
+}
+
+static inline int std_io_stream_fputs(void *handle, const char *text)
+{
+    FILE *fp = (FILE *)handle;
+
+    if (!fp || !text) return -1;
+    return fputs(text, fp) < 0 ? -1 : 0;
+}
+
 static inline int std_io_stream_write_line(void *handle, const char *text)
 {
     FILE *fp = (FILE *)handle;
@@ -190,12 +207,22 @@ static inline void *std_io_open_temp_c(void)
 
 static inline int std_io_tmpnam_c(char *out, int cap)
 {
-    char *p;
+    const char *dir;
+    char tmpl[4096];
+    int fd;
+    int n;
+
     if (!out || cap <= 0) return -1;
-    p = tmpnam(NULL);
-    if (!p) return -1;
-    if ((int)strlen(p) + 1 > cap) return -1;
-    strcpy(out, p);
+    dir = getenv("TMPDIR");
+    if (!dir || !*dir) dir = "/tmp";
+    n = snprintf(tmpl, sizeof(tmpl), "%s/ct-tmp-XXXXXX", dir);
+    if (n < 0 || (size_t)n >= sizeof(tmpl)) return -1;
+    fd = mkstemp(tmpl);
+    if (fd < 0) return -1;
+    close(fd);
+    unlink(tmpl);
+    if ((int)strlen(tmpl) + 1 > cap) return -1;
+    strcpy(out, tmpl);
     return 0;
 }
 

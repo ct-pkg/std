@@ -3,7 +3,7 @@
 一次 `init` 拿一块内存，之后 `alloc(n)` 只做指针前进；没有逐个释放，只有整体回收
 （`reset` 回收副块，`free_all` 连第一块一起放）。
 
-这是 **CT 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
+这是 **Ct 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
 [`Arena.h.ct`](Arena.h.ct) 里；`malloc` / `free` 由 [`Raw.m.ct`](Raw.m.ct) 承载，
 `Arena.h.ct` 不直连 libc，也没有 shim。
 

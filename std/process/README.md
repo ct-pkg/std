@@ -109,7 +109,7 @@ int main(void)
   或立刻 `execute*` / `exit_process`。
 - **`execute*` 不解析 `argv`**：数组由调用方构造，且必须在调用期间有效。
 - **`system` / `pipe_open` 经 shell**：命令注入与引用规则由调用方负责。
-- **回调只支持顶层函数**：CT 没有跨 C 边界的闭包；处理器运行在信号上下文，只能调用
+- **回调只支持顶层函数**：Ct 没有跨 C 边界的闭包；处理器运行在信号上下文，只能调用
   async-signal-safe 函数。
 - **处理器不会自动复位**：实现用 `sigaction`（不是 System V `signal`），一次安装对后续信号持续有效。
 - **没有实时信号的平台**：`sigrtmin()` / `sigrtmax()` 返回 `SIGUSR2`。

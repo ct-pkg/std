@@ -11,7 +11,7 @@ version-minor: 26
 | 目标 | 补齐 `stdio.h` 最后两个真缺口 `fgets` / `fputs`；把 `temp_name` 改为 `mkstemp` 薄封装；统一当前文档的 `Ct` 术语；保持 19 模块、25/25 |
 | 规范版本 | 2.0.0 |
 | 依赖 | `v0-PH-25` 已收口（`0.25.0` / `v0.25.0`）；`ct >= 1.3.0`；issue 0019 / 0021 为 ct-lang 外部项；D-011 的 CI 已覆盖 1.3.0 / 1.3.2 |
-| 状态 | **open**（2026-12-09 开卡；待执行） |
+| 状态 | **closed**（`v0.26.0` 已收口） |
 | 开卡授权 | D-014（USER 2026-12-09） |
 | 已知风险 | `fgets` 与 `read_line` 语义不同；`temp_name` 仍有 `unlink` 后竞态；`mkstemp` 依赖 POSIX；术语清理不能改 `methodology/` 与 CHANGELOG 历史 |
 

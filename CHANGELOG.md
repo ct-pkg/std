@@ -2,6 +2,12 @@ applies-to: v0.23.0
 
 # Changelog
 
+## 0.26.0 — 2026-12-09
+
+`v0-PH-26`：stdio 收尾——`File.fgets`、`File.fputs`、`Stdout.fputs`；
+`temp_name` 改为 `mkstemp` 薄封装；Ct 术语统一。std 仍为 19 模块，测试
+24/24。annotated tag `v0.26.0`。
+
 ## 0.25.0 — 2026-12-06
 
 `v0-PH-25`：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到

@@ -31,4 +31,9 @@ static inline int std_io_write_line(const char *s) {
     return puts(s) < 0 ? -1 : 0;
 }
 
+static inline int std_io_fputs(const char *s) {
+    if (!s) return -1;
+    return fputs(s, stdout) < 0 ? -1 : 0;
+}
+
 #endif

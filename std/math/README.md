@@ -11,7 +11,7 @@ namespace 入口已删除，`math/Math.m.ct` 已物理移除。
   `scale_by_power_of_two` / `split_exponent` / `split_fraction` / `to_str` 四个。
 - `Float`（`float`）保持 `float` 宽度，走 `sqrtf` / `fabsf` / `powf` 等带 `f` 后缀的入口；
   `Real`（`double`）走无后缀版本。
-- 七个生僻 libm 名在 CT 侧写成全名（见 §4.3），其余保留 C 原名。
+- 七个生僻 libm 名在 Ct 侧写成全名（见 §4.3），其余保留 C 原名。
 - `sqrt` 负参数得 NaN，不是错误码；`min` / `max` 的 NaN 行为按 C 的 `fmin` / `fmax`
   （一个参数是 NaN 时返回另一个）。
 - **只有 `Real` 有 `to_str`**；`Float` 没有文本化方法，需要文本时先转 `double`。
@@ -229,7 +229,7 @@ inf=1
 
 ### 4.3 七个全名映射
 
-| C 名 | CT 方法 |
+| C 名 | Ct 方法 |
 | --- | --- |
 | `expm1` | `exponential_minus_one` |
 | `log1p` | `logarithm_one_plus` |

@@ -3,7 +3,7 @@
 一个极小的断言工具：每次 `check*` 自增计数，失败时往 stdout 打一行 `FAIL: ...`，
 `report()` 打印汇总并返回进程状态码。
 
-这是 **CT 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
+这是 **Ct 自有类型**，走原生 OO：`pub trait` + `struct ... use Trait` + `impl` 全在
 [`Test.h.ct`](Test.h.ct) 里，没有 `.m.ct`、没有 shim。
 
 ## 1. 定位与边界

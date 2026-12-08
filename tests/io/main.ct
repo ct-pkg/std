@@ -17,7 +17,9 @@ int main(int argc, char **argv)
     File *f;
     File *missing;
     char buf[32];
+    char tmp[512];
     char *path;
+    char *got;
     int n;
 
     tp = &t;
@@ -82,6 +84,50 @@ int main(int argc, char **argv)
     tp->check_eq_str(buf, "second", "the second line");
     tp->check_eq_int(f->read_line(buf, 32), 0, "read_line at EOF is 0");
     tp->check_eq_int(f->close(), 0, "close after reading lines");
+
+    /* ---- fgets: newline kept, cap-1 bytes, EOF and cap <= 1 ------------ */
+    f = path.open_file("w");
+    f->fputs("alpha\n");
+    f->fputs("beta\n");
+    f->fputs("long-line-here\n");
+    tp->check_eq_int(f->fputs("tail"), 0, "File.fputs writes without a newline");
+    f->close();
+
+    f = path.open_file("r");
+    got = f->fgets(buf, 32);
+    tp->check_true(got == buf, "fgets returns the output buffer");
+    tp->check_eq_str(buf, "alpha\n", "fgets keeps the newline");
+    got = f->fgets(buf, 32);
+    tp->check_eq_str(buf, "beta\n", "fgets reads the second line");
+    got = f->fgets(buf, 6);
+    tp->check_eq_str(buf, "long-", "fgets truncates to cap-1 bytes");
+    tp->check_true(got == buf, "fgets returns the buffer on truncation");
+    got = f->fgets(buf, 1);
+    tp->check_true(got == 0, "fgets with cap 1 returns 0");
+    f->close();
+
+    f = path.open_file("r");
+    while (f->fgets(buf, 32) != 0) { }
+    tp->check_true(f->fgets(buf, 32) == 0, "fgets at EOF returns 0");
+    f->close();
+
+    /* ---- fputs roundtrip and Stdout entry ------------------------------ */
+    f = path.open_file("w");
+    tp->check_eq_int(f->fputs("one"), 0, "File.fputs first");
+    tp->check_eq_int(f->fputs("two"), 0, "File.fputs second");
+    f->close();
+    f = path.open_file("r");
+    n = f->read(buf, 32);
+    buf[n] = 0;
+    tp->check_eq_str(buf, "onetwo", "File.fputs does not add a newline");
+    f->close();
+    tp->check_true(std::io::Stdout.fputs("") >= 0, "Stdout.fputs accepts an empty string");
+
+    /* ---- temp_name: unique path, no leftover file, short cap ----------- */
+    tp->check_eq_int(std::io::temp_name(tmp, 512), 0, "temp_name succeeds");
+    tp->check_true(tmp[0] != 0, "temp_name writes a path");
+    tp->check_true(tmp.open_file("r") == 0, "temp_name leaves no file behind");
+    tp->check_eq_int(std::io::temp_name(tmp, 1), -1, "temp_name rejects a short buffer");
 
     /* A line that does not fit is -1 and writes no partial result. */
     f = path.open_file("w");

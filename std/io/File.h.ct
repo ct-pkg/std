@@ -207,6 +207,22 @@ impl File {
         return std_io_stream_read_line(self->fp, out, cap);
     }
 
+    /* fgets: read at most `cap-1` bytes, keep the newline, NUL terminate.
+       Returns `out`, or 0 at EOF/error and for cap <= 1. */
+    pub char *fgets(char *out, int cap)
+    {
+        if (!self || !out || cap <= 1) return 0;
+        return std_io_stream_fgets(self->fp, out, cap);
+    }
+
+    /* fputs: write a NUL-terminated string without adding a newline.
+       0 on success, -1 on failure. */
+    pub int fputs(const char *text)
+    {
+        if (!self || !text) return -1;
+        return std_io_stream_fputs(self->fp, text);
+    }
+
     /* Write `text` followed by '\n'. 0 on success, -1 on failure. */
     pub int write_line(const char *text)
     {

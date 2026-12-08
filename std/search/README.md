@@ -6,7 +6,7 @@ C 的 `qsort` / `bsearch` 需要比较器；`std::search` 只做这一层转发�
 
 - 覆盖两个算法：`sort`（`qsort`）与 `binary_search`（`bsearch`）。
 - 数组以 `char *` + 元素字节数传入，因此对任意元素类型都适用。
-- 比较器是函子类型 `(const void *, const void *) => int`；CT 侧按该类型检查函数签名，shim 不再接收 `void *` 或做强转。
+- 比较器是函子类型 `(const void *, const void *) => int`；Ct 侧按该类型检查函数签名，shim 不再接收 `void *` 或做强转。
 - **不做**：闭包、带上下文的比较器、稳定排序、自定义容器。需要这些时应在使用者侧实现。
 
 ## 2. 依赖与安装

@@ -5,8 +5,8 @@ applies-to: v0.26.0
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.25.0`（`v0-PH-26` 开卡，目标 `0.26.0`；`0.25.0` 是 `v0-PH-25` 收口） |
-| 当前 phase | `v0-PH-26` 进行中（目标 `0.26.0`）；`v0-PH-25` 已收口（`0.25.0`） |
+| 当前版本 | `0.26.0`（`v0-PH-26` 收口；`0.25.0` 是 `v0-PH-25` 收口） |
+| 当前 phase | `v0-PH-26` 已收口（`0.26.0`）；`v0-PH-25` 已收口（`0.25.0`） |
 | 已发布的 PATCH | `0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 已删除（core 归属） |
 | 进行中的下一步 | `v0-PH-26`：stdio 收尾（`fgets` / `fputs` / `temp_name`）+ Ct 术语统一（D-014） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
@@ -62,7 +62,7 @@ applies-to: v0.26.0
 | `v0-PH-23` | spec 2.0 全门禁接线与评审核对（g2/g3/g5/g6、台账、旧规范、发布纪律） | `0.23.0` | 已收口（`v0.23.0`） | [card](../phases/v0-PH-23/card.md) |
 | `v0-PH-24` | 门禁完整性二期（g8 六子检查、版本状态文件、g1/g4/g8 单一判据、负例、0005 口径） | `0.24.0` | 已收口（`v0.24.0`） | [card](../phases/v0-PH-24/card.md) |
 | `v0-PH-25` | atomic 拆分到 `ct/concurrency`；std 回到 C99/POSIX 基线 | `0.25.0` | 已收口（`v0.25.0`） | [card](../phases/v0-PH-25/card.md) |
-| `v0-PH-26` | stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一 | `0.26.0` | 进行中 | [card](../phases/v0-PH-26/card.md) |
+| `v0-PH-26` | stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一 | `0.26.0` | 已收口（`v0.26.0`） | [card](../phases/v0-PH-26/card.md) |
 
 `v0-PH-22` 已收口：`std::atomic`（第 20 个模块，C11 基线，seq_cst 首版），收口版本 `0.22.0`，annotated tag `v0.22.0`。`0.22.1` 是收口后的 PATCH（issue 0016：glibc 严格 C11 下 POSIX shim 修复），按 V-7 破例打 annotated fix tag `v0.22.1`（AGENTS 0.3 deviation）。`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。G0/G9 已随 spec 2.0 迁移转绿（issue 0012），D-006 开卡放宽已收敛。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。
 
@@ -84,7 +84,7 @@ applies-to: v0.26.0
 
 - 缺失头文件族：`fenv` / `complex` / `uchar` / `wctype` / `stdatomic` / `threads`（C11）/ `inttypes`+`stdint`。
 - `string.h` 缺口：`strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm` / `strtok_r`（POSIX）。
-- `stdio.h` 缺口：`tmpfile` / `tmpnam` / `setvbuf` / `freopen` / `perror` / `putc` / `getc` / `fgets` / `fputs`。
+- `stdio.h`：`fgets` / `fputs` / `temp_name`（`mkstemp`）已交付；`putc` / `getc` 用 `write_char` / `read_char`。
 - `stdlib.h` 缺口：`div` / `ldiv` / `lldiv` / `aligned_alloc` / `at_quick_exit` / `quick_exit` / `rand` 族。
 - `time.h` 缺口：UTC 侧（`gmtime` / `timegm`）、`timespec_get`、`clock_getres`（POSIX）。
 - `math.h` / `float.h` / `limits.h`：宏与边界值的登记，不新增运行时类型。
@@ -114,5 +114,5 @@ applies-to: v0.26.0
 无。`POSIX` 与 `ISO C` 都由宿主 libc 提供；平台差异（macOS 无 `timer_t`、无 `SO_NOSIGPIPE` 等）
 按 phase 卡片的“已知风险”处理，必要时不实现并写明原因（`deferred` 需写触发条件）。
 
-`v0-PH-25` 已收口（`0.25.0`，annotated tag `v0.25.0`）：atomic 拆分到 `ct/concurrency` 0.1.0，std 19 模块、24/24；`v0-PH-24` 已收口（`0.24.0`，annotated tag `v0.24.0`）：六个 `g8` 子检查落地，三份版本状态文件接通，
+`v0-PH-26` 已收口（`0.26.0`，annotated tag `v0.26.0`）：stdio 收尾与 Ct 术语统一；`v0-PH-25` 已收口（`0.25.0`，annotated tag `v0.25.0`）：atomic 拆分到 `ct/concurrency` 0.1.0，std 19 模块、24/24；`v0-PH-24` 已收口（`0.24.0`，annotated tag `v0.24.0`）：六个 `g8` 子检查落地，三份版本状态文件接通，
 `g1/g4/g8` 等价比对与负例入库，issue 0005 口径统一。`tests/run.sh` 25/25，gates 10/10。

@@ -22,11 +22,11 @@ applies-to: v0.22.1
 | `signal.h` | `covered` | `signal` / `raise` / `alarm` 在 process |
 | `stdalign.h` | `direct` | 宏；不封装 |
 | `stdarg.h` | `na` | 变参；不封装 |
-| `stdatomic.h` | `covered` | `std::atomic` 已随 `v0-PH-22` 交付（`AtomicInt` / `AtomicFlag`，seq_cst）；语言侧 `atomic T` 探针 rc=0 |
+| `stdatomic.h` | `covered` | `concurrency::atomic`（独立包，`AtomicInt` / `AtomicFlag`，seq_cst）；std 不再持有该模块 |
 | `stdbool.h` | `direct` | 宏；不封装 |
 | `stddef.h` | `direct` | `size_t` / `NULL` 等；不封装 |
 | `stdint.h` | `direct` | 定长整数；不封装 |
-| `stdio.h` | `partial` | 缺 `tmpfile` / `tmpnam` / `setvbuf` / `freopen` / `perror` / `putc` / `getc` / `fgets` / `fputs`（T3） |
+| `stdio.h` | `covered` | `tmpfile` / `setvbuf` / `freopen` / `perror` / `temp_name`（`mkstemp`）/ `fgets` / `fputs` 已交付；`putc` / `getc` 用 `write_char` / `read_char` |
 | `stdlib.h` | `partial` | 缺 `div` / `ldiv` / `lldiv` / `aligned_alloc` / `at_quick_exit` / `quick_exit` / `rand` / `srand`（T4） |
 | `stdnoreturn.h` | `direct` | 宏；不封装 |
 | `string.h` | `covered` | T2 已补 `strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm`；`strtok_r` 是 POSIX，归 PH-10 |

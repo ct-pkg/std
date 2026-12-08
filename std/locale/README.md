@@ -10,7 +10,7 @@
   自己保证串行。`LC_NUMERIC` 会影响 `std::num` / `std::math` 的浮点文本与解析。
 - **不做值拷贝**：`LocaleHandle` 持有名字指针，复制结构体值会产生两个“所有者”；只传指针，
   释放用一个 `delete`（或 `own` 自动释放）。
-- **句柄拥有名字**：`LocaleHandle` 是 CT struct + `use Drop`；拿到句柄后写
+- **句柄拥有名字**：`LocaleHandle` 是 Ct struct + `use Drop`；拿到句柄后写
   `defer { delete l; }`，出口释放名字副本。字符串工厂返回同一类型；方法调用不能初始化
   `own`（1.2.1 实测），所以 `own` 只是可选糖。
 - **`conventions` 拷贝而不是返回借用指针**：`struct lconv *` 是静态对象，本包只暴露
@@ -90,7 +90,7 @@ l->apply(std::locale::lc_numeric());
   或自己串行化所有 `apply`。
 - **`conventions` 只给小数字段**：`grouping`、货币符号等仍需要直接调 C 的 `localeconv`。
 - **不校验名字**：`make_locale` 接受任何非空字符串；合法性只在 `apply` 时由平台判定。
-- **不存在 `Locale` 类型别名**：CT 的 `own` 初始化式按字面结构体名匹配，别名不能用于 `own`；
+- **不存在 `Locale` 类型别名**：Ct 的 `own` 初始化式按字面结构体名匹配，别名不能用于 `own`；
   统一用 `LocaleHandle`。
 - **不提供 `setlocale` 的全局直调**：只能经句柄的 `apply`，避免两套写法。
 

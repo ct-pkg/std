@@ -10,7 +10,7 @@
   `own Dir *d = std::fs::open_dir(...)`；捕获方法返回值或转存时写 `defer { delete d; }`。
 - `Stat` 是纯值类型（无 `Drop`、无 vptr）；`stat_path` / `lstat_path` 是自由函数，因为
   `.m.ct` 映射单元不能命名 `.h.ct` 里的类型，`path.stat(&st)` 这种接收者形态无法编译。
-- **`struct stat` 不原样暴露**：CT 看不到 C 结构体字段，所以 `Stat` 是字段镜像
+- **`struct stat` 不原样暴露**：Ct 看不到 C 结构体字段，所以 `Stat` 是字段镜像
   （`size` / `mode` / `kind` / 三个时间 / uid / gid / device / inode / links / block_size / blocks）。
   `kind` 是文件类型；谓词 `is_regular` / `is_directory` / `is_symlink` / `is_other` 直接读它。
 - `size()` / `mode()` / `modification_time()` 是便捷方法，各自一次 `stat`，**不替代**
@@ -144,7 +144,7 @@ int main(void)
 - **`resolve_path` 不解析符号链接、不要求路径存在**：与 `realpath(3)` 不同。
 - **`is_*` 按真实身份**：`access(2)` 不看 setuid 之后的生效身份。
 - **`.ct` 不能 `#include <sys/stat.h>`**：`Stat` 的字段由 shim 填，平台差异不暴露。
-- **扫描回调是顶层函数**：CT 没有闭包；上下文只能经 `void *` 传。
+- **扫描回调是顶层函数**：Ct 没有闭包；上下文只能经 `void *` 传。
 - **`Dir` 句柄不要值拷贝**：释放写 `defer { delete d; }`；`close()` 后再 `delete` 安全。
 
 ## 7. 版本与变更记录
