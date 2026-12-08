@@ -1,8 +1,8 @@
-applies-to: v0.22.1
+applies-to: v0.25.0
 
-# 语言仓模块清单（`v0-PH-22` T4）
+# 语言仓模块清单（`v0-PH-22` T4；`v0-PH-25` 复核）
 
-用途：向语言仓回报本包最终交付的 20 个模块，只出内容、不写对方仓。
+用途：向语言仓回报本包最终交付的 19 个模块，只出内容、不写对方仓。
 公开性按根 `README.md` 与 `std/README.md` 的模块表：`mmap` / `poll` / `posix` / `thread`
 是内部模块（随包交付、有夹具，但不承诺 API 稳定性）；其余 15 个为公开模块。
 
@@ -27,13 +27,12 @@ applies-to: v0.22.1
 | 17 | `std::poll` | `std::poll::Poll` | 内部 |
 | 18 | `std::posix` | `std::posix::Posix` | 内部 |
 | 19 | `std::thread` | `std::thread::Thread` | 内部 |
-| 20 | `std::atomic` | `std::atomic::AtomicInt`、`std::atomic::AtomicFlag` | 公开 |
 
 ## 说明
 
-- 行数与仓库目录一致：`ls -d std/*/ | wc -l` = 20。
+- 行数与仓库目录一致：`ls -d std/*/ | wc -l` = 19。
 - `std::str` 已在 `v0-PH-21` 移除；`char *` 的方法由编译器内建层 `core::CharStr` 提供。
-- `std::atomic` 在 `v0-PH-22` 新增，要求 C11 构建（`--std=c11`）。
+- `std::atomic` 已在 `v0-PH-25` 移到 `ct/concurrency`，不再由 std 交付。
 - `std::net::Socket` 是 `pub type Socket = FileDesc`，入口单元仍是 `std/net/Socket.h.ct`。
 - `std::test` 虽为公开模块，仅用于夹具与使用方自测，不是运行时依赖。
 - 本清单不含编译器内建层（`core::Vec` / `core::Map` / `core::Str` / `core::CharStr` 等），

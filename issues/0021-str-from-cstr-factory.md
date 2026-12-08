@@ -1,0 +1,67 @@
+---
+id: 0021
+status: open
+---
+
+# Issue 0021：core 缺少 `Str` 的 C 字符串工厂与 `CharStr.to_str()`
+
+| 项 | 值 |
+| --- | --- |
+| 编号 | 0021 |
+| 状态 | **open**（上游依赖；待 ct-lang 补齐） |
+| 类型 | core API 易用性缺口 |
+| 版本落点 | 无（std 不改 core；等待 ct-lang） |
+| 提出日期 | 2026-12-07 |
+| 来源 | `v0-PH-26` 准备；`std::io` 的 `fgets` 消费端示例 |
+| 关联 | issue 0019（core `CharStr` codegen）、`lib/core/Str.h.ct` |
+
+## 1. 现象
+
+core 目前只提供自由函数：
+
+```text
+pub Str ct_str_view(const char *p, int len)
+```
+
+没有 `Str` 的静态工厂，也没有 `CharStr` 到 `Str` 的成员方法。消费方从
+`fgets` / C API 拿到 `char *` 后，只能写：
+
+```ct
+Str s = ct_str_view(p, p.len());
+```
+
+这把长度处理和 C 风格自由函数暴露给了调用方，不符合 Ct 的类型化写法。
+
+## 2. 期望
+
+ct-lang 任选其一或全部提供：
+
+1. `Str` 的静态工厂：从 NUL 结尾的 `const char *` 构造 `Str`，内部用
+   `ct_str_len` 求长度；`NULL` 返回空视图（`ptr` 为空、`len` 为 0）；
+2. `CharStr` 的 `to_str()` 成员方法：`s.to_str()` 等价于
+   `ct_str_view(s, ct_str_len(s))`；
+3. 可选：显式长度的 `Str.from_bytes(const char *, int)`。
+
+具体 Ct 语法（`pub static` / 关联函数 / 成员方法）由 ct-lang 定，std 只依赖
+“从 `char *` 一行得到 `Str`”这个能力。
+
+## 3. 验收
+
+- `"hello".to_str().len()` = 5；
+- `Str.from_cstr("hello").len()` = 5（若提供静态工厂）；
+- `Str.from_cstr(0)` 返回空视图，不崩溃；
+- 以上在 ct-lang 的 core 测试中覆盖，Linux/GCC 与 macOS/clang 各跑一次。
+
+## 4. 临时规避
+
+ct-lang 补齐前，std 文档示例继续写 `ct_str_view(p, p.len())`，并在
+`v0-PH-26` 卡中标注“core 工厂就绪后替换”。
+
+## 台账字段
+
+| 字段 | 值 |
+| --- | --- |
+| 编号 | 0021 |
+| 状态 | open |
+| 写者角色 | DEV |
+| 落点 | 外部（ct-lang） |

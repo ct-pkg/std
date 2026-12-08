@@ -2,6 +2,9 @@ applies-to: v0.22.1
 
 # `std::atomic` 的 API/ABI 探针（`v0-PH-22` T1）
 
+> **2026-12-07 状态**：`std::atomic` 已随 `v0-PH-25` 移到 `ct/concurrency`，本文保留为历史探针；
+> std 不再交付该模块。
+
 探针环境：`ct v1.2.1`、macOS arm64、`cc` 为 Apple clang、`-std=c11`。
 
 ## 1. 结论摘要

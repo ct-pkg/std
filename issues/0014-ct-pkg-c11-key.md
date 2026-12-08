@@ -1,6 +1,6 @@
 ---
 id: 0014
-status: open
+status: superseded
 ---
 
 # Issue 0014：`ct.pkg` 不能声明 C11，`std::atomic` 消费方需手工 `--std=c11`
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0014 |
-| 状态 | **open**（上游依赖；待 Ct 提供 C 标准清单键或 install 传播） |
+| 状态 | **superseded**（已转 `ct/concurrency`；2026-12-07） |
 | 类型 | 上游能力缺口（包清单 / 消费方构建） |
 | 版本落点 | 无版本变更（仅登记依赖；修复前由文档说明） |
 | 提出日期 | 2026-12-02 |
@@ -63,11 +63,17 @@ $ clang -std=c99 -pedantic-errors -I .ctbuild \
 - 2026-12-02 USER 选择①：接受文档化 C11 合同（D-007）；issue 0014 继续跟踪上游清单键，
   不作为 `v0-PH-22` 的收口阻塞。
 
+## 5. 处置（2026-12-07）
+
+- 2026-12-07 USER 选 A：`std::atomic` 已随 `v0-PH-25` 移到 `ct/concurrency`，std 不再需要 C11 清单键；
+- 本 issue 在 std 侧标记 `superseded`，跟踪转交 `ct/concurrency`；
+- 转交内容：`ct.pkg` 支持 C11 标准键（`c-std = c11` 或等价），`ct install` 传播；复现与期望见 §1–§3。
+
 ## 台账字段
 
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0014 |
-| 状态 | open |
+| 状态 | superseded |
 | 写者角色 | DEV |
-| 落点 | 上游 ct `1.2.x`（保持 open） |
+| 落点 | 无（已转 `ct/concurrency`） |

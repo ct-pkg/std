@@ -46,6 +46,12 @@ tests/str/main.ct:46:51: error: call to undeclared function 'ct_str_compare'
 - std 以 issue 0017 的 0.23.1 兼容面为准，不把 core 缺陷计入 std 发布阻塞。
 - 交接材料：[P-002](../docs/proposals/P-002-charstr-codegen-symbols.md)（2026-12-06）。
 
+## 5. 验收口径（2026-12-07）
+
+- USER 选 A：不恢复 `tests/str`，core 测试归 ct-lang；
+- ct-lang 修复发布后，std 只跑一个最小 `char *` 探针（`slice` 正/反/越界、`compare` 三态）；
+- 探针通过即关闭 0019，不把 core 测试重新带回 std。
+
 ## 台账字段
 
 | 字段 | 值 |
