@@ -30,7 +30,7 @@ applies-to: v0.26.0
 3. `temp_name` 保持“只返回名字”的语义：内部用 `mkstemp` 创建、`close`、`unlink`，
    再把路径写回 `out`；不留下文件，但仍有 `unlink` 后的竞态，README 继续标“不安全，
    优先 `open_temp_file`”。
-4. 测试扩展 `tests/io/main.ct`，不新增夹具目录；测试总数保持 25/25。
+4. 测试扩展 `tests/io/main.ct`，不新增夹具目录；测试总数保持 24/24（PH-25 拆分后的基数；卡面 25 为开卡笔误，见卡内勘误）。
 5. `0.26.0` 同时完成模块 README 的「Ct」命名和剩余 33 处单独「CT」清理；
    `methodology/` 逐字副本、`CHANGELOG.md` 历史条目不重写，历史清单只加注记。
 6. issue 0014 已在 std 侧 `superseded` 并转 `ct/concurrency`；issue 0019、0021 为
