@@ -1,4 +1,4 @@
-applies-to: v0.25.0
+applies-to: v0.26.0
 
 # phase 编号账本
 
@@ -21,6 +21,7 @@ window: W3
 | — | `v0-PH-23` | — | `docs/phases/v0-PH-23/card.md` | `0.23.0` | migrated |
 | — | `v0-PH-24` | — | `docs/phases/v0-PH-24/card.md` | `0.24.0` | migrated |
 | — | `v0-PH-25` | — | `docs/phases/v0-PH-25/card.md` | `0.25.0` | migrated |
+| — | `v0-PH-26` | — | `docs/phases/v0-PH-26/card.md` | `0.26.0` | open |
 
 `v0-PH-15` 未开卡：`0.19.0` 是官方包身份归一发行，不属于 phase；该号位不复用（PN-7）。该例外由 D-004 签字登记。
 
