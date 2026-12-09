@@ -1,4 +1,4 @@
-applies-to: v0.26.0
+applies-to: v0.26.1
 
 # 测试自证
 

@@ -1,4 +1,4 @@
-# std - the CT standard library, published as a normal ct-pkg package.
+# std - the Ct standard library, published as a normal ct-pkg package.
 #
 # The repository root is the package root; the `std/` directory under it is the
 # namespace root; the consumer tool supplies the `-I <store>/ct/std/<version>`
@@ -6,12 +6,14 @@
 #
 # Version policy: 0.x means the surface may break in a minor bump. See README.md.
 #
-# `requires` is measured, not guessed. The floor is 1.3.0:
-#   - 0.21.0 removed the package's `std::str` unit; `char *` methods now come
-#     from the compiler's built-in layer (lib/core/CharStr.m.ct);
-#   - 0.23.1 is the ct 1.3.0 compatibility PATCH (issues 0017/0018); measured on
-#     ct 1.3.0: `bash tests/run.sh` => 25 passed, 0 failed (tests/str moved to
-#     ct-lang's core ownership);
+# `requires` is measured, not guessed. The floor is 1.4.2:
+#   - 0.26.1 moves to ct 1.4.2: `Str.from_char_str` / `from_bytes`,
+#     `CharStr.to_str`, and the fixed `CharStr` slice/compare codegen
+#     (issues 0019/0021); measured on ct 1.4.2: `bash tests/run.sh`
+#     => 24 passed, 0 failed;
+#   - 0.23.1 was the ct 1.3.0 compatibility PATCH (issues 0017/0018);
+#     its historical measurement was 25/25 before `tests/str` moved to
+#     ct-lang's core ownership;
 #   - 0.21.1 is a PATCH fix for tests/run.sh per-fixture outdir (issue 0011);
 #   - 0.20.2 and earlier declared 0.67.0; that floor is historical and is not
 #     re-tested here.
@@ -29,9 +31,9 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.26.0
+version = 0.26.1
 licence = MIT
-requires = ct >= 1.3.0
+requires = ct >= 1.4.2
 # std is a low-level library: it includes system headers and calls libc
 # directly, so the C boundary is intentionally relaxed to `allow` (see the
 # deviation signed 2026-12-04 in AGENTS.md §0.3).

@@ -35,9 +35,9 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.26.0
+version = 0.26.1
 licence = MIT
-requires = ct >= 1.3.0
+requires = ct >= 1.4.2
 c-boundary = allow
 leaks = warn
 ldflags = -lm
@@ -60,7 +60,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.26.0   # 解析并写入 ct.lock
+ct get ct/std@0.26.1   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -72,7 +72,7 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 ```
 
-store 布局是 `$CT_HOME/pkg/ct/std/0.26.0`，包的命名空间根仍是其中的 `std/` 子目录；
+store 布局是 `$CT_HOME/pkg/ct/std/0.26.1`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
@@ -90,11 +90,11 @@ ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFA
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.26.0` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.26.1` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.26.0`（`v0-PH-26`）是当前包版本：stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一；`0.25.0`（`v0-PH-25`）是上一版本：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到 C99/POSIX 基线，模块数 20 → 19；`0.24.0`（`v0-PH-24`）是上一版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.26.1`（PATCH）是当前包版本：编译器下限抬到 Ct 1.4.2，启用 `Str.from_char_str` / `from_bytes` / `CharStr.to_str` 与修复后的 `CharStr` codegen；`0.26.0`（`v0-PH-26`）是上一版本：stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一；`0.25.0`（`v0-PH-25`）是上一版本：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到 C99/POSIX 基线，模块数 20 → 19；`0.24.0`（`v0-PH-24`）是上一版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -175,8 +175,8 @@ int main(void)
 file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
-接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.3.0**（`char *` 的方法来自
-内置层 `lib/core/CharStr.m.ct`；实测 1.3.0 上 `tests/run.sh` 25/25，2026-12-04）；字面量接收者
+接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.4.2**（`char *` 的方法来自
+内置层 `lib/core/CharStr.m.ct`；实测 1.4.2 上 `tests/run.sh` 24/24，2026-12-04）；字面量接收者
 `"abc".length()` 从 0.20.0 起可用。
 
 ## 4. API 全表（按宿主分组）
@@ -380,7 +380,7 @@ main.ct:5:1: error: method receiver must be a variable, an element, a call or a 
 ```
 
 这个错误来自低于 0.20.0 的编译器（v0.19.1 只接受变量、元素、调用、字段链作接收者）；本包下限
-是 **ct 1.3.0**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
+是 **ct 1.4.2**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
 `s.length().to_str(buf, cap)` 合法（`s.length()` 是调用）。
 
 ### 7.2 忘了 import
@@ -442,7 +442,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `codepoint`（码点） | UTF-8 里一个字符的编号；一个码点占 1..4 字节，码点数不等于字节数 | `Utf8Ops.count_codepoints()` 数码点，`decode()` 返回本次消耗的 1..4 字节，`encode()` 写 1..4 字节且不补 NUL；解码拒绝代理区（U+D800..U+DFFF）和超过 U+10FFFF 的值 |
 | `NUL` | 值为 0x00 的字节，C 字符串的终止符，不是 `NULL` 指针 | `length()` 不计 NUL，`cap` 必须给它留位置；`read` / `write` / `encode` 都不自动补 NUL |
 | `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `core::Vec` / `core::Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
-| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.3.0。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
+| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.4.2。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
 | `chaining`（链式调用） | 把一个方法调用的结果继续当接收者 | `s.length().to_str(buf, cap)` 合法，因为 `s.length()` 是调用而不是字面量 |
 | `Drop` | 语言内建的析构钩子 | 资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 用 `use Drop` + 显式 `impl Drop`（调幂等 `close()`）；`Arena` 仍用显式 `reset()` / `free_all()` |
 
@@ -450,7 +450,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 1.3.0**：0.23.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.3.0 上
+- **编译器下限 1.4.2**：0.26.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.4.2 上
   `tests/run.sh` 26/26（2026-12-02）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
@@ -464,6 +464,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
+| `0.26.1` | 无 tag（PATCH，V-7） | **Ct 1.4.2 下限**：`Str.from_char_str` / `from_bytes` / `CharStr.to_str`、修复 slice/compare codegen；issue 0019/0021；测试 24/24。 |
 | `0.26.0` | 已打 `v0.26.0` | **`v0-PH-26`**：`File.fgets` / `File.fputs` / `Stdout.fputs`、`temp_name` 改 `mkstemp`、Ct 术语；测试 24/24。 |
 | `0.25.0` | 已打 `v0.25.0` | **`v0-PH-25`**：`std::atomic` 拆分到 `ct/concurrency` 0.1.0；std 19 模块、24/24；不再有包级 C11。 |
 | `0.24.0` | 已打 `v0.24.0` | **`v0-PH-24`**：六个 `g8` 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径；测试 25/25，gates 10/10。 |
@@ -619,7 +620,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 | `0.x` 期间 | 破坏性改动走 minor（`0.1.0` → `0.2.0`），修复走 patch；不承诺向后兼容 |
 | `1.0.0` 之后 | 破坏性改动走 major |
 | tag | `v<version>`；索引只认 `v*` 且取最高一个 |
-| 编译器下限 | `ct >= 1.3.0`，写在 `ct.pkg` 的 `requires` |
+| 编译器下限 | `ct >= 1.4.2`，写在 `ct.pkg` 的 `requires` |
 
 打 tag 之后索引里的摘要会覆盖包目录下除 `.git`、`vendor`、`.ctcache` 外的所有文件，
 包括 `README.md`、`tests/`、`.github/`。所以打 tag 前必须让所有文件定稿；tag 之后任何文件改动

@@ -2,6 +2,12 @@ applies-to: v0.23.0
 
 # Changelog
 
+## 0.26.1 — 2026-12-09
+
+Ct 1.4.2 下限 PATCH：启用 `Str.from_char_str` / `from_bytes`、`CharStr.to_str()` 与
+修复后的 `CharStr` slice/compare codegen；issue 0019/0021 已用最小探针验证。
+`requires = ct >= 1.4.2`，CI host 矩阵改为 1.4.2。无 tag（V-7），API 不变。
+
 ## 0.26.0 — 2026-12-09
 
 `v0-PH-26`：stdio 收尾——`File.fgets`、`File.fputs`、`Stdout.fputs`；

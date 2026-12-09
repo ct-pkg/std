@@ -40,7 +40,7 @@
 | 门禁入口 | `bash tools/check.sh all`（g0–g9；PH-8 逐项实现） |
 | 文档 snippet | `docs/snippets/`（PH-8 T4 起使用） |
 | Issue 台账 | `issues/<id>.md`；存量 4 份按 D-001 豁免 front-matter，新 issue 按 5.4 |
-| 决策记录 | `docs/decisions/D-001`–`D-013`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖、D-013 取消内置 std pin）；另见 `docs/design/decision-resource-ownership.md` |
+| 决策记录 | `docs/decisions/D-001`–`D-015`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖、D-013 取消内置 std pin、D-015 Ct 1.4.2 下限）；另见 `docs/design/decision-resource-ownership.md` |
 | 版本落点说明 | `ct.pkg` 的 `version =`；`README.md` 的 `ct.pkg` 代码块、当前发布状态、版本表；`docs/planning/roadmap.md` 的「当前版本」 |
 | 偏离项 | 见 0.3：存量豁免、版本偏移已收敛（D-005） |
 
@@ -167,11 +167,11 @@ package → compiler 的交接。
 - 包根内构建：`ct build -I . <file>.ct -o <out> --cflags "-Wall -Wextra"`。
 - 消费者安装：`ct get ct/std@<range>` → `ct verify` → `ct install`；`ct install` 打印构建命令；include 根由 lock 自动补，无需手写 `-I`。
 - 测试门：`bash tests/run.sh`；可用 `CT=<ct 路径>`、`CC=<C 编译器>` 覆盖。
-- 本机实测：`ct v1.3.0`（`ct.pkg` 的 `requires` 为 `ct >= 1.3.0`；`char *` 方法由内置层 `lib/core` 提供）。
+- 本机实测：`ct v1.4.2`（`ct.pkg` 的 `requires` 为 `ct >= 1.4.2`；`char *` 方法由内置层 `lib/core` 提供）。
 
 ### 1.3 包定义位置
 
-- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.26.0`、`licence = MIT`、`requires = ct >= 1.3.0`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
+- 包定义文件是仓库根的 `ct.pkg`；`name = std`、`publisher = ct`、`ns-root = .`、`version = 0.26.1`、`licence = MIT`、`requires = ct >= 1.4.2`、`c-boundary = allow`、`leaks = warn`、`ldflags = -lm`。
 
 ### 1.4 `docs/` 下现有文档
 

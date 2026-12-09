@@ -21,8 +21,9 @@ permissions:
 
 env:
   CT_REPO: samxxu/ct-lang
-  # The host matrix covers the floor and the current release; compiler-head
-  # still tracks ct-lang main for early warning.
+  # The host matrix covers the floor and the current release; both are
+  # ct 1.4.2 for 0.26.1. compiler-head still tracks ct-lang main for early
+  # warning.
 
 jobs:
   host:
@@ -33,16 +34,10 @@ jobs:
         include:
           - os: ubuntu-latest
             cc: gcc
-            ct_ref: v1.3.0
+            ct_ref: v1.4.2
           - os: macos-latest
             cc: clang
-            ct_ref: v1.3.0
-          - os: ubuntu-latest
-            cc: gcc
-            ct_ref: v1.3.2
-          - os: macos-latest
-            cc: clang
-            ct_ref: v1.3.2
+            ct_ref: v1.4.2
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4

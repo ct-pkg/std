@@ -1,13 +1,13 @@
-applies-to: v0.26.0
+applies-to: v0.26.1
 
 # `std` Roadmap（规范版）
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.26.0`（`v0-PH-26` 收口；`0.25.0` 是 `v0-PH-25` 收口） |
+| 当前版本 | `0.26.1`（PATCH；`0.26.0` 是 `v0-PH-26` 收口） |
 | 当前 phase | `v0-PH-26` 已收口（`0.26.0`）；`v0-PH-25` 已收口（`0.25.0`） |
-| 已发布的 PATCH | `0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 已删除（core 归属） |
+| 已发布的 PATCH | `0.26.1`（无 tag，V-7）：Ct 1.4.2 下限；`0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 已删除（core 归属） |
 | 进行中的下一步 | `v0-PH-26`：stdio 收尾（`fgets` / `fputs` / `temp_name`）+ Ct 术语统一（D-014） |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 2.0.0 |
