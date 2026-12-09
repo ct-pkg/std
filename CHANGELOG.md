@@ -2,6 +2,11 @@ applies-to: v0.26.1
 
 # Changelog
 
+## 0.28.0 — 2026-12-09
+
+`v0-PH-28`：`File` 宽字符流 I/O、`Fs.write_atomic`、`Utf8Ops.count_columns`；
+`strtok` 仍归 core deferred。测试 24/24；annotated tag `v0.28.0`。
+
 ## 0.27.0 — 2026-12-09
 
 `v0-PH-27`：补齐 ISO C17 的 stdlib / time / math 缺口——`div` / `ldiv` / `lldiv`、

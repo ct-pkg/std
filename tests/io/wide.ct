@@ -1,0 +1,26 @@
+import std::io::File;
+import std::test::Test;
+
+int main(void)
+{
+    Test t;
+    Test *tp = &t;
+    File *f;
+    int text[8];
+    int buf[8];
+
+    tp->init();
+    f = std::io::open_temp_file();
+    tp->check_true(f != 0, "tmpfile");
+    tp->check_true(f->fwide(0) == 0, "unoriented stream");
+    text[0] = 'h'; text[1] = 'i'; text[2] = '\n'; text[3] = 0;
+    tp->check_eq_int(f->fputws(text), 0, "fputws");
+    tp->check_eq_int(f->fwide(0) > 0, 1, "wide orientation after fputws");
+    tp->check_eq_int(f->seek(0, std::io::seek_start()), 0, "rewind");
+    tp->check_eq_int(f->fgetws(buf, 8), 3, "fgetws length");
+    tp->check_true(buf[0] == 'h' && buf[1] == 'i' && buf[2] == '\n' && buf[3] == 0, "wide line");
+    tp->check_eq_int(f->fgetwc(), -1, "fgetwc EOF");
+    tp->check_eq_int(f->fgetws(buf, 1), -1, "fgetws short cap");
+    tp->check_eq_int(f->close(), 0, "close");
+    return tp->report();
+}

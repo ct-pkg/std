@@ -1,6 +1,6 @@
 ---
 id: 0026
-status: open
+status: fix_verified
 ---
 
 # Issue 0026：`write_file_atomic` 设计缺口
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0026 |
-| 状态 | **open**（设计候选，未排 phase） |
+| 状态 | **fix_verified**（v0-PH-28；2026-12-09） |
 | 类型 | 设计增强 |
 | 版本落点 | 待排期 |
 | 提出日期 | 2026-12-09 |
@@ -34,6 +34,11 @@ status: open
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0026 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 待排期 |
+
+## 4. 复核（2026-12-09）
+
+已实现 `Fs.write_atomic`：同目录 `mkstemp` → 写入 → `fsync` → `rename`；
+失败清理临时文件。`tests/fs/main.ct` 覆盖成功读取与缺失父目录。`bash tests/run.sh` 24/24。

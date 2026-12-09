@@ -160,3 +160,18 @@ f->close();                    /* idempotent; the deferred delete still frees */
 | `0.4.0` | 已发布 | 变参 `printf` 删除。 |
 
 编译器下限 `ct >= 1.4.2`。
+
+
+## 宽字符流 I/O
+
+`File` 另外提供宽字符方法（平台要求 `wchar_t == int`，与 `std::wchar` 一致）：
+
+| 方法 | 行为 |
+| --- | --- |
+| `fwide(mode)` | 查询/设置流方向；`0` 查询，负值字节，正值宽字符 |
+| `fgetwc()` | 读一个宽字符，`-1` 表示 EOF/错误 |
+| `fputwc(c)` | 写一个宽字符，返回写入值或 `-1` |
+| `fgetws(out, cap)` | 读宽字符行，返回宽单元数，`-1` 表示短缓冲/错误 |
+| `fputws(ws)` | 写 NUL 结尾的宽字符串，0 成功 |
+
+`out` / `ws` 使用 `int *`；`cap` 以宽字符为单位。变参 `wprintf` / `wscanf` 不包装。

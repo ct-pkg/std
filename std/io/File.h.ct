@@ -230,6 +230,43 @@ impl File {
         return std_io_stream_write_line(self->fp, text);
     }
 
+    /* Wide-character stream orientation: 0 if untouched, <0 byte, >0 wide.
+       This is the only File method that queries/sets orientation. */
+    pub int fwide(int mode)
+    {
+        if (!self) return -1;
+        return std_io_stream_fwide(self->fp, mode);
+    }
+
+    /* fgetwc: a wide character, or -1 at EOF/error. */
+    pub int fgetwc()
+    {
+        if (!self) return -1;
+        return std_io_stream_fgetwc(self->fp);
+    }
+
+    /* fputwc: the wide character written, or -1. */
+    pub int fputwc(int c)
+    {
+        if (!self) return -1;
+        return std_io_stream_fputwc(self->fp, c);
+    }
+
+    /* fgetws: read a wide line into `out`, NUL terminated. Returns the number
+       of wide units, 0 at EOF, -1 on error or when `cap` is too small. */
+    pub int fgetws(int *out, int cap)
+    {
+        if (!self || !out || cap <= 1) return -1;
+        return std_io_stream_fgetws(self->fp, out, cap);
+    }
+
+    /* fputws: write a NUL-terminated wide string. 0 on success, -1 on failure. */
+    pub int fputws(const int *ws)
+    {
+        if (!self || !ws) return -1;
+        return std_io_stream_fputws(self->fp, ws);
+    }
+
     /* setvbuf: 0 on success, -1 on failure. */
     pub int set_buffer(char *buf, int mode, int size)
     {

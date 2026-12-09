@@ -32,6 +32,7 @@ pub trait FsOps {
     int exists();
     int read(char *out, int cap);
     int write(const char *data);
+    int write_atomic(const char *data);
     int list(char *out, int cap);
     int mkdir(int mode);
     int remove();
@@ -62,6 +63,7 @@ map trait FsOps for type char * {
     exists(path) -> std_fs_exists(path);
     read(path, out, cap) -> std_fs_read_file(path, out, cap);
     write(path, data) -> std_fs_write_file(path, data);
+    write_atomic(path, data) -> std_fs_write_file_atomic(path, data);
     list(path, out, cap) -> std_fs_list(path, out, cap);
     mkdir(path, mode) -> std_fs_mkdir(path, mode);
     remove(path) -> std_fs_remove(path);

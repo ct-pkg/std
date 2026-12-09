@@ -402,3 +402,10 @@ main.ct:6:1: error: no method 'encode' for type 'int'
 | `0.1.0` | 未打 tag、未发布 | 当前版本。文档重写：教程并入本 README，删除 `tutorial.md`；API 未变。 |
 
 编译器下限 `ct >= 1.2.1`。
+
+
+## 终端列宽
+
+`s.count_columns()` 返回近似终端列数：ASCII/普通字符 1 列，CJK/全角/emoji 2 列，
+组合符 0 列；非法 UTF-8 返回 `-1`，`NULL` 返回 0。它是 East Asian Width 的小范围
+近似，不做字素簇/规范化。

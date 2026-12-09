@@ -103,6 +103,47 @@ static inline int std_utf8_codepoint_count(const char *s)
     return n;
 }
 
+/* Terminal columns for one decoded code point. This is a deliberately small
+   East Asian Width approximation: combining marks are zero, the common CJK /
+   Hangul / fullwidth / emoji ranges are two, everything else is one. */
+static inline int std_utf8_column_width(int cp)
+{
+    if ((cp >= 0x0300 && cp <= 0x036F) ||
+        (cp >= 0x1AB0 && cp <= 0x1AFF) ||
+        (cp >= 0x1DC0 && cp <= 0x1DFF) ||
+        (cp >= 0x20D0 && cp <= 0x20FF) ||
+        (cp >= 0xFE20 && cp <= 0xFE2F)) return 0;
+    if ((cp >= 0x1100 && cp <= 0x115F) ||
+        (cp >= 0x2E80 && cp <= 0xA4CF) ||
+        (cp >= 0xAC00 && cp <= 0xD7A3) ||
+        (cp >= 0xF900 && cp <= 0xFAFF) ||
+        (cp >= 0xFE10 && cp <= 0xFE19) ||
+        (cp >= 0xFE30 && cp <= 0xFE6F) ||
+        (cp >= 0xFF00 && cp <= 0xFF60) ||
+        (cp >= 0xFFE0 && cp <= 0xFFE6) ||
+        (cp >= 0x1F300 && cp <= 0x1FAFF) ||
+        (cp >= 0x20000 && cp <= 0x3FFFD)) return 2;
+    return 1;
+}
+
+/* Number of terminal columns in `s`; -1 for invalid UTF-8, 0 for NULL. */
+static inline int std_utf8_column_count(const char *s)
+{
+    int i = 0;
+    int width = 0;
+    int cp;
+    int step;
+
+    if (!s) return 0;
+    while (s[i]) {
+        step = std_utf8_decode(s + i, &cp);
+        if (step < 0) return -1;
+        width += std_utf8_column_width(cp);
+        i += step;
+    }
+    return width;
+}
+
 /* Encode `cp` into `out`. Returns the byte count (1..4), or -1 for a surrogate,
    an out-of-range code point or a buffer that is too small. */
 static inline int std_utf8_encode(int cp, char *out, int cap)

@@ -113,6 +113,11 @@ int main(int argc, char **argv)
     tp->check_true(ren.exists(), "the new name exists");
     tp->check_eq_int(ren.remove(), 0, "remove deletes a file");
     tp->check_true(!ren.exists(), "the removed file is gone");
+    tp->check_eq_int(file.write_atomic("atomic\n"), 0, "write_atomic creates");
+    n = file.read(buf, 64);
+    tp->check_eq_int(n, 7, "read the atomic file");
+    tp->check_eq_str(buf, "atomic\n", "atomic content");
+    tp->check_eq_int("/no/such/dir/atomic".write_atomic("x"), -1, "write_atomic missing parent");
     tp->check_eq_int(ren.remove(), -1, "remove of a missing path fails");
     tp->check_eq_int(std::fs::FsEnv.get_last_error(), ENOENT_VALUE, "remove records ENOENT");
 

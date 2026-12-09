@@ -56,6 +56,7 @@
 #include <dirent.h>
 #include <errno.h>
 #include <unistd.h>
+#include <stdlib.h>
 #include <limits.h>
 #include <sys/types.h>
 #include <sys/stat.h>
@@ -162,6 +163,70 @@ static inline int std_fs_write_file(const char *path, const char *data)
         std_fs_note(errno);
         return -1;
     }
+    std_fs_note(0);
+    return 0;
+}
+
+/* Replace `path` atomically: write a sibling temporary file, then rename it.
+   The old file is either untouched or replaced by a complete new one. */
+static inline int std_fs_write_file_atomic(const char *path, const char *data)
+{
+    size_t len;
+    size_t plen;
+    char *tmp;
+    int fd;
+    ssize_t n;
+    size_t off;
+    int saved;
+
+    if (!path || !data) {
+        std_fs_note(EINVAL);
+        return -1;
+    }
+    plen = strlen(path);
+    tmp = (char *)malloc(plen + 16);
+    if (!tmp) {
+        std_fs_note(ENOMEM);
+        return -1;
+    }
+    memcpy(tmp, path, plen);
+    memcpy(tmp + plen, ".tmp.XXXXXX", 12);
+    fd = mkstemp(tmp);
+    if (fd < 0) {
+        saved = errno;
+        free(tmp);
+        std_fs_note(saved);
+        return -1;
+    }
+    len = strlen(data);
+    off = 0;
+    while (off < len) {
+        n = write(fd, data + off, len - off);
+        if (n <= 0) {
+            saved = errno;
+            close(fd);
+            unlink(tmp);
+            free(tmp);
+            std_fs_note(saved);
+            return -1;
+        }
+        off += (size_t)n;
+    }
+    if (fsync(fd) != 0 || close(fd) != 0) {
+        saved = errno;
+        unlink(tmp);
+        free(tmp);
+        std_fs_note(saved);
+        return -1;
+    }
+    if (rename(tmp, path) != 0) {
+        saved = errno;
+        unlink(tmp);
+        free(tmp);
+        std_fs_note(saved);
+        return -1;
+    }
+    free(tmp);
     std_fs_note(0);
     return 0;
 }

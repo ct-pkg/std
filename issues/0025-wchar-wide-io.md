@@ -1,6 +1,6 @@
 ---
 id: 0025
-status: open
+status: fix_verified
 ---
 
 # Issue 0025：`wchar` 宽字符 I/O 缺口
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0025 |
-| 状态 | **open**（v0-PH-28 候选，未开卡） |
+| 状态 | **fix_verified**（v0-PH-28；2026-12-09） |
 | 类型 | ISO C17 功能缺口 |
 | 版本落点 | 待排期（候选 `0.28.0`） |
 | 提出日期 | 2026-12-09 |
@@ -44,6 +44,12 @@ $ grep -n "fwide\|fgetwc\|fputwc\|fgetws\|fputws" std/wchar/*
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0025 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 待排期 |
+
+## 4. 复核（2026-12-09）
+
+宽字符流 I/O 落在 `std::io::File`（FILE 句柄所在）：`fwide` / `fgetwc` / `fputwc` /
+`fgetws` / `fputws`；`tests/io/wide.ct` 覆盖写入、方向、读取、EOF 与短缓冲。
+`bash tests/run.sh` 24/24。

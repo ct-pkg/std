@@ -70,6 +70,9 @@ int main(void)
     tp->check_eq_int(n, 5, "count_codepoints counts code points, not bytes");
     tp->check_eq_int(emoji.count_codepoints(), 1, "count_codepoints of one four-byte point");
     tp->check_eq_int("\x80".count_codepoints(), -1, "count_codepoints rejects invalid text");
+    tp->check_eq_int("abc".count_columns(), 3, "count_columns ASCII");
+    tp->check_eq_int("中".count_columns(), 2, "count_columns wide CJK");
+    tp->check_eq_int("e\xCC\x81".count_columns(), 1, "count_columns combining mark");
 
     /* `decode` does not write through its receiver, and the literal has to be
        reached through a `char *` name (a literal receiver still works, as the

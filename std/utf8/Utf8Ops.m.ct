@@ -35,11 +35,13 @@ namespace std::utf8;
 pub trait Utf8Ops {
     int decode(int *cp);
     int count_codepoints();
+    int count_columns();
     int encode(int cp, int cap);
 }
 
 map trait Utf8Ops for type char * {
     decode(s, cp) -> std_utf8_decode(s, cp);
     count_codepoints(s) -> std_utf8_codepoint_count(s);
+    count_columns(s) -> std_utf8_column_count(s);
     encode(out, cp, cap) -> std_utf8_encode(cp, out, cap);
 }

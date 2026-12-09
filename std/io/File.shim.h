@@ -33,6 +33,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+#include <wchar.h>
 
 static inline void *std_io_open_stream(const char *path, const char *mode)
 {
@@ -186,6 +187,52 @@ static inline int std_io_stream_write_line(void *handle, const char *text)
     if (fwrite(text, 1, len, fp) != len) return -1;
     if (fputc('\n', fp) == EOF) return -1;
     return 0;
+}
+
+static inline int std_io_stream_fwide(void *handle, int mode)
+{
+    FILE *fp = (FILE *)handle;
+
+    if (!fp) return -1;
+    return fwide(fp, mode);
+}
+
+static inline int std_io_stream_fgetwc(void *handle)
+{
+    FILE *fp = (FILE *)handle;
+    wint_t c;
+
+    if (!fp) return -1;
+    c = fgetwc(fp);
+    return c == WEOF ? -1 : (int)c;
+}
+
+static inline int std_io_stream_fputwc(void *handle, int c)
+{
+    FILE *fp = (FILE *)handle;
+
+    if (!fp) return -1;
+    return fputwc((wchar_t)c, fp) == WEOF ? -1 : c;
+}
+
+static inline int std_io_stream_fgetws(void *handle, int *out, int cap)
+{
+    FILE *fp = (FILE *)handle;
+    wchar_t *w = (wchar_t *)out;
+    int n;
+
+    if (!fp || !out || cap <= 1) return -1;
+    if (!fgetws(w, cap, fp)) return -1;
+    n = (int)wcslen(w);
+    return n;
+}
+
+static inline int std_io_stream_fputws(void *handle, const int *ws)
+{
+    FILE *fp = (FILE *)handle;
+
+    if (!fp || !ws) return -1;
+    return fputws((const wchar_t *)ws, fp) < 0 ? -1 : 0;
 }
 
 static inline int std_io_stream_flush(void *handle)

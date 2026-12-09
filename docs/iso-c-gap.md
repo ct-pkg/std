@@ -1,4 +1,4 @@
-applies-to: v0.27.0
+applies-to: v0.28.0
 
 # ISO C17 缺口表（v0-PH-9 T1）
 
@@ -29,12 +29,12 @@ applies-to: v0.27.0
 | `stdio.h` | `covered` | `tmpfile` / `setvbuf` / `freopen` / `perror` / `temp_name`（`mkstemp`）/ `fgets` / `fputs` 已交付；`putc` / `getc` 用 `write_char` / `read_char` |
 | `stdlib.h` | `covered` | `div` / `ldiv` / `lldiv`（Ct 值类型）、`aligned_alloc`、`at_quick_exit` / `quick_exit`、`rand` / `srand` 已交付 |
 | `stdnoreturn.h` | `direct` | 宏；不封装 |
-| `string.h` | `partial` | `strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm` 已补；`strtok` / `strtok_r` 见 issue 0028 |
+| `string.h` | `partial` | `strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm` 已补；`strtok` / `strtok_r` 归 core deferred（issue 0028） |
 | `tgmath.h` | `na` | 泛型宏；只写直调说明 |
 | `threads.h` | `blocked` | C11 可选，与 pthread 重叠；等语言侧 |
 | `time.h` | `covered` | UTC 字段、`timegm`、`now_timespec`、`asctime` / `ctime` 已交付；ISO `timespec_get` 以 `now_timespec` 等价提供 |
 | `uchar.h` | `blocked` | Ct 无 `char16_t` / `mbstate_t`，等语言侧 |
-| `wchar.h` | `partial` | 有转换与分类；宽字符 I/O 见 issue 0025（v0-PH-28 候选） |
+| `wchar.h` | `covered` | 转换、分类与 `File` 宽字符流 I/O（`fwide` / `fgetwc` / `fputwc` / `fgetws` / `fputws`）已交付 |
 | `wctype.h` | `covered` | T6 已补 7 个 `isw_*` 与 `towupper` / `towlower` |
 
 ## 优先级

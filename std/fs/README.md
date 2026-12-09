@@ -155,3 +155,10 @@ int main(void)
 | `0.6.0` | 已发布 | `exists` / `read_file` / `write_file` / `list` / `mkdir` / `remove` / `rename` 与 `FsEnv.get_last_error`。 |
 
 编译器下限 `ct >= 1.2.1`。
+
+
+## 原子写
+
+`path.write_atomic(data)` 在目标同目录创建临时文件，写入并 `fsync`，最后 `rename`
+覆盖目标；失败时清理临时文件，旧文件保持不变。它不保留旧文件权限/属主，失败返回
+`-1`，`FsEnv.get_last_error()` 给出 errno。

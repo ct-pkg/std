@@ -31,7 +31,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.27.0
+version = 0.28.0
 licence = MIT
 requires = ct >= 1.4.2
 # std is a low-level library: it includes system headers and calls libc
