@@ -35,7 +35,7 @@
 name = std
 publisher = ct
 ns-root = .
-version = 0.28.0
+version = 0.29.0
 licence = MIT
 requires = ct >= 1.5.0
 c-boundary = allow
@@ -60,7 +60,7 @@ ldflags = -lm
 ### 安装
 
 ```sh
-ct get ct/std@0.28.0   # 解析并写入 ct.lock
+ct get ct/std@0.29.0   # 解析并写入 ct.lock
 ct verify              # 核对 store 与 lock 的摘要
 ct install             # 打印建议的构建命令
 ```
@@ -72,7 +72,7 @@ ct install             # 打印建议的构建命令
 ct build src/main.ct -o main --std=c11 --cflags "-Wall -Wextra"
 ```
 
-store 布局是 `$CT_HOME/pkg/ct/std/0.28.0`，包的命名空间根仍是其中的 `std/` 子目录；
+store 布局是 `$CT_HOME/pkg/ct/std/0.29.0`，包的命名空间根仍是其中的 `std/` 子目录；
 两层合起来正好还原 `import std::io::File`。
 
 ### 在包根内开发
@@ -90,11 +90,11 @@ ct build -I . src/main.ct -o /tmp/main --std=c11 --cflags "-Wall -Wextra -D_DEFA
 ### 离线 / 钉版本
 
 把 `ct.lock` 提交；CI 里用 `ct verify` 核对 store 与 lock，即可离线构建。
-需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.28.0` 并提交 `ct.lock`。
+需要某个具体版本时，在 `ct.pkg` 里写 `dep = ct/std@0.29.0` 并提交 `ct.lock`。
 
 ### 当前发布状态
 
-`0.28.0`（`v0-PH-28`）是当前包版本：`File` 宽字符流 I/O、`Fs.write_atomic`、`Utf8Ops.count_columns`；`0.27.0`（`v0-PH-27`）是上一版本：补齐 stdlib `div` 族、`quick_exit`、`time asctime/ctime`、math `erf` / `tgamma` / `nextafter`；`0.26.1`（PATCH）是上一版本：编译器下限抬到 Ct 1.4.2，启用 `Str.from_char_str` / `from_bytes` / `CharStr.to_str` 与修复后的 `CharStr` codegen；`0.26.0`（`v0-PH-26`）是上一版本：stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一；`0.25.0`（`v0-PH-25`）是上一版本：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到 C99/POSIX 基线，模块数 20 → 19；`0.24.0`（`v0-PH-24`）是上一版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
+`0.29.0`（`v0-PH-29`）是当前包版本：迁移到 Ct 1.5.0，shim 导出改为 `stdpkg_*`；`0.28.0`（`v0-PH-28`）是上一版本：`File` 宽字符流 I/O、`Fs.write_atomic`、`Utf8Ops.count_columns`；`0.27.0`（`v0-PH-27`）是上一版本：补齐 stdlib `div` 族、`quick_exit`、`time asctime/ctime`、math `erf` / `tgamma` / `nextafter`；`0.26.1`（PATCH）是上一版本：编译器下限抬到 Ct 1.4.2，启用 `Str.from_char_str` / `from_bytes` / `CharStr.to_str` 与修复后的 `CharStr` codegen；`0.26.0`（`v0-PH-26`）是上一版本：stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一；`0.25.0`（`v0-PH-25`）是上一版本：将 `std::atomic` 移入独立的 `ct/concurrency` 0.1.0，std 回到 C99/POSIX 基线，模块数 20 → 19；`0.24.0`（`v0-PH-24`）是上一版本：门禁完整性二期（六个 g8 子检查、版本状态文件、g1/g4/g8 等价比对、issue 0005 口径）；API 不变。`0.23.1`（PATCH，issues 0017/0018）是上一修复：修复 ct 1.3.0 的 `ct_std_*` 生成符号、把 `tests/str` 移出 std 门禁、`std::fs` 的 errno 快照；`0.23.0`（`v0-PH-23`）是上一发布：把 `g2` / `g3` / `g5` 切到 `tools/spec.py`、`check.sh all` 纳入 `spec.py selftest`、16 个 issue 补齐台账字段、删除 1.17 旧规范副本、固化发布纪律；API 与 `0.22.1` 相同。`0.22.1`（PATCH，issue 0016）是上一修复：修复 glibc 严格 C11 下 POSIX shim 缺 `-D_DEFAULT_SOURCE` 与 `<sys/types.h>` 导致的 Linux/GCC 构建失败；API 与 `0.22.0` 相同。`0.22.0`（`v0-PH-22`）是上一 phase 收口：新增第 20 个模块 `std::atomic`（C11 基线，`AtomicInt` / `AtomicFlag`，seq_cst 首版），测试 26/26。`0.21.1`（PATCH，issue 0011）是此前修复：`tests/run.sh` 每次 `ct build` 使用独立 `--outdir`，消除共享 `.ctbuild` 造成的假红；API 与 `0.21.0` 相同。`0.21.0`（`v0-PH-21`）是上一次 phase 收口：移除 `std::str` 模块，`char *` 的方法由编译器内建层 `lib/core` 提供，需 ct 1.2.1。`0.20.2` 是上一次修复（ct 1.2 strict 边界兼容，按 V-7 不打 tag）；`0.20.0` 是最近发布 tag（`v0-PH-16`：`String` → `CharStr` 的改名，历史）。`0.19.0`（官方包身份 `ct/std`）与 `0.18.0` 及更早的 `v0.18.0` 仍保留。`0.11.0` 及更早的 `0.6.0`–`0.10.0` 是开发里程碑（只有 `v0.11.0` 打了 tag）。
 `0.13.0`（`v0-PH-9`）补 ISO C17 的 string/stdio/stdlib/time/wctype/fenv 缺口；`0.12.0`（`v0-PH-8`）只做工程规范纳管；`0.11.0`（P7）补全 `std::net`：TCP/UDP 工厂、`bind_to` /
 `listen_backlog` / `accept`、`send_to` / `receive_from`、`send_message` / `receive_message`、
 `resolve_host` / `parse_ip`、超时与 `set_option`；`Socket` 仍是 `FileDesc` 别名。同时补齐 P1 漏项
@@ -464,6 +464,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 | 版本 | 状态 | 变更 |
 | --- | --- | --- |
+| `0.29.0` | 已打 `v0.29.0` | **`v0-PH-29`**：Ct 1.5.0、`stdpkg_*` shim 前缀；测试 24/24。 |
 | `0.28.0` | 已打 `v0.28.0` | **`v0-PH-28`**：宽字符 I/O、原子写、UTF-8 列宽；测试 24/24。 |
 | `0.27.0` | 已打 `v0.27.0` | **`v0-PH-27`**：stdlib/time/math ISO C 缺口；测试 24/24。 |
 | `0.26.1` | 无 tag（PATCH，V-7） | **Ct 1.4.2 下限**：`Str.from_char_str` / `from_bytes` / `CharStr.to_str`、修复 slice/compare codegen；issue 0019/0021；测试 24/24。 |

@@ -1,14 +1,14 @@
-applies-to: v0.28.0
+applies-to: v0.29.0
 
 # `std` Roadmap（规范版）
 
 | 项 | 值 |
 | --- | --- |
 | 性质 | 路线图；由主编维护，phase 卡片从本表立项 |
-| 当前版本 | `0.28.0`（`v0-PH-28` 收口；`0.27.0` 是上一 phase） |
-| 当前 phase | `v0-PH-29` 已开卡（`0.29.0`）；`v0-PH-28` 已收口（`0.28.0`） |
+| 当前版本 | `0.29.0`（`v0-PH-29` 收口；`0.28.0` 是上一 phase） |
+| 当前 phase | `v0-PH-29` 已收口（`0.29.0`）；`v0-PH-28` 已收口（`0.28.0`） |
 | 已发布的 PATCH | `0.26.1`（无 tag，V-7；D-015）：Ct 1.4.2 下限；`0.23.1`（annotated `v0.23.1`）：ct 1.3.0 兼容（issue 0017）+ fs errno（issue 0018）+ `tests/str` 已删除（core 归属） |
-| 进行中的下一步 | `v0-PH-29`：ct 1.5.0 迁移 + shim `stdpkg_*` 前缀 |
+| 进行中的下一步 | 当前无 open phase |
 | 版本偏移 | 已收敛：自 `v0-PH-21` 起 `MINOR == n`；`v0-PH-17`–`20` 记永久空号（D-005） |
 | 规范版本 | 2.0.0 |
 
@@ -65,7 +65,7 @@ applies-to: v0.28.0
 | `v0-PH-26` | stdio 收尾（`fgets` / `fputs` / `temp_name`）与 Ct 术语统一 | `0.26.0` | 已收口（`v0.26.0`） | [card](../phases/v0-PH-26/card.md) |
 | `v0-PH-27` | ISO C17 剩余缺口（stdlib / time / math） | `0.27.0` | 已收口（`v0.27.0`） |
 | `v0-PH-28` | 宽字符 I/O、原子写、UTF-8 列宽 | `0.28.0` | 已收口（`v0.28.0`） |
-| `v0-PH-29` | ct 1.5.0 迁移、shim 前缀收口 | `0.29.0` | 已开卡（待实施） | [card](../phases/v0-PH-29/card.md) |
+| `v0-PH-29` | ct 1.5.0 迁移、shim 前缀收口 | `0.29.0` | 已收口（`v0.29.0`） | [card](../phases/v0-PH-29/card.md) |
 
 `v0-PH-22` 已收口：`std::atomic`（第 20 个模块，C11 基线，seq_cst 首版），收口版本 `0.22.0`，annotated tag `v0.22.0`。`0.22.1` 是收口后的 PATCH（issue 0016：glibc 严格 C11 下 POSIX shim 修复），按 V-7 破例打 annotated fix tag `v0.22.1`（AGENTS 0.3 deviation）。`v0-PH-8`–`v0-PH-16`、`v0-PH-21`、`v0-PH-22` 已收口（`v0-PH-15` 未开卡，`0.19.0` 是官方身份发行（D-004 例外），号位不复用）。`0.21.1` 是 `v0-PH-21` 之后的 PATCH 修复（`tests/run.sh` 按夹具隔离 `--outdir`，issue 0011），不占 phase 号、不打 tag。G0/G9 已随 spec 2.0 迁移转绿（issue 0012），D-006 开卡放宽已收敛。ISO C 的 `complex`/`threads`/`uchar` 与 `madvise` 仍为 language-side / platform blocked（不是 phase）。
 

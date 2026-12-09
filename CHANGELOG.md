@@ -2,6 +2,12 @@ applies-to: v0.26.1
 
 # Changelog
 
+## 0.29.0 — 2026-12-09
+
+`v0-PH-29`：下限与 CI 迁到 Ct 1.5.0；shim 导出统一 `stdpkg_*`，保留 Ct 生成
+tag 与 `ct_std_*`；`0.28.0` 是最后支持 Ct 1.4.2 的版本。测试 24/24；annotated
+tag `v0.29.0`。
+
 ## 0.28.0 — 2026-12-09
 
 `v0-PH-28`：`File` 宽字符流 I/O、`Fs.write_atomic`、`Utf8Ops.count_columns`；
