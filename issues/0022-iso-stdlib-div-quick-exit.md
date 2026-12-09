@@ -1,6 +1,6 @@
 ---
 id: 0022
-status: open
+status: fix_verified
 ---
 
 # Issue 0022：ISO C `stdlib` 的 `div` 族与 `quick_exit` 缺口
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0022 |
-| 状态 | **open**（已排入 v0-PH-27） |
+| 状态 | **fix_verified**（v0-PH-27；2026-12-09） |
 | 类型 | ISO C17 功能缺口 |
 | 版本落点 | `0.27.0`（待 v0-PH-27 收口） |
 | 提出日期 | 2026-12-09 |
@@ -52,6 +52,13 @@ $ grep -n "div_quot\|div_rem\|quick_exit\|at_quick_exit" std/num/Stdlib.m.ct
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0022 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 待排期 |
+
+
+## 4. 复核（2026-12-09）
+
+已实现 `std/num/Div.h.ct` 的 `Div` / `LDiv` / `LLDiv` 与 `div` / `ldiv` / `lldiv`，
+`Stdlib.quick_exit` / `at_quick_exit` 已接入 shim；`tests/iso_c/stdlib.ct` 覆盖商/余与
+`at_quick_exit(NULL)` 错误路径。`bash tests/run.sh` 24/24。

@@ -5,6 +5,7 @@ int main(void)
 {
     Test t; Test *tp = &t;
     long sec = 0; long nsec = 0;
+    char tbuf[64];
     tp->init();
     tp->check_eq_int(std::time::Time.utc_year(0), 1970, "utc year");
     tp->check_eq_int(std::time::Time.utc_month(0), 1, "utc month");
@@ -13,5 +14,9 @@ int main(void)
     tp->check_eq_int(std::time::Time.from_utc_parts(1970, 1, 1, 0, 0, 0), 0, "timegm epoch");
     tp->check_eq_int(std::time::Time.now_timespec(&sec, &nsec), 0, "timespec_get");
     tp->check_true(sec > 0 && nsec >= 0, "timespec values");
+    tp->check_true(std::time::Time.asctime(0, tbuf, 64) > 0, "asctime");
+    tp->check_true(tbuf[0] != 0 && tbuf[24] == '\n', "asctime ends with newline");
+    tp->check_true(std::time::Time.ctime(0, tbuf, 64) > 0, "ctime");
+    tp->check_eq_int(std::time::Time.asctime(0, tbuf, 4), -1, "asctime short buffer");
     return tp->report();
 }

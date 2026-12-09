@@ -1,0 +1,53 @@
+/*
+ * Div.h.ct - ISO C div / ldiv / lldiv result types.
+ *
+ * The C functions return structs; Ct cannot import `div_t` directly, so the
+ * values are exposed as small Ct-owned structs with the same quotient/remainder
+ * fields. Division by zero is undefined in ISO C; this wrapper returns (0, 0)
+ * instead of invoking undefined behaviour.
+ *
+ * License: MIT (see LICENSE).
+ */
+namespace std::num;
+
+pub struct Div {
+    int quot;
+    int rem;
+};
+
+pub struct LDiv {
+    long quot;
+    long rem;
+};
+
+pub struct LLDiv {
+    long long quot;
+    long long rem;
+};
+
+pub Div div(int a, int b)
+{
+    Div d;
+
+    d.quot = b ? a / b : 0;
+    d.rem = b ? a % b : 0;
+    return d;
+}
+
+pub LDiv ldiv(long a, long b)
+{
+    LDiv d;
+
+    d.quot = b ? a / b : 0;
+    d.rem = b ? a % b : 0;
+    return d;
+}
+
+pub LLDiv lldiv(long long a, long long b)
+{
+    LLDiv d;
+
+    d.quot = b ? a / b : 0;
+    d.rem = b ? a % b : 0;
+    return d;
+}

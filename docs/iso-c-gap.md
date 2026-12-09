@@ -1,4 +1,4 @@
-applies-to: v0.22.1
+applies-to: v0.27.0
 
 # ISO C17 缺口表（v0-PH-9 T1）
 
@@ -11,13 +11,13 @@ applies-to: v0.22.1
 | `complex.h` | `blocked` | 探针见 `docs/iso-c-probes.md`；Ct 无复数类型，等语言侧 |
 | `ctype.h` | `covered` | 14 个方法；无缺口 |
 | `errno.h` | `covered` | `errno` / `strerror` / `perror`（perror 在 T3） |
-| `fenv.h` | `missing` | T7：舍入模式、异常标志 |
+| `fenv.h` | `covered` | `Fenv` 已交付舍入模式与异常标志 |
 | `float.h` | `direct` | 宏；不封装 |
 | `inttypes.h` | `direct` | 类型与格式宏；不封装 |
 | `iso646.h` | `direct` | 宏；不封装 |
 | `limits.h` | `direct` | 宏；不封装 |
 | `locale.h` | `covered` | `setlocale` / `localeconv` |
-| `math.h` | `partial` | 35/39 方法；缺 `erf` / `erfc` / `tgamma` / `lgamma` / `remainder` / `nextafter` / `fdim` / `fma`；T2–T7 后按需补 |
+| `math.h` | `partial` | `erf` / `erfc` / `tgamma` / `lgamma` / `nextafter` 已补；`is_finite` / `is_normal` 等分类宏仍不单独包装 |
 | `setjmp.h` | `na` | 跳转语义无法映射；文档写直调风险 |
 | `signal.h` | `covered` | `signal` / `raise` / `alarm` 在 process |
 | `stdalign.h` | `direct` | 宏；不封装 |
@@ -27,14 +27,14 @@ applies-to: v0.22.1
 | `stddef.h` | `direct` | `size_t` / `NULL` 等；不封装 |
 | `stdint.h` | `direct` | 定长整数；不封装 |
 | `stdio.h` | `covered` | `tmpfile` / `setvbuf` / `freopen` / `perror` / `temp_name`（`mkstemp`）/ `fgets` / `fputs` 已交付；`putc` / `getc` 用 `write_char` / `read_char` |
-| `stdlib.h` | `partial` | 缺 `div` / `ldiv` / `lldiv` / `aligned_alloc` / `at_quick_exit` / `quick_exit` / `rand` / `srand`（T4） |
+| `stdlib.h` | `covered` | `div` / `ldiv` / `lldiv`（Ct 值类型）、`aligned_alloc`、`at_quick_exit` / `quick_exit`、`rand` / `srand` 已交付 |
 | `stdnoreturn.h` | `direct` | 宏；不封装 |
-| `string.h` | `covered` | T2 已补 `strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm`；`strtok_r` 是 POSIX，归 PH-10 |
+| `string.h` | `partial` | `strspn` / `strcspn` / `strpbrk` / `strcoll` / `strxfrm` 已补；`strtok` / `strtok_r` 见 issue 0028 |
 | `tgmath.h` | `na` | 泛型宏；只写直调说明 |
 | `threads.h` | `blocked` | C11 可选，与 pthread 重叠；等语言侧 |
-| `time.h` | `partial` | T5 已补 UTC 字段、`timegm`、`now_timespec`；`asctime` / `ctime` 仍缺 |
+| `time.h` | `covered` | UTC 字段、`timegm`、`now_timespec`、`asctime` / `ctime` 已交付；ISO `timespec_get` 以 `now_timespec` 等价提供 |
 | `uchar.h` | `blocked` | Ct 无 `char16_t` / `mbstate_t`，等语言侧 |
-| `wchar.h` | `partial` | 有转换；缺宽字符 I/O（T6 视成本） |
+| `wchar.h` | `partial` | 有转换与分类；宽字符 I/O 见 issue 0025（v0-PH-28 候选） |
 | `wctype.h` | `covered` | T6 已补 7 个 `isw_*` 与 `towupper` / `towlower` |
 
 ## 优先级

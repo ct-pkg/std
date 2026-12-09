@@ -1,0 +1,23 @@
+import std::math::Real;
+import std::test::Test;
+
+int main(void)
+{
+    Test t;
+    Test *tp = &t;
+    double zero = 0.0;
+    double one = 1.0;
+    double two = 2.0;
+    double n;
+
+    tp->init();
+    tp->check_true(zero.erf() == 0.0, "erf(0)");
+    tp->check_true(zero.erfc() == 1.0, "erfc(0)");
+    tp->check_true(one.tgamma() == 1.0, "tgamma(1)");
+    tp->check_true(one.lgamma() == 0.0, "lgamma(1)");
+    n = one.next_after(two);
+    tp->check_true(n > one, "next_after increases");
+    n = two.next_after(one);
+    tp->check_true(n < two, "next_after decreases");
+    return tp->report();
+}

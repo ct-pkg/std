@@ -55,6 +55,11 @@ pub trait Float {
     float remainder(float y);
     float positive_difference(float y);
     float fused_multiply_add(float b, float c);
+    float erf();
+    float erfc();
+    float tgamma();
+    float lgamma();
+    float next_after(float y);
     float copy_sign(float y);
     float min(float y);
     float max(float y);
@@ -93,6 +98,11 @@ map trait Float for type float {
     remainder(v, y) -> remainderf(v, y);
     positive_difference(v, y) -> fdimf(v, y);
     fused_multiply_add(v, b, c) -> fmaf(v, b, c);
+    erf(v) -> erff(v);
+    erfc(v) -> erfcf(v);
+    tgamma(v) -> tgammaf(v);
+    lgamma(v) -> lgammaf(v);
+    next_after(v, y) -> nextafterf(v, y);
     copy_sign(v, y) -> copysignf(v, y);
     min(v, y) -> fminf(v, y);
     max(v, y) -> fmaxf(v, y);
@@ -131,6 +141,11 @@ pub trait Real {
     double  remainder(double y);
     double  positive_difference(double y);
     double  fused_multiply_add(double b, double c);
+    double  erf();
+    double  erfc();
+    double  tgamma();
+    double  lgamma();
+    double  next_after(double y);
     double  copy_sign(double y);
     double  min(double y);
     double  max(double y);
@@ -173,6 +188,11 @@ map trait Real for type double {
     remainder(v, y) -> remainder(v, y);
     positive_difference(v, y) -> fdim(v, y);
     fused_multiply_add(v, b, c) -> fma(v, b, c);
+    erf(v) -> erf(v);
+    erfc(v) -> erfc(v);
+    tgamma(v) -> tgamma(v);
+    lgamma(v) -> lgamma(v);
+    next_after(v, y) -> nextafter(v, y);
     copy_sign(v, y) -> copysign(v, y);
     min(v, y) -> fmin(v, y);
     max(v, y) -> fmax(v, y);

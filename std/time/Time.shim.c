@@ -168,6 +168,34 @@ int std_time_format(long when, const char *pattern, char *out, int cap)
     return (int)need;
 }
 
+static int std_time_asctime_impl(long when, char *out, int cap)
+{
+    struct tm parts;
+    time_t t = (time_t)when;
+    char tmp[64];
+    size_t n;
+
+    if (!out || cap <= 0) return -1;
+    if (!localtime_r(&t, &parts)) return -1;
+    n = strftime(tmp, sizeof tmp, "%a %b %e %H:%M:%S %Y\n", &parts);
+    if (n == 0 || (int)n + 1 > cap) {
+        out[0] = 0;
+        return -1;
+    }
+    memcpy(out, tmp, n + 1);
+    return (int)n;
+}
+
+int std_time_asctime(long when, char *out, int cap)
+{
+    return std_time_asctime_impl(when, out, cap);
+}
+
+int std_time_ctime(long when, char *out, int cap)
+{
+    return std_time_asctime_impl(when, out, cap);
+}
+
 long std_time_from_parts(int year, int month, int day,
                          int hour, int minute, int second)
 {

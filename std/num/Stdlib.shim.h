@@ -14,6 +14,17 @@ static inline int std_stdlib_rand(void) { return rand(); }
 static inline void std_stdlib_srand(unsigned int seed) { srand(seed); }
 static inline int std_stdlib_div_quot(int a, int b) { return b ? a / b : 0; }
 static inline int std_stdlib_div_rem(int a, int b) { return b ? a % b : 0; }
+static inline void std_stdlib_quick_exit(int code)
+{
+    quick_exit(code);
+}
+
+static inline int std_stdlib_at_quick_exit(void *handler)
+{
+    if (!handler) return -1;
+    return at_quick_exit((void (*)(void))handler);
+}
+
 static inline void *std_stdlib_aligned_alloc(int alignment, int size)
 {
     void *p = 0;

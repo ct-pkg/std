@@ -40,6 +40,8 @@ int std_time_second(long when);
 int std_time_day_of_week(long when);
 
 int std_time_format(long when, const char *pattern, char *out, int cap);
+int std_time_asctime(long when, char *out, int cap);
+int std_time_ctime(long when, char *out, int cap);
 long std_time_from_parts(int year, int month, int day, int hour, int minute, int second);
 
 /* Timer native handle, implemented in Time.shim.c. */

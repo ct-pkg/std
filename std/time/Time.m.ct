@@ -44,6 +44,8 @@ pub trait Time {
     int now_timespec(long *seconds, long *nanoseconds);
 
     int format(long when, const char *pattern, char *out, int cap);
+    int asctime(long when, char *out, int cap);
+    int ctime(long when, char *out, int cap);
     long from_parts(int year, int month, int day, int hour, int minute, int second);
 }
 
@@ -72,5 +74,7 @@ map trait Time for namespace std::time {
     now_timespec(sec, nsec) -> std_time_now_timespec(sec, nsec);
 
     format(when, pattern, out, cap) -> std_time_format(when, pattern, out, cap);
+    asctime(when, out, cap) -> std_time_asctime(when, out, cap);
+    ctime(when, out, cap) -> std_time_ctime(when, out, cap);
     from_parts(year, month, day, hour, minute, second) -> std_time_from_parts(year, month, day, hour, minute, second);
 }

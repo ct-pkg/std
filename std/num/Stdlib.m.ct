@@ -9,6 +9,8 @@ pub trait Stdlib {
     int div_quot(int a, int b);
     int div_rem(int a, int b);
     void *aligned_alloc(int alignment, int size);
+    void quick_exit(int code);
+    int at_quick_exit(void *handler);
 }
 
 map trait Stdlib for namespace std::num {
@@ -17,4 +19,6 @@ map trait Stdlib for namespace std::num {
     div_quot(a, b) -> std_stdlib_div_quot(a, b);
     div_rem(a, b) -> std_stdlib_div_rem(a, b);
     aligned_alloc(alignment, size) -> std_stdlib_aligned_alloc(alignment, size);
+    quick_exit(code) -> std_stdlib_quick_exit(code);
+    at_quick_exit(handler) -> std_stdlib_at_quick_exit(handler);
 }

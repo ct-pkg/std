@@ -1,3 +1,4 @@
+import std::num::Div;
 import std::num::Stdlib;
 import std::test::Test;
 
@@ -6,10 +7,22 @@ int main(void)
     Test t; Test *tp = &t;
     void *p;
     tp->init();
+    Div d;
+    LDiv ld;
+    LLDiv lld;
+
     std::num::Stdlib.srand(7);
     tp->check_true(std::num::Stdlib.rand() >= 0, "rand");
     tp->check_eq_int(std::num::Stdlib.div_quot(7, 3), 2, "div quot");
     tp->check_eq_int(std::num::Stdlib.div_rem(7, 3), 1, "div rem");
+    d = std::num::div(7, 3);
+    tp->check_eq_int(d.quot, 2, "div quot");
+    tp->check_eq_int(d.rem, 1, "div rem");
+    ld = std::num::ldiv(7L, 3L);
+    tp->check_eq_int((int)ld.quot, 2, "ldiv quot");
+    lld = std::num::lldiv(7, 3);
+    tp->check_eq_int((int)lld.quot, 2, "lldiv quot");
+    tp->check_eq_int(std::num::Stdlib.at_quick_exit(0), -1, "at_quick_exit NULL");
     p = std::num::Stdlib.aligned_alloc(16, 32);
     tp->check_true(p != 0, "aligned_alloc");
     if (p) free(p);
