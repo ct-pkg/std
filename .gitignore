@@ -6,3 +6,7 @@ build/
 
 # Installed packages of a consumer project, never part of this package.
 vendor/
+
+# Python bytecode
+__pycache__/
+*.pyc
