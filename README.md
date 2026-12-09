@@ -176,7 +176,7 @@ file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
 接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.4.2**（`char *` 的方法来自
-内置层 `lib/core/CharStr.m.ct`；实测 1.4.2 上 `tests/run.sh` 24/24，2026-12-04）；字面量接收者
+内置层 `lib/core/CharStr.m.ct`；实测 1.4.2 上 `tests/run.sh` 24/24，2026-12-09）；字面量接收者
 `"abc".length()` 从 0.20.0 起可用。
 
 ## 4. API 全表（按宿主分组）
@@ -451,7 +451,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
 - **编译器下限 1.4.2**：0.26.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.4.2 上
-  `tests/run.sh` 26/26（2026-12-02）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
+  `tests/run.sh` 24/24（2026-12-09）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
 - **`char *` 方法名全局共享**：新增 trait 必须避开 59 个已有名字（§4.2）。

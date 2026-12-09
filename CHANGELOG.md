@@ -1,4 +1,4 @@
-applies-to: v0.23.0
+applies-to: v0.26.1
 
 # Changelog
 

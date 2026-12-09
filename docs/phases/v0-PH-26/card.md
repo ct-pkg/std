@@ -88,8 +88,8 @@ version-minor: 26
 
 - 规范：2.0.0；phase 编号按 PN-1 / PN-2。
 - core `Str.from_char_str` / `CharStr.to_str()` 已随 ct v1.4.2 提供；issue 0021
-  于 2026-12-09 关闭。本 phase 示例仍用 `ct_str_view(p, p.len())`，下次 PATCH
-  再替换，避免把 `requires` 提前抬到 1.4.2。
+  于 2026-12-09 关闭。`0.26.1` 已将 `requires` 抬到 1.4.2，后续示例可直接用
+  `Str.from_char_str` / `p.to_str()`。
 - core `CharStr` 的 `slice` / `compare` codegen 已随 ct v1.4.2 修复；issue 0019
   于 2026-12-09 关闭，std 不恢复 `tests/str`。
 - shim 精简不在本 phase；`c-boundary = allow` 的 deviation 继续有效。

@@ -75,8 +75,8 @@ Str.from_char_str(0).len() == 0
 probe rc=0
 ```
 
-std 文档示例可以在下一次 PATCH 中从 `ct_str_view(p, p.len())` 换成新工厂；
-`requires` 是否同步提到 `ct >= 1.4.2` 另行决定。
+`0.26.1` 已把 `requires` 抬到 `ct >= 1.4.2`，后续示例可直接用新工厂；
+本次 PATCH 不改 std 代码，只更新下限与文档。
 
 ## 台账字段
 
