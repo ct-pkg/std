@@ -69,3 +69,27 @@ ct v1.4.2 复测通过：
 | 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 外部（ct-lang） |
+
+
+## 6. 复核（2026-12-09）
+
+Ct v1.4.2 的 core 已把映射改为：
+
+```text
+slice   -> ct_str_slice_copy
+compare -> ct_str_compare_cstr
+```
+
+最小探针（不依赖 std 的任何模块）：
+
+```console
+$ ct --version
+ct v1.4.2
+$ ct build -I . /tmp/issue19-probe.ct -o /tmp/issue19-probe
+# 退出码 0
+$ /tmp/issue19-probe
+# 退出码 0
+```
+
+探针覆盖 `slice(1,2,...)` 与 `compare("abd") < 0`。std 不恢复 `tests/str`；core
+测试仍归 ct-lang。按 §5 验收口径，0019 关闭。
