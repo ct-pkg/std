@@ -9,6 +9,7 @@ applies-to: v0.26.1
 | 命令 | 期望结果 |
 | --- | --- |
 | `bash tools/gates/build-test.sh` | 末行 `std: 24 passed, 0 failed`，且 `ct pkg check` 退出 0 |
+| `TEST_CFLAGS="-O2 -Wall -Wextra -D_DEFAULT_SOURCE" bash tests/run.sh` | 末行 `std: 24 passed, 0 failed`；CI 的 O2 host job |
 | `bash tools/tests/selftest.sh` | `selftest: 29 negative gates ok` |
 | `python3 tools/spec.py selftest --root .` | `selftest(spec): 71 passed, 0 failed` |
 | `bash tools/check.sh all` | `gates: 10 ok, 0 failed/blocked; spec.py selftest ok` |

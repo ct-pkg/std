@@ -27,7 +27,7 @@ env:
 
 jobs:
   host:
-    name: ${{ matrix.os }} / ${{ matrix.cc }} / ${{ matrix.ct_ref }}
+    name: ${{ matrix.os }} / ${{ matrix.cc }} / ${{ matrix.ct_ref }} / ${{ matrix.opt }}
     strategy:
       fail-fast: false
       matrix:
@@ -35,9 +35,18 @@ jobs:
           - os: ubuntu-latest
             cc: gcc
             ct_ref: v1.4.2
+            opt: O0
+            test_cflags: "-Wall -Wextra -D_DEFAULT_SOURCE"
           - os: macos-latest
             cc: clang
             ct_ref: v1.4.2
+            opt: O0
+            test_cflags: "-Wall -Wextra -D_DEFAULT_SOURCE"
+          - os: ubuntu-latest
+            cc: gcc
+            ct_ref: v1.4.2
+            opt: O2
+            test_cflags: "-O2 -Wall -Wextra -D_DEFAULT_SOURCE"
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +84,7 @@ jobs:
         env:
           CC: ${{ matrix.cc }}
           CT: ${{ runner.temp }}/ct/ct
+          TEST_CFLAGS: ${{ matrix.test_cflags }}
         run: bash tests/run.sh
 
   compiler-head:

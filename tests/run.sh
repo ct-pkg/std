@@ -33,6 +33,7 @@ set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root" || exit 1
 
+TEST_CFLAGS="${TEST_CFLAGS:--Wall -Wextra -D_DEFAULT_SOURCE}"
 CT="${CT:-ct}"
 if ! command -v "$CT" >/dev/null 2>&1; then
     echo "ct not found (set CT=/path/to/ct or put it on PATH)" >&2
@@ -129,7 +130,7 @@ for dir in tests/*/; do
         # roots, the generated outdir, the shim sources) and runs it. A
         # hand-written `cc` line here drifted from that one once and silently
         # dropped the shim roots, so do not reintroduce a second spelling.
-        if ! CC="$CC" "$CT" build -I . --std=c11 --cflags "-Wall -Wextra -D_DEFAULT_SOURCE" --ldflags "-lm" \
+        if ! CC="$CC" "$CT" build -I . --std=c11 --cflags "$TEST_CFLAGS" --ldflags "-lm" \
                 --outdir "$outdir" "$src" -o "$bin" >"$out/$base.build.log" 2>&1; then
             dir_ok=0
             detail="$detail
