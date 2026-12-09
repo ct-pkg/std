@@ -195,7 +195,7 @@ shim 是主形态，我同意；但"零代码映射"这个描述只在**纯转�
 | **per-TU 静态状态**：`errno` 快照跨 TU 读不到 | 实测：`Dep.c` 里 `mkdir` 失败返回 `-1`，`main.c` 读 `get_last_error()` 得 **0**；同 TU 得 17 | 文档只说"每翻译单元一份"（`README.md:459-460`），没说这会让**库函数返回的错误在调用方不可见** |
 | **失败表达不统一** | 现有 `to_int` 是"无错误报告"（`docs/libc-inventory.md:64`），清单新提的 `parse_long` 是"出参 + `-1`" | 同一个解析族两套模型，同一份文档里并存 |
 | **`exists` 三态坍缩** | `std/fs/Fs.shim.h:63-77`：`stat` 失败（如 `EACCES`）也返回 `0` | 调用方无法区分"不存在"和"看不到" |
-| **无符号边界 / 无 ABI** | `nm -g` 只有两个 vtable，`std_str_*` 不可见 | 换来零开销，也换来"只有 Ct 能用"；C/FFI 侧零收益 |
+| **无符号边界 / 无 ABI** | `nm -g` 只有两个 vtable，`stdpkg_str_*` 不可见 | 换来零开销，也换来"只有 Ct 能用"；C/FFI 侧零收益 |
 | **逐消费者复制** | `README.md:197-199`：断点要下在消费者里 | 调试体验与库边界消失；出问题定位在消费者代码 |
 | **平台差异没有集中点** | `std/fs/Fs.shim.h:45` 直接 `#include <dirent.h>`，`:205` 用 POSIX `mkdir(path, mode)`，`:103` 用 `fstat`/`S_ISDIR`；无 feature-test 宏 | shim 被注入每个消费者 TU，编译选项/平台宏由消费者决定；`std/fs/README.md:11` 已承认 `list` 在 Windows 上不可用。正常库会把 `#ifdef` 关在实现文件里，这里关不掉 |
 | **同名函数双拼写** | §1.5 | 一旦方法层用 libc 原名（`Math.sqrt`），两套入口长期并存 |

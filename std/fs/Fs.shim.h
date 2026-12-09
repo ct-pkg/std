@@ -19,7 +19,7 @@
  * (or several translation units) include this header.
  *
  * Every name is prefixed so it cannot collide with another module's shim
- * (`CharStr.shim.h` declares `std_str_*`) or with user code.
+ * (`CharStr.shim.h` declares `stdpkg_str_*`) or with user code.
  *
  * Allocation: nothing here allocates. `read_file` and `list` write into the
  * caller's buffer and take its capacity; the caller owns the buffer and there is
@@ -62,40 +62,40 @@
 #include <sys/stat.h>
 
 /* errno snapshot of the last std::fs call in this translation unit. */
-static int std_fs_errno_cache = 0;
+static int stdpkg_fs_errno_cache = 0;
 
-static inline void std_fs_note(int e)
+static inline void stdpkg_fs_note(int e)
 {
-    std_fs_errno_cache = e;
+    stdpkg_fs_errno_cache = e;
 }
 
 /* The value `get_last_error()` returns. Never clears itself. */
-static inline int std_fs_get_last_error(void)
+static inline int stdpkg_fs_get_last_error(void)
 {
-    return std_fs_errno_cache;
+    return stdpkg_fs_errno_cache;
 }
 
 /* 1 when `path` names something `stat` can see, 0 otherwise. */
-static inline int std_fs_exists(const char *path)
+static inline int stdpkg_fs_exists(const char *path)
 {
     struct stat st;
 
     if (!path || !*path) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return 0;
     }
     if (stat(path, &st) == 0) {
-        std_fs_note(0);
+        stdpkg_fs_note(0);
         return 1;
     }
-    std_fs_note(errno);
+    stdpkg_fs_note(errno);
     return 0;
 }
 
 /* Read the whole file into `out`. Returns the byte count, or -1 when `path` is
    a directory, cannot be opened or does not fit `cap` (including the
    terminating NUL). */
-static inline int std_fs_read_file(const char *path, char *out, int cap)
+static inline int stdpkg_fs_read_file(const char *path, char *out, int cap)
 {
     struct stat st;
     FILE *f;
@@ -103,12 +103,12 @@ static inline int std_fs_read_file(const char *path, char *out, int cap)
     int n;
 
     if (!path || !out || cap <= 0) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     f = fopen(path, "rb");
     if (!f) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
     /* POSIX opens a directory read-only without complaint and then reports
@@ -117,7 +117,7 @@ static inline int std_fs_read_file(const char *path, char *out, int cap)
        the open descriptor, so it cannot race with the path. */
     if (fstat(fileno(f), &st) == 0 && S_ISDIR(st.st_mode)) {
         fclose(f);
-        std_fs_note(EISDIR);
+        stdpkg_fs_note(EISDIR);
         return -1;
     }
     n = 0;
@@ -126,7 +126,7 @@ static inline int std_fs_read_file(const char *path, char *out, int cap)
         if (c == EOF) break;
         if (n + 1 >= cap) {
             fclose(f);
-            std_fs_note(ERANGE);
+            stdpkg_fs_note(ERANGE);
             return -1;
         }
         out[n] = (char)c;
@@ -134,42 +134,42 @@ static inline int std_fs_read_file(const char *path, char *out, int cap)
     }
     out[n] = 0;
     fclose(f);
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return n;
 }
 
 /* Replace or create `path` with `data`; 0 on success, -1 on failure. */
-static inline int std_fs_write_file(const char *path, const char *data)
+static inline int stdpkg_fs_write_file(const char *path, const char *data)
 {
     FILE *f;
     size_t len;
 
     if (!path || !data) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     f = fopen(path, "wb");
     if (!f) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
     len = strlen(data);
     if (fwrite(data, 1, len, f) != len) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         fclose(f);
         return -1;
     }
     if (fclose(f) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
 /* Replace `path` atomically: write a sibling temporary file, then rename it.
    The old file is either untouched or replaced by a complete new one. */
-static inline int std_fs_write_file_atomic(const char *path, const char *data)
+static inline int stdpkg_fs_write_file_atomic(const char *path, const char *data)
 {
     size_t len;
     size_t plen;
@@ -180,13 +180,13 @@ static inline int std_fs_write_file_atomic(const char *path, const char *data)
     int saved;
 
     if (!path || !data) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     plen = strlen(path);
     tmp = (char *)malloc(plen + 16);
     if (!tmp) {
-        std_fs_note(ENOMEM);
+        stdpkg_fs_note(ENOMEM);
         return -1;
     }
     memcpy(tmp, path, plen);
@@ -195,7 +195,7 @@ static inline int std_fs_write_file_atomic(const char *path, const char *data)
     if (fd < 0) {
         saved = errno;
         free(tmp);
-        std_fs_note(saved);
+        stdpkg_fs_note(saved);
         return -1;
     }
     len = strlen(data);
@@ -207,7 +207,7 @@ static inline int std_fs_write_file_atomic(const char *path, const char *data)
             close(fd);
             unlink(tmp);
             free(tmp);
-            std_fs_note(saved);
+            stdpkg_fs_note(saved);
             return -1;
         }
         off += (size_t)n;
@@ -216,25 +216,25 @@ static inline int std_fs_write_file_atomic(const char *path, const char *data)
         saved = errno;
         unlink(tmp);
         free(tmp);
-        std_fs_note(saved);
+        stdpkg_fs_note(saved);
         return -1;
     }
     if (rename(tmp, path) != 0) {
         saved = errno;
         unlink(tmp);
         free(tmp);
-        std_fs_note(saved);
+        stdpkg_fs_note(saved);
         return -1;
     }
     free(tmp);
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
 /* Join the entries of `dir` with '\n' into `out` (no trailing newline) and
    return the entry count, or -1 when `dir` cannot be opened or the listing does
    not fit `cap`. `.` and `..` are skipped. */
-static inline int std_fs_list(const char *dir, char *out, int cap)
+static inline int stdpkg_fs_list(const char *dir, char *out, int cap)
 {
     DIR *d;
     struct dirent *e;
@@ -244,12 +244,12 @@ static inline int std_fs_list(const char *dir, char *out, int cap)
     int i;
 
     if (!dir || !out || cap <= 0) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     d = opendir(dir);
     if (!d) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
     n = 0;
@@ -259,7 +259,7 @@ static inline int std_fs_list(const char *dir, char *out, int cap)
         len = (int)strlen(e->d_name);
         if (n + len + 2 > cap) {
             closedir(d);
-            std_fs_note(ERANGE);
+            stdpkg_fs_note(ERANGE);
             return -1;
         }
         if (n > 0) {
@@ -274,184 +274,184 @@ static inline int std_fs_list(const char *dir, char *out, int cap)
     }
     out[n] = 0;
     closedir(d);
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return count;
 }
 
 /* Create `path` as a directory with `mode` (e.g. 0755). 0 on success, -1 on
    failure -- an already existing path fails too (EEXIST), it is never treated
    as success. */
-static inline int std_fs_mkdir(const char *path, int mode)
+static inline int stdpkg_fs_mkdir(const char *path, int mode)
 {
     if (!path || !*path) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (mkdir(path, (mode_t)mode) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
 /* `remove(3)`: unlink a file or rmdir an empty directory. 0 on success, -1 on
    failure (a non-empty directory reports ENOTEMPTY). No recursive delete. */
-static inline int std_fs_remove(const char *path)
+static inline int stdpkg_fs_remove(const char *path)
 {
     if (!path || !*path) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (remove(path) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
 /* `rename(2)`: 0 on success, -1 on failure (EXDEV across file systems). POSIX
    replaces an existing target; other platforms differ. */
-static inline int std_fs_rename(const char *path, const char *to)
+static inline int stdpkg_fs_rename(const char *path, const char *to)
 {
     if (!path || !*path || !to || !*to) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (rename(path, to) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
 
 /* ---- metadata, links, permissions ------------------------------------- */
 
-static inline int std_fs_access(const char *path, int mode)
+static inline int stdpkg_fs_access(const char *path, int mode)
 {
     if (!path || !*path) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (access(path, mode) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
-static inline int std_fs_read_link(const char *path, char *out, int cap)
+static inline int stdpkg_fs_read_link(const char *path, char *out, int cap)
 {
     ssize_t n;
 
     if (!path || !*path || !out || cap <= 0) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     n = readlink(path, out, (size_t)cap);
     if (n < 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
     if (n >= cap) {
         out[0] = 0;
-        std_fs_note(ERANGE);
+        stdpkg_fs_note(ERANGE);
         return -1;
     }
     out[n] = 0;
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return (int)n;
 }
 
-static inline int std_fs_resize(const char *path, long length)
+static inline int stdpkg_fs_resize(const char *path, long length)
 {
     if (!path || !*path || length < 0) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (truncate(path, (off_t)length) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
-static inline int std_fs_set_mode(const char *path, int mode)
+static inline int stdpkg_fs_set_mode(const char *path, int mode)
 {
     if (!path || !*path) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (chmod(path, (mode_t)mode) != 0) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return 0;
 }
 
-static inline int std_fs_size(const char *path)
+static inline int stdpkg_fs_size(const char *path)
 {
     struct stat st;
 
     if (!path || !*path || stat(path, &st) != 0) {
-        std_fs_note(path && *path ? errno : EINVAL);
+        stdpkg_fs_note(path && *path ? errno : EINVAL);
         return -1;
     }
     if (st.st_size > (off_t)INT_MAX) {
-        std_fs_note(ERANGE);
+        stdpkg_fs_note(ERANGE);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return (int)st.st_size;
 }
 
-static inline int std_fs_mode(const char *path)
+static inline int stdpkg_fs_mode(const char *path)
 {
     struct stat st;
 
     if (!path || !*path || stat(path, &st) != 0) {
-        std_fs_note(path && *path ? errno : EINVAL);
+        stdpkg_fs_note(path && *path ? errno : EINVAL);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return (int)(st.st_mode & 07777);
 }
 
-static inline int std_fs_modification_time(const char *path)
+static inline int stdpkg_fs_modification_time(const char *path)
 {
     struct stat st;
 
     if (!path || !*path || stat(path, &st) != 0) {
-        std_fs_note(path && *path ? errno : EINVAL);
+        stdpkg_fs_note(path && *path ? errno : EINVAL);
         return -1;
     }
     if (st.st_mtime > (time_t)INT_MAX) {
-        std_fs_note(ERANGE);
+        stdpkg_fs_note(ERANGE);
         return -1;
     }
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return (int)st.st_mtime;
 }
 
-static inline int std_fs_is_readable(const char *path)
+static inline int stdpkg_fs_is_readable(const char *path)
 {
-    if (!path || !*path) { std_fs_note(EINVAL); return 0; }
-    if (access(path, R_OK) == 0) { std_fs_note(0); return 1; }
-    std_fs_note(errno);
+    if (!path || !*path) { stdpkg_fs_note(EINVAL); return 0; }
+    if (access(path, R_OK) == 0) { stdpkg_fs_note(0); return 1; }
+    stdpkg_fs_note(errno);
     return 0;
 }
 
-static inline int std_fs_is_writable(const char *path)
+static inline int stdpkg_fs_is_writable(const char *path)
 {
-    if (!path || !*path) { std_fs_note(EINVAL); return 0; }
-    if (access(path, W_OK) == 0) { std_fs_note(0); return 1; }
-    std_fs_note(errno);
+    if (!path || !*path) { stdpkg_fs_note(EINVAL); return 0; }
+    if (access(path, W_OK) == 0) { stdpkg_fs_note(0); return 1; }
+    stdpkg_fs_note(errno);
     return 0;
 }
 
@@ -460,7 +460,7 @@ static inline int std_fs_is_writable(const char *path)
    and the path does not have to exist. Kept lexical because realpath() is not
    declared under strict -std=c99 on macOS and its NULL-destination extension
    would need a feature macro this header cannot set after <stdlib.h>. */
-static inline int std_fs_resolve_path(const char *path, char *out, int cap)
+static inline int stdpkg_fs_resolve_path(const char *path, char *out, int cap)
 {
     char joined[4096];
     char norm[4096];
@@ -471,24 +471,24 @@ static inline int std_fs_resolve_path(const char *path, char *out, int cap)
     int len;
 
     if (!path || !*path || !out || cap <= 0) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
     if (path[0] == '/') {
         jn = (int)strlen(path);
         if (jn >= (int)sizeof joined) {
-            std_fs_note(ERANGE);
+            stdpkg_fs_note(ERANGE);
             return -1;
         }
         memcpy(joined, path, (size_t)jn + 1);
     } else {
         if (!getcwd(joined, sizeof joined)) {
-            std_fs_note(errno);
+            stdpkg_fs_note(errno);
             return -1;
         }
         jn = (int)strlen(joined);
         if (jn + 1 + (int)strlen(path) >= (int)sizeof joined) {
-            std_fs_note(ERANGE);
+            stdpkg_fs_note(ERANGE);
             return -1;
         }
         joined[jn] = '/';
@@ -516,7 +516,7 @@ static inline int std_fs_resolve_path(const char *path, char *out, int cap)
         }
         if (n > 1) norm[n++] = '/';
         if (n + len >= (int)sizeof norm) {
-            std_fs_note(ERANGE);
+            stdpkg_fs_note(ERANGE);
             return -1;
         }
         memcpy(norm + n, joined + start, (size_t)len);
@@ -525,39 +525,39 @@ static inline int std_fs_resolve_path(const char *path, char *out, int cap)
     norm[n] = 0;
     if (n + 1 > cap) {
         out[0] = 0;
-        std_fs_note(ERANGE);
+        stdpkg_fs_note(ERANGE);
         return -1;
     }
     memcpy(out, norm, (size_t)n + 1);
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return n;
 }
 
-static inline int std_fs_access_read(void) { return R_OK; }
-static inline int std_fs_access_write(void) { return W_OK; }
-static inline int std_fs_access_execute(void) { return X_OK; }
-static inline int std_fs_access_exists(void) { return F_OK; }
+static inline int stdpkg_fs_access_read(void) { return R_OK; }
+static inline int stdpkg_fs_access_write(void) { return W_OK; }
+static inline int stdpkg_fs_access_execute(void) { return X_OK; }
+static inline int stdpkg_fs_access_exists(void) { return F_OK; }
 
 /* A streaming scan: the callback sees each name (`.` and `..` skipped) and a
    non-zero return stops the walk. No array is allocated; the count is the
    number of callbacks that ran. */
-typedef int (*std_fs_scan_fn)(const char *, void *);
+typedef int (*stdpkg_fs_scan_fn)(const char *, void *);
 
-static inline int std_fs_scan_directory(const char *path, void *callback, void *context)
+static inline int stdpkg_fs_scan_directory(const char *path, void *callback, void *context)
 {
     DIR *d;
     struct dirent *e;
-    std_fs_scan_fn cb;
+    stdpkg_fs_scan_fn cb;
     int count;
 
     if (!path || !*path || !callback) {
-        std_fs_note(EINVAL);
+        stdpkg_fs_note(EINVAL);
         return -1;
     }
-    cb = (std_fs_scan_fn)callback;
+    cb = (stdpkg_fs_scan_fn)callback;
     d = opendir(path);
     if (!d) {
-        std_fs_note(errno);
+        stdpkg_fs_note(errno);
         return -1;
     }
     count = 0;
@@ -567,7 +567,7 @@ static inline int std_fs_scan_directory(const char *path, void *callback, void *
         if (cb(e->d_name, context) != 0) break;
     }
     closedir(d);
-    std_fs_note(0);
+    stdpkg_fs_note(0);
     return count;
 }
 

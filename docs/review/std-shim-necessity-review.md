@@ -90,8 +90,8 @@ applies-to: v0.23.0
 生成 C 是直接调用，符合设计文档“零开销、无 vtable”的描述：
 
 ```text
-std_fs_exists((dir))
-std_fs_read_file((file), (buf), (64))
+stdpkg_fs_exists((dir))
+stdpkg_fs_read_file((file), (buf), (64))
 ```
 
 即：[Fs.m.ct](/Users/samxx/trae-ws/std/std/fs/Fs.m.ct) 的 `map trait ... -> std_fs_*(...)` 在调用点展开为 C 调用，**没有额外的对象/分派层**。问题不在调用点，而在 shim 函数本身是否作为独立函数存在。
@@ -136,7 +136,7 @@ std_fs_read_file((file), (buf), (64))
 ### 高
 
 **H1：默认 `-O0` 使所有 header-only shim 产生真实调用层。**
-证据：fs 夹具 `-O0` 60 次 `bl _std_fs_*`，`-O2` 14 次；`std_fs_note` 这种内部 helper 在 `-O0` 被调用 26 次。
+证据：fs 夹具 `-O0` 60 次 `bl _std_fs_*`，`-O2` 14 次；`stdpkg_fs_note` 这种内部 helper 在 `-O0` 被调用 26 次。
 影响：与设计文档“零开销”的表述不一致，但功能正确。
 
 **H2：3 个 `.shim.c` 的 84 个函数是永久 out-of-line 层。**
@@ -146,10 +146,10 @@ std_fs_read_file((file), (buf), (64))
 ### 中
 
 **M1：约 70～100 个纯常量/纯转发在 `-O0` 下“为返回常量调用一次函数”。**
-例：`std_mmap_prot_read()`、`std_posix_o_creat()`、`std_process_sigint()`、`std_stdlib_rand()`。
+例：`std_mmap_prot_read()`、`std_posix_o_creat()`、`stdpkg_process_sigint()`、`std_stdlib_rand()`。
 
 **M2：字符串复制 helper 在多个 shim 重复实现。**
-`std_fs_duplicate` / `std_fs_copy_string`、`std_locale_duplicate` / `std_locale_copy`，env/errno 也各写了一遍。
+`stdpkg_fs_duplicate` / `stdpkg_fs_copy_string`、`stdpkg_locale_duplicate` / `stdpkg_locale_copy`，env/errno 也各写了一遍。
 
 **M3：`c-boundary = allow` 与 ct 契约 D-032 冲突。**
 ct-lang `docs/c-shim-contract.md` §1：`allow` 仅用于 `selfhost/ct-ast/ct.pkg` 与 `lib/core/ct.pkg`，“两处内部 manifest 之外没有 allow 窗口”。编译器接受，但发布包使用属于契约偏离。
@@ -161,14 +161,14 @@ ct-lang `docs/c-shim-contract.md` §1：`allow` 仅用于 `selfhost/ct-ast/ct.pk
 
 ### 低
 
-**L1：`std_fs_is_readable/is_writable` 不刷新 errno 快照**，与同模块其他函数不一致。
-**L2：`std_net_receive_from/send_message/receive_message` 返回 `void*`/`sock`**，真实结果走出参，API 不够直观。
+**L1：`stdpkg_fs_is_readable/is_writable` 不刷新 errno 快照**，与同模块其他函数不一致。
+**L2：`stdpkg_net_receive_from/send_message/receive_message` 返回 `void*`/`sock`**，真实结果走出参，API 不够直观。
 **L3：`std_*` 是 Ct 保留面（契约 N-4）。** 本包 shim 全部使用 `std_*`，长期存在命名冲突风险，也是 M4 的背景。
 
 ### 信息
 
 **I1：没有死 SHIM。**
-11 个“未被 `.ct` 引用”的符号均为内部 helper 或 header 包装的 callee（如 `std_fs_note`、`std_time_field`、`std_net_set_timeout`）。
+11 个“未被 `.ct` 引用”的符号均为内部 helper 或 header 包装的 callee（如 `stdpkg_fs_note`、`stdpkg_time_field`、`stdpkg_net_set_timeout`）。
 
 **I2：映射调用点确实零分派。**
 符合设计文档 [std-scope-and-presentation §3.1](/Users/samxx/trae-ws/std/docs/design/std-scope-and-presentation.md) 的“无接口值、无 vtable”描述；所谓“中间代码”是 C 函数本身，而非对象层。
@@ -275,7 +275,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 
 - 默认构建无 `-O`：`ct build` 实际调用为 `cc -std=c99 -I ...`，即 `-O0`；`static inline` 共 283 个。
 - M1 示例属实：`std_mmap_prot_read()` / `std_posix_o_creat()` / `std_stdlib_rand()` 分别为常量与 `rand()` 转发。
-- M2 属实：`std_fs_duplicate` / `std_fs_copy_string` 与 `std_locale_duplicate` / `std_locale_copy` 重复实现。
+- M2 属实：`stdpkg_fs_duplicate` / `stdpkg_fs_copy_string` 与 `stdpkg_locale_duplicate` / `stdpkg_locale_copy` 重复实现。
 - M3 属实：D-032 明确 `allow` 仅限两处内部 manifest。
 - M4 属实但影响面更大：ct v1.2.6 下 io/net 复现 `std_io_*` / `ct_std_io_*` 未声明错误；
   全量 `tests/run.sh` 为 18/26，fs/iso_c/time 等同类失败，见 issue 0017 补充。
@@ -285,7 +285,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 
 **未能复现或需修正**
 
-- 已修订：符号总数统一为 **367**（283 inline + 84 out-of-line）；“未被 `.ct` 引用”按本仓定义正则改为 **11**（内部 helper 或 header 包装的 callee），示例 `std_io_adopt_file_desc` 已剔除（ct 生成符号）。
+- 已修订：符号总数统一为 **367**（283 inline + 84 out-of-line）；“未被 `.ct` 引用”按本仓定义正则改为 **11**（内部 helper 或 header 包装的 callee），示例 `stdpkg_io_adopt_file_desc` 已剔除（ct 生成符号）。
 - 5.D 已删除：`--show-io-headers` 在 ct v1.2.6 中不存在；原 5.E/5.F 顺延为 5.D/5.E。
 - 5.C `#ct-raw` 函数体与 `Fs.m.ct` 注释冲突（hard parse error），需 1.2.6 试点，不能视为已成立收益。
 - 5.A / 5.B 有契约依据，但仍需试点确认 `.m.ct` 直接映射的编译结果。

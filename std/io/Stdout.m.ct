@@ -16,8 +16,8 @@ map trait Stdout for namespace std::io {
     puts(s) -> puts(s);
     putchar(c) -> putchar(c);
     getchar() -> getchar();
-    fflush() -> std_io_flush();
-    write(s) -> std_io_write(s);
-    write_line(s) -> std_io_write_line(s);
-    fputs(s) -> std_io_fputs(s);
+    fflush() -> stdpkg_io_flush();
+    write(s) -> stdpkg_io_write(s);
+    write_line(s) -> stdpkg_io_write_line(s);
+    fputs(s) -> stdpkg_io_fputs(s);
 }

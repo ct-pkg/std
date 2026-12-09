@@ -36,7 +36,7 @@ pub struct Timer *make_timer(int milliseconds, int signal_number)
 
     t = malloc(sizeof(struct Timer));
     if (!t) return 0;
-    t->native = std_time_timer_new(milliseconds, 0, signal_number);
+    t->native = stdpkg_time_timer_new(milliseconds, 0, signal_number);
     if (!t->native) {
         free(t);
         return 0;
@@ -50,7 +50,7 @@ pub struct Timer *make_timer_once(int milliseconds, int signal_number)
 
     t = malloc(sizeof(struct Timer));
     if (!t) return 0;
-    t->native = std_time_timer_new(milliseconds, 1, signal_number);
+    t->native = stdpkg_time_timer_new(milliseconds, 1, signal_number);
     if (!t->native) {
         free(t);
         return 0;
@@ -64,21 +64,21 @@ impl Timer {
     pub int start()
     {
         if (!self) return -1;
-        return std_time_timer_start(self->native);
+        return stdpkg_time_timer_start(self->native);
     }
 
     /* Disarm. Idempotent; 0 when already stopped. */
     pub int stop()
     {
         if (!self) return -1;
-        return std_time_timer_stop(self->native);
+        return stdpkg_time_timer_stop(self->native);
     }
 
     /* Milliseconds until the next expiry, 0 when stopped, -1 on error. */
     pub int remaining()
     {
         if (!self || !self->native) return 0;
-        return std_time_timer_remaining(self->native);
+        return stdpkg_time_timer_remaining(self->native);
     }
 
     /* Idempotent: disarms and deletes the native timer. 0 when already closed
@@ -87,7 +87,7 @@ impl Timer {
     {
         if (!self) return 0;
         if (!self->native) return 0;
-        std_time_timer_delete(self->native);
+        stdpkg_time_timer_delete(self->native);
         self->native = 0;
         return 0;
     }

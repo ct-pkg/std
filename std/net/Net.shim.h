@@ -6,7 +6,7 @@
  * receive_from / send_message / receive_message) and the local_port helper.
  *
  * Including Socket.shim.h pulls in the generated FileDesc.h, so the struct tag
- * and `std_io_adopt_file_desc` are visible here.
+ * and `stdpkg_io_adopt_file_desc` are visible here.
  *
  * License: MIT (see LICENSE).
  */
@@ -28,47 +28,47 @@
 #include "Socket.shim.h"
 #include "FileDesc.h"
 
-static inline struct std_io_FileDesc *std_net_connect_path(const char *host_port)
+static inline struct std_io_FileDesc *stdpkg_net_connect_path(const char *host_port)
 {
-    int fd = std_net_connect_fd(host_port);
+    int fd = stdpkg_net_connect_fd(host_port);
 
     if (fd < 0) return NULL;
     return ct_std_io_adopt_file_desc(fd);
 }
 
-static inline struct std_io_FileDesc *std_net_accept_socket(void *sock)
+static inline struct std_io_FileDesc *stdpkg_net_accept_socket(void *sock)
 {
-    int fd = std_net_accept_fd(sock);
+    int fd = stdpkg_net_accept_fd(sock);
 
     if (fd < 0) return NULL;
     return ct_std_io_adopt_file_desc(fd);
 }
 
-static inline int std_net_local_port(void *sock)
+static inline int stdpkg_net_local_port(void *sock)
 {
     char text[46];
     int port = -1;
 
-    if (std_net_local_address(sock, text, (int)sizeof text, &port) != 0) return -1;
+    if (stdpkg_net_local_address(sock, text, (int)sizeof text, &port) != 0) return -1;
     return port;
 }
 
-static inline struct std_io_FileDesc *std_net_receive_from_socket(void *sock, char *buf, int cap,
+static inline struct std_io_FileDesc *stdpkg_net_receive_from_socket(void *sock, char *buf, int cap,
                                                                   char *ip_out, int ip_cap,
                                                                   int *port, int *count)
 {
-    return (struct std_io_FileDesc *)std_net_receive_from(sock, buf, cap, ip_out, ip_cap, port, count);
+    return (struct std_io_FileDesc *)stdpkg_net_receive_from(sock, buf, cap, ip_out, ip_cap, port, count);
 }
 
-static inline struct std_io_FileDesc *std_net_send_message_socket(void *sock, void *iov, int count)
+static inline struct std_io_FileDesc *stdpkg_net_send_message_socket(void *sock, void *iov, int count)
 {
-    return (struct std_io_FileDesc *)std_net_send_message(sock, iov, count);
+    return (struct std_io_FileDesc *)stdpkg_net_send_message(sock, iov, count);
 }
 
-static inline struct std_io_FileDesc *std_net_receive_message_socket(void *sock, void *iov,
+static inline struct std_io_FileDesc *stdpkg_net_receive_message_socket(void *sock, void *iov,
                                                                      int count, int *bytes)
 {
-    return (struct std_io_FileDesc *)std_net_receive_message(sock, iov, count, bytes);
+    return (struct std_io_FileDesc *)stdpkg_net_receive_message(sock, iov, count, bytes);
 }
 
 #endif

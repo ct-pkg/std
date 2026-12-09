@@ -2,10 +2,10 @@
  * Dir.shim.h - opendir / readdir / closedir / telldir / seekdir / chdir behind
  * std::fs::Dir.
  *
- * The `DIR *` crosses the boundary as `void *`. `std_fs_dir_next` skips `.` and
+ * The `DIR *` crosses the boundary as `void *`. `stdpkg_fs_dir_next` skips `.` and
  * `..` and copies the name; it never hands out `struct dirent`.
  *
- * `std_fs_dir_close` is idempotent (NULL is success); the CT layer nulls the
+ * `stdpkg_fs_dir_close` is idempotent (NULL is success); the CT layer nulls the
  * field so a second close does not touch a freed DIR.
  *
  * License: MIT (see LICENSE).
@@ -30,13 +30,13 @@
 #include <stdlib.h>
 #include <string.h>
 
-static inline void *std_fs_dir_open(const char *path)
+static inline void *stdpkg_fs_dir_open(const char *path)
 {
     if (!path || !*path) return NULL;
     return (void *)opendir(path);
 }
 
-static inline int std_fs_dir_close(void *handle)
+static inline int stdpkg_fs_dir_close(void *handle)
 {
     DIR *d = (DIR *)handle;
 
@@ -44,7 +44,7 @@ static inline int std_fs_dir_close(void *handle)
     return closedir(d) == 0 ? 0 : -1;
 }
 
-static inline int std_fs_dir_next(void *handle, char *out, int cap)
+static inline int stdpkg_fs_dir_next(void *handle, char *out, int cap)
 {
     DIR *d = (DIR *)handle;
     struct dirent *e;
@@ -65,7 +65,7 @@ static inline int std_fs_dir_next(void *handle, char *out, int cap)
     }
 }
 
-static inline void std_fs_dir_rewind(void *handle)
+static inline void stdpkg_fs_dir_rewind(void *handle)
 {
     DIR *d = (DIR *)handle;
 
@@ -73,7 +73,7 @@ static inline void std_fs_dir_rewind(void *handle)
     rewinddir(d);
 }
 
-static inline long std_fs_dir_tell(void *handle)
+static inline long stdpkg_fs_dir_tell(void *handle)
 {
     DIR *d = (DIR *)handle;
 
@@ -81,7 +81,7 @@ static inline long std_fs_dir_tell(void *handle)
     return (long)telldir(d);
 }
 
-static inline void std_fs_dir_seek(void *handle, long position)
+static inline void stdpkg_fs_dir_seek(void *handle, long position)
 {
     DIR *d = (DIR *)handle;
 
@@ -89,13 +89,13 @@ static inline void std_fs_dir_seek(void *handle, long position)
     seekdir(d, position);
 }
 
-static inline int std_fs_dir_enter(const char *path)
+static inline int stdpkg_fs_dir_enter(const char *path)
 {
     if (!path || !*path) return -1;
     return chdir(path) == 0 ? 0 : -1;
 }
 
-static inline int std_fs_getcwd(char *out, int cap)
+static inline int stdpkg_fs_getcwd(char *out, int cap)
 {
     if (!out || cap <= 0) return -1;
     if (!getcwd(out, (size_t)cap)) {
@@ -105,7 +105,7 @@ static inline int std_fs_getcwd(char *out, int cap)
     return (int)strlen(out);
 }
 
-static inline char *std_fs_duplicate(const char *s)
+static inline char *stdpkg_fs_duplicate(const char *s)
 {
     size_t len;
     char *copy;
@@ -118,7 +118,7 @@ static inline char *std_fs_duplicate(const char *s)
     return copy;
 }
 
-static inline int std_fs_copy_string(const char *s, char *out, int cap)
+static inline int stdpkg_fs_copy_string(const char *s, char *out, int cap)
 {
     size_t len;
 

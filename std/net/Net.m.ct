@@ -31,7 +31,7 @@ pub trait Net {
 }
 
 map trait Net for namespace std::net {
-    resolve_host(host, out, cap) -> std_net_resolve_host(host, out, cap);
+    resolve_host(host, out, cap) -> stdpkg_net_resolve_host(host, out, cap);
 }
 
 /* `"host:port".connect()` and `"1.2.3.4".parse_ip(out)`. */
@@ -40,7 +40,7 @@ pub trait ConnectText {
 }
 
 map trait ConnectText for type char * {
-    connect(host_port) -> std_net_connect_path(host_port);
+    connect(host_port) -> stdpkg_net_connect_path(host_port);
 }
 
 pub trait IpText {
@@ -48,7 +48,7 @@ pub trait IpText {
 }
 
 map trait IpText for type char * {
-    parse_ip(text, out) -> std_net_parse_ip(text, out);
+    parse_ip(text, out) -> stdpkg_net_parse_ip(text, out);
 }
 
 /* Socket methods. `send` / `receive` come from FileDesc and are not repeated
@@ -78,24 +78,24 @@ pub trait SocketOps {
 }
 
 map trait SocketOps for type SocketHandle * {
-    bind_to(sock, port) -> std_net_bind_any(sock, port);
-    bind_to_address(sock, ip, port) -> std_net_bind_address(sock, ip, port);
-    listen_backlog(sock, backlog) -> std_net_listen(sock, backlog);
-    accept(sock) -> std_net_accept_socket(sock);
-    local_address(sock, out, cap, port) -> std_net_local_address(sock, out, cap, port);
-    local_port(sock) -> std_net_local_port(sock);
+    bind_to(sock, port) -> stdpkg_net_bind_any(sock, port);
+    bind_to_address(sock, ip, port) -> stdpkg_net_bind_address(sock, ip, port);
+    listen_backlog(sock, backlog) -> stdpkg_net_listen(sock, backlog);
+    accept(sock) -> stdpkg_net_accept_socket(sock);
+    local_address(sock, out, cap, port) -> stdpkg_net_local_address(sock, out, cap, port);
+    local_port(sock) -> stdpkg_net_local_port(sock);
 
-    shutdown_both(sock) -> std_net_shutdown(sock, 2);
-    shutdown_read(sock) -> std_net_shutdown(sock, 0);
-    shutdown_write(sock) -> std_net_shutdown(sock, 1);
+    shutdown_both(sock) -> stdpkg_net_shutdown(sock, 2);
+    shutdown_read(sock) -> stdpkg_net_shutdown(sock, 0);
+    shutdown_write(sock) -> stdpkg_net_shutdown(sock, 1);
 
-    set_option(sock, level, name, value, length) -> std_net_set_option(sock, level, name, value, length);
-    set_reuse_address(sock) -> std_net_set_reuse_address(sock);
-    set_receive_timeout(sock, milliseconds) -> std_net_set_receive_timeout(sock, milliseconds);
-    set_send_timeout(sock, milliseconds) -> std_net_set_send_timeout(sock, milliseconds);
+    set_option(sock, level, name, value, length) -> stdpkg_net_set_option(sock, level, name, value, length);
+    set_reuse_address(sock) -> stdpkg_net_set_reuse_address(sock);
+    set_receive_timeout(sock, milliseconds) -> stdpkg_net_set_receive_timeout(sock, milliseconds);
+    set_send_timeout(sock, milliseconds) -> stdpkg_net_set_send_timeout(sock, milliseconds);
 
-    send_to(sock, data, n, ip, port) -> std_net_send_to(sock, data, n, ip, port);
-    receive_from(sock, buf, cap, ip_out, ip_cap, port, count) -> std_net_receive_from_socket(sock, buf, cap, ip_out, ip_cap, port, count);
-    send_message(sock, iov, count) -> std_net_send_message_socket(sock, iov, count);
-    receive_message(sock, iov, count, bytes) -> std_net_receive_message_socket(sock, iov, count, bytes);
+    send_to(sock, data, n, ip, port) -> stdpkg_net_send_to(sock, data, n, ip, port);
+    receive_from(sock, buf, cap, ip_out, ip_cap, port, count) -> stdpkg_net_receive_from_socket(sock, buf, cap, ip_out, ip_cap, port, count);
+    send_message(sock, iov, count) -> stdpkg_net_send_message_socket(sock, iov, count);
+    receive_message(sock, iov, count, bytes) -> stdpkg_net_receive_message_socket(sock, iov, count, bytes);
 }

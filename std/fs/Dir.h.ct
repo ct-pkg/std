@@ -34,14 +34,14 @@ pub struct Dir *open_dir(const char *path)
     char *copy;
 
     if (!path || !*path) return 0;
-    copy = std_fs_duplicate(path);
+    copy = stdpkg_fs_duplicate(path);
     if (!copy) return 0;
     d = malloc(sizeof(struct Dir));
     if (!d) {
         free(copy);
         return 0;
     }
-    d->dp = std_fs_dir_open(path);
+    d->dp = stdpkg_fs_dir_open(path);
     if (!d->dp) {
         free(copy);
         free(d);
@@ -56,7 +56,7 @@ pub struct Dir *current_dir()
 {
     char buf[4096];
 
-    if (std_fs_getcwd(buf, (int)sizeof buf) < 0) return 0;
+    if (stdpkg_fs_getcwd(buf, (int)sizeof buf) < 0) return 0;
     return open_dir(buf);
 }
 
@@ -65,14 +65,14 @@ impl Dir {
     pub int next(char *out, int cap)
     {
         if (!self) return -1;
-        return std_fs_dir_next(self->dp, out, cap);
+        return stdpkg_fs_dir_next(self->dp, out, cap);
     }
 
     /* rewinddir: 0 on success. */
     pub int rewind()
     {
         if (!self || !self->dp) return -1;
-        std_fs_dir_rewind(self->dp);
+        stdpkg_fs_dir_rewind(self->dp);
         return 0;
     }
 
@@ -83,7 +83,7 @@ impl Dir {
 
         if (!self) return 0;
         if (!self->dp) return 0;
-        rc = std_fs_dir_close(self->dp);
+        rc = stdpkg_fs_dir_close(self->dp);
         self->dp = 0;
         free(self->stored_path);
         self->stored_path = 0;
@@ -94,14 +94,14 @@ impl Dir {
     pub long tell()
     {
         if (!self || !self->dp) return -1;
-        return std_fs_dir_tell(self->dp);
+        return stdpkg_fs_dir_tell(self->dp);
     }
 
     /* seekdir: 0 on success. */
     pub int seek(long position)
     {
         if (!self || !self->dp || position < 0) return -1;
-        std_fs_dir_seek(self->dp, position);
+        stdpkg_fs_dir_seek(self->dp, position);
         return 0;
     }
 
@@ -109,14 +109,14 @@ impl Dir {
     pub int path(char *out, int cap)
     {
         if (!self) return -1;
-        return std_fs_copy_string(self->stored_path, out, cap);
+        return stdpkg_fs_copy_string(self->stored_path, out, cap);
     }
 
     /* chdir to the saved path: 0 on success. */
     pub int enter()
     {
         if (!self || !self->stored_path) return -1;
-        return std_fs_dir_enter(self->stored_path);
+        return stdpkg_fs_dir_enter(self->stored_path);
     }
 }
 

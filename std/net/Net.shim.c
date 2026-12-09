@@ -26,7 +26,7 @@
 #include <string.h>
 #include <errno.h>
 
-static inline int std_net_nosigpipe(int fd)
+static inline int stdpkg_net_nosigpipe(int fd)
 {
 #ifdef SO_NOSIGPIPE
     int one = 1;
@@ -38,7 +38,7 @@ static inline int std_net_nosigpipe(int fd)
 }
 
 /* Split "host:port" at the last ':'. Returns 0 on success. */
-static inline int std_net_split_host_port(const char *text, char *host, int host_cap, int *port)
+static inline int stdpkg_net_split_host_port(const char *text, char *host, int host_cap, int *port)
 {
     const char *colon;
     size_t host_len;
@@ -58,7 +58,7 @@ static inline int std_net_split_host_port(const char *text, char *host, int host
     return 0;
 }
 
-int std_net_connect_fd(const char *host_port)
+int stdpkg_net_connect_fd(const char *host_port)
 {
     struct addrinfo hints;
     struct addrinfo *result = NULL;
@@ -68,7 +68,7 @@ int std_net_connect_fd(const char *host_port)
     int port;
     int fd = -1;
 
-    if (std_net_split_host_port(host_port, host, (int)sizeof host, &port) != 0) {
+    if (stdpkg_net_split_host_port(host_port, host, (int)sizeof host, &port) != 0) {
         errno = EINVAL;
         return -1;
     }
@@ -80,7 +80,7 @@ int std_net_connect_fd(const char *host_port)
     for (it = result; it; it = it->ai_next) {
         fd = socket(it->ai_family, it->ai_socktype, it->ai_protocol);
         if (fd < 0) continue;
-        std_net_nosigpipe(fd);
+        stdpkg_net_nosigpipe(fd);
         if (connect(fd, it->ai_addr, it->ai_addrlen) == 0) break;
         close(fd);
         fd = -1;
@@ -89,31 +89,31 @@ int std_net_connect_fd(const char *host_port)
     return fd;
 }
 
-int std_net_stream_fd(void)
+int stdpkg_net_stream_fd(void)
 {
     int fd = socket(AF_INET, SOCK_STREAM, 0);
 
-    if (fd >= 0) std_net_nosigpipe(fd);
+    if (fd >= 0) stdpkg_net_nosigpipe(fd);
     return fd;
 }
 
-int std_net_datagram_fd(void)
+int stdpkg_net_datagram_fd(void)
 {
     int fd = socket(AF_INET, SOCK_DGRAM, 0);
 
-    if (fd >= 0) std_net_nosigpipe(fd);
+    if (fd >= 0) stdpkg_net_nosigpipe(fd);
     return fd;
 }
 
-static inline int std_net_fd_of(void *sock)
+static inline int stdpkg_net_fd_of(void *sock)
 {
     return ct_std_io_FileDesc_raw_file_desc((struct std_io_FileDesc *)sock);
 }
 
-int std_net_bind_any(void *sock, int port)
+int stdpkg_net_bind_any(void *sock, int port)
 {
     struct sockaddr_in addr;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
 
     if (fd < 0 || port < 0 || port > 65535) return -1;
     memset(&addr, 0, sizeof addr);
@@ -123,10 +123,10 @@ int std_net_bind_any(void *sock, int port)
     return bind(fd, (struct sockaddr *)&addr, sizeof addr) == 0 ? 0 : -1;
 }
 
-int std_net_bind_address(void *sock, const char *ip, int port)
+int stdpkg_net_bind_address(void *sock, const char *ip, int port)
 {
     struct sockaddr_in addr;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
 
     if (fd < 0 || !ip || port < 0 || port > 65535) return -1;
     memset(&addr, 0, sizeof addr);
@@ -139,31 +139,31 @@ int std_net_bind_address(void *sock, const char *ip, int port)
     return bind(fd, (struct sockaddr *)&addr, sizeof addr) == 0 ? 0 : -1;
 }
 
-int std_net_listen(void *sock, int backlog)
+int stdpkg_net_listen(void *sock, int backlog)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
 
     if (fd < 0 || backlog < 0) return -1;
     return listen(fd, backlog) == 0 ? 0 : -1;
 }
 
-int std_net_accept_fd(void *sock)
+int stdpkg_net_accept_fd(void *sock)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int client;
 
     if (fd < 0) return -1;
     client = accept(fd, NULL, NULL);
-    if (client >= 0) std_net_nosigpipe(client);
+    if (client >= 0) stdpkg_net_nosigpipe(client);
     return client;
 }
 
 /* Local address of a bound socket. */
-int std_net_local_address(void *sock, char *out, int cap, int *port)
+int stdpkg_net_local_address(void *sock, char *out, int cap, int *port)
 {
     struct sockaddr_in addr;
     socklen_t len = sizeof addr;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     char text[INET_ADDRSTRLEN];
 
     if (fd < 0 || !out || cap <= 0 || !port) return -1;
@@ -175,34 +175,34 @@ int std_net_local_address(void *sock, char *out, int cap, int *port)
     return 0;
 }
 
-int std_net_shutdown(void *sock, int how)
+int stdpkg_net_shutdown(void *sock, int how)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
 
     if (fd < 0) return -1;
     return shutdown(fd, how) == 0 ? 0 : -1;
 }
 
-int std_net_set_option(void *sock, int level, int name, void *value, int length)
+int stdpkg_net_set_option(void *sock, int level, int name, void *value, int length)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
 
     if (fd < 0 || !value || length < 0) return -1;
     return setsockopt(fd, level, name, value, (socklen_t)length) == 0 ? 0 : -1;
 }
 
-int std_net_set_reuse_address(void *sock)
+int stdpkg_net_set_reuse_address(void *sock)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int one = 1;
 
     if (fd < 0) return -1;
     return setsockopt(fd, SOL_SOCKET, SO_REUSEADDR, &one, (socklen_t)sizeof one) == 0 ? 0 : -1;
 }
 
-static inline int std_net_set_timeout(void *sock, int which, int milliseconds)
+static inline int stdpkg_net_set_timeout(void *sock, int which, int milliseconds)
 {
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     struct timeval tv;
 
     if (fd < 0 || milliseconds < 0) return -1;
@@ -211,20 +211,20 @@ static inline int std_net_set_timeout(void *sock, int which, int milliseconds)
     return setsockopt(fd, SOL_SOCKET, which, &tv, (socklen_t)sizeof tv) == 0 ? 0 : -1;
 }
 
-int std_net_set_receive_timeout(void *sock, int milliseconds)
+int stdpkg_net_set_receive_timeout(void *sock, int milliseconds)
 {
-    return std_net_set_timeout(sock, SO_RCVTIMEO, milliseconds);
+    return stdpkg_net_set_timeout(sock, SO_RCVTIMEO, milliseconds);
 }
 
-int std_net_set_send_timeout(void *sock, int milliseconds)
+int stdpkg_net_set_send_timeout(void *sock, int milliseconds)
 {
-    return std_net_set_timeout(sock, SO_SNDTIMEO, milliseconds);
+    return stdpkg_net_set_timeout(sock, SO_SNDTIMEO, milliseconds);
 }
 
-int std_net_send_to(void *sock, const char *data, int n, const char *ip, int port)
+int stdpkg_net_send_to(void *sock, const char *data, int n, const char *ip, int port)
 {
     struct sockaddr_in addr;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int flags = 0;
 
     if (fd < 0 || !data || n < 0 || !ip || port <= 0 || port > 65535) return -1;
@@ -241,13 +241,13 @@ int std_net_send_to(void *sock, const char *data, int n, const char *ip, int por
     return (int)sendto(fd, data, (size_t)n, flags, (struct sockaddr *)&addr, sizeof addr);
 }
 
-void *std_net_receive_from(void *sock, char *buf, int cap,
+void *stdpkg_net_receive_from(void *sock, char *buf, int cap,
                                          char *ip_out, int ip_cap, int *port, int *count)
 {
     struct sockaddr_in addr;
     socklen_t len = sizeof addr;
     char text[INET_ADDRSTRLEN];
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int n;
 
     if (count) *count = -1;
@@ -268,10 +268,10 @@ void *std_net_receive_from(void *sock, char *buf, int cap,
     return sock;
 }
 
-void *std_net_send_message(void *sock, void *iov, int count)
+void *stdpkg_net_send_message(void *sock, void *iov, int count)
 {
     struct msghdr msg;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int flags = 0;
 
     if (fd < 0 || !iov || count <= 0) return sock;
@@ -285,10 +285,10 @@ void *std_net_send_message(void *sock, void *iov, int count)
     return sock;
 }
 
-void *std_net_receive_message(void *sock, void *iov, int count, int *bytes)
+void *stdpkg_net_receive_message(void *sock, void *iov, int count, int *bytes)
 {
     struct msghdr msg;
-    int fd = std_net_fd_of(sock);
+    int fd = stdpkg_net_fd_of(sock);
     int n;
 
     if (bytes) *bytes = -1;
@@ -302,7 +302,7 @@ void *std_net_receive_message(void *sock, void *iov, int count, int *bytes)
 }
 
 /* Resolve to the first IPv4 address as text. 0 on success, -1 otherwise. */
-int std_net_resolve_host(const char *host, char *out, int cap)
+int stdpkg_net_resolve_host(const char *host, char *out, int cap)
 {
     struct addrinfo hints;
     struct addrinfo *result = NULL;
@@ -328,7 +328,7 @@ int std_net_resolve_host(const char *host, char *out, int cap)
 }
 
 /* Normalise an IPv4 literal into dotted text: 0 on success, -1 if invalid. */
-int std_net_parse_ip(const char *text, char *out)
+int stdpkg_net_parse_ip(const char *text, char *out)
 {
     struct in_addr addr;
 

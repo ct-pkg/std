@@ -67,46 +67,46 @@ pub trait Process {
 }
 
 map trait Process for namespace std::process {
-    get_pid() -> std_process_get_pid();
-    get_parent_pid() -> std_process_get_parent_pid();
-    get_uid() -> std_process_get_uid();
-    get_effective_uid() -> std_process_get_effective_uid();
-    get_gid() -> std_process_get_gid();
-    get_effective_gid() -> std_process_get_effective_gid();
+    get_pid() -> stdpkg_process_get_pid();
+    get_parent_pid() -> stdpkg_process_get_parent_pid();
+    get_uid() -> stdpkg_process_get_uid();
+    get_effective_uid() -> stdpkg_process_get_effective_uid();
+    get_gid() -> stdpkg_process_get_gid();
+    get_effective_gid() -> stdpkg_process_get_effective_gid();
 
-    fork() -> std_process_fork();
-    execute(path, argv) -> std_process_execute(path, argv);
-    execute_search(file, argv) -> std_process_execute_search(file, argv);
-    execute_with_environment(path, argv, envp) -> std_process_execute_environment(path, argv, envp);
-    system(command) -> std_process_system(command);
-    exit_process(code) -> std_process_exit(code);
-    abort_process() -> std_process_abort();
+    fork() -> stdpkg_process_fork();
+    execute(path, argv) -> stdpkg_process_execute(path, argv);
+    execute_search(file, argv) -> stdpkg_process_execute_search(file, argv);
+    execute_with_environment(path, argv, envp) -> stdpkg_process_execute_environment(path, argv, envp);
+    system(command) -> stdpkg_process_system(command);
+    exit_process(code) -> stdpkg_process_exit(code);
+    abort_process() -> stdpkg_process_abort();
 
-    pipe_open(command, mode) -> std_process_pipe_open(command, mode);
-    pipe_close(pipe) -> std_process_pipe_close(pipe);
+    pipe_open(command, mode) -> stdpkg_process_pipe_open(command, mode);
+    pipe_close(pipe) -> stdpkg_process_pipe_close(pipe);
 
-    wait_pid(pid, status, options) -> std_process_wait_pid(pid, status, options);
-    wait_any(status) -> std_process_wait_any(status);
-    wait_no_hang() -> std_process_wait_no_hang();
-    is_exited(status) -> std_process_is_exited(status);
-    is_signaled(status) -> std_process_is_signaled(status);
-    exit_status_code(status) -> std_process_exit_status_code(status);
-    termination_signal(status) -> std_process_termination_signal(status);
+    wait_pid(pid, status, options) -> stdpkg_process_wait_pid(pid, status, options);
+    wait_any(status) -> stdpkg_process_wait_any(status);
+    wait_no_hang() -> stdpkg_process_wait_no_hang();
+    is_exited(status) -> stdpkg_process_is_exited(status);
+    is_signaled(status) -> stdpkg_process_is_signaled(status);
+    exit_status_code(status) -> stdpkg_process_exit_status_code(status);
+    termination_signal(status) -> stdpkg_process_termination_signal(status);
 
-    signal(signum, handler) -> std_process_signal(signum, handler);
-    raise_signal(signum) -> std_process_raise_signal(signum);
-    kill(pid, signum) -> std_process_kill(pid, signum);
-    alarm(seconds) -> std_process_alarm(seconds);
-    pause() -> std_process_pause();
+    signal(signum, handler) -> stdpkg_process_signal(signum, handler);
+    raise_signal(signum) -> stdpkg_process_raise_signal(signum);
+    kill(pid, signum) -> stdpkg_process_kill(pid, signum);
+    alarm(seconds) -> stdpkg_process_alarm(seconds);
+    pause() -> stdpkg_process_pause();
 
-    sigint() -> std_process_sigint();
-    sigterm() -> std_process_sigterm();
-    sigkill() -> std_process_sigkill();
-    sigalrm() -> std_process_sigalrm();
-    sigchld() -> std_process_sigchld();
-    sighup() -> std_process_sighup();
-    sigusr1() -> std_process_sigusr1();
-    sigusr2() -> std_process_sigusr2();
-    sigrtmin() -> std_process_sigrtmin();
-    sigrtmax() -> std_process_sigrtmax();
+    sigint() -> stdpkg_process_sigint();
+    sigterm() -> stdpkg_process_sigterm();
+    sigkill() -> stdpkg_process_sigkill();
+    sigalrm() -> stdpkg_process_sigalrm();
+    sigchld() -> stdpkg_process_sigchld();
+    sighup() -> stdpkg_process_sighup();
+    sigusr1() -> stdpkg_process_sigusr1();
+    sigusr2() -> stdpkg_process_sigusr2();
+    sigrtmin() -> stdpkg_process_sigrtmin();
+    sigrtmax() -> stdpkg_process_sigrtmax();
 }

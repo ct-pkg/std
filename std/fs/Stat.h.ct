@@ -42,7 +42,7 @@ pub struct Stat {
 pub int stat_path(const char *path, Stat *st)
 {
     if (!st) return -1;
-    return std_fs_stat_fill(path, 1,
+    return stdpkg_fs_stat_fill(path, 1,
                             &st->size, &st->mode, &st->kind,
                             &st->modification_time, &st->access_time,
                             &st->change_time, &st->uid, &st->gid,
@@ -54,7 +54,7 @@ pub int stat_path(const char *path, Stat *st)
 pub int lstat_path(const char *path, Stat *st)
 {
     if (!st) return -1;
-    return std_fs_stat_fill(path, 0,
+    return stdpkg_fs_stat_fill(path, 0,
                             &st->size, &st->mode, &st->kind,
                             &st->modification_time, &st->access_time,
                             &st->change_time, &st->uid, &st->gid,

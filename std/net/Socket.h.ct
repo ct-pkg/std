@@ -35,7 +35,7 @@ pub Socket *connect(const char *host_port)
 {
     int fd;
 
-    fd = std_net_connect_fd(host_port);
+    fd = stdpkg_net_connect_fd(host_port);
     if (fd < 0) return 0;
     return std::io::adopt_file_desc(fd);
 }
@@ -45,7 +45,7 @@ pub Socket *open_stream()
 {
     int fd;
 
-    fd = std_net_stream_fd();
+    fd = stdpkg_net_stream_fd();
     if (fd < 0) return 0;
     return std::io::adopt_file_desc(fd);
 }
@@ -55,7 +55,7 @@ pub Socket *open_datagram()
 {
     int fd;
 
-    fd = std_net_datagram_fd();
+    fd = stdpkg_net_datagram_fd();
     if (fd < 0) return 0;
     return std::io::adopt_file_desc(fd);
 }
@@ -66,7 +66,7 @@ pub Socket *accept_connection(Socket *server)
     int fd;
 
     if (!server) return 0;
-    fd = std_net_accept_fd(server);
+    fd = stdpkg_net_accept_fd(server);
     if (fd < 0) return 0;
     return std::io::adopt_file_desc(fd);
 }

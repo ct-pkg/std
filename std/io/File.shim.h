@@ -35,7 +35,7 @@
 #include <unistd.h>
 #include <wchar.h>
 
-static inline void *std_io_open_stream(const char *path, const char *mode)
+static inline void *stdpkg_io_open_stream(const char *path, const char *mode)
 {
     FILE *fp;
 
@@ -44,7 +44,7 @@ static inline void *std_io_open_stream(const char *path, const char *mode)
     return (void *)fp;
 }
 
-static inline int std_io_close_stream(void *handle)
+static inline int stdpkg_io_close_stream(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -52,7 +52,7 @@ static inline int std_io_close_stream(void *handle)
     return fclose(fp) == 0 ? 0 : -1;
 }
 
-static inline int std_io_stream_read(void *handle, char *buf, int n)
+static inline int stdpkg_io_stream_read(void *handle, char *buf, int n)
 {
     FILE *fp = (FILE *)handle;
 
@@ -61,7 +61,7 @@ static inline int std_io_stream_read(void *handle, char *buf, int n)
     return (int)fread(buf, 1, (size_t)n, fp);
 }
 
-static inline int std_io_stream_write(void *handle, const char *buf, int n)
+static inline int stdpkg_io_stream_write(void *handle, const char *buf, int n)
 {
     FILE *fp = (FILE *)handle;
 
@@ -70,7 +70,7 @@ static inline int std_io_stream_write(void *handle, const char *buf, int n)
     return (int)fwrite(buf, 1, (size_t)n, fp);
 }
 
-static inline int std_io_stream_seek(void *handle, long offset, int origin)
+static inline int stdpkg_io_stream_seek(void *handle, long offset, int origin)
 {
     FILE *fp = (FILE *)handle;
 
@@ -78,7 +78,7 @@ static inline int std_io_stream_seek(void *handle, long offset, int origin)
     return fseek(fp, offset, origin) == 0 ? 0 : -1;
 }
 
-static inline long std_io_stream_tell(void *handle)
+static inline long stdpkg_io_stream_tell(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -86,7 +86,7 @@ static inline long std_io_stream_tell(void *handle)
     return ftell(fp);
 }
 
-static inline int std_io_stream_at_end(void *handle)
+static inline int stdpkg_io_stream_at_end(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -94,7 +94,7 @@ static inline int std_io_stream_at_end(void *handle)
     return feof(fp) ? 1 : 0;
 }
 
-static inline int std_io_stream_has_error(void *handle)
+static inline int stdpkg_io_stream_has_error(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -102,7 +102,7 @@ static inline int std_io_stream_has_error(void *handle)
     return ferror(fp) ? 1 : 0;
 }
 
-static inline void std_io_stream_clear_error(void *handle)
+static inline void stdpkg_io_stream_clear_error(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -110,7 +110,7 @@ static inline void std_io_stream_clear_error(void *handle)
     clearerr(fp);
 }
 
-static inline int std_io_stream_read_char(void *handle)
+static inline int stdpkg_io_stream_read_char(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -118,7 +118,7 @@ static inline int std_io_stream_read_char(void *handle)
     return fgetc(fp);
 }
 
-static inline int std_io_stream_write_char(void *handle, int c)
+static inline int stdpkg_io_stream_write_char(void *handle, int c)
 {
     FILE *fp = (FILE *)handle;
 
@@ -126,7 +126,7 @@ static inline int std_io_stream_write_char(void *handle, int c)
     return fputc(c, fp);
 }
 
-static inline int std_io_stream_unread_char(void *handle, int c)
+static inline int stdpkg_io_stream_unread_char(void *handle, int c)
 {
     FILE *fp = (FILE *)handle;
 
@@ -134,7 +134,7 @@ static inline int std_io_stream_unread_char(void *handle, int c)
     return ungetc(c, fp);
 }
 
-static inline int std_io_stream_read_line(void *handle, char *out, int cap)
+static inline int stdpkg_io_stream_read_line(void *handle, char *out, int cap)
 {
     FILE *fp = (FILE *)handle;
     int i;
@@ -161,7 +161,7 @@ static inline int std_io_stream_read_line(void *handle, char *out, int cap)
     }
 }
 
-static inline char *std_io_stream_fgets(void *handle, char *out, int cap)
+static inline char *stdpkg_io_stream_fgets(void *handle, char *out, int cap)
 {
     FILE *fp = (FILE *)handle;
 
@@ -169,7 +169,7 @@ static inline char *std_io_stream_fgets(void *handle, char *out, int cap)
     return fgets(out, cap, fp);
 }
 
-static inline int std_io_stream_fputs(void *handle, const char *text)
+static inline int stdpkg_io_stream_fputs(void *handle, const char *text)
 {
     FILE *fp = (FILE *)handle;
 
@@ -177,7 +177,7 @@ static inline int std_io_stream_fputs(void *handle, const char *text)
     return fputs(text, fp) < 0 ? -1 : 0;
 }
 
-static inline int std_io_stream_write_line(void *handle, const char *text)
+static inline int stdpkg_io_stream_write_line(void *handle, const char *text)
 {
     FILE *fp = (FILE *)handle;
     size_t len;
@@ -189,7 +189,7 @@ static inline int std_io_stream_write_line(void *handle, const char *text)
     return 0;
 }
 
-static inline int std_io_stream_fwide(void *handle, int mode)
+static inline int stdpkg_io_stream_fwide(void *handle, int mode)
 {
     FILE *fp = (FILE *)handle;
 
@@ -197,7 +197,7 @@ static inline int std_io_stream_fwide(void *handle, int mode)
     return fwide(fp, mode);
 }
 
-static inline int std_io_stream_fgetwc(void *handle)
+static inline int stdpkg_io_stream_fgetwc(void *handle)
 {
     FILE *fp = (FILE *)handle;
     wint_t c;
@@ -207,7 +207,7 @@ static inline int std_io_stream_fgetwc(void *handle)
     return c == WEOF ? -1 : (int)c;
 }
 
-static inline int std_io_stream_fputwc(void *handle, int c)
+static inline int stdpkg_io_stream_fputwc(void *handle, int c)
 {
     FILE *fp = (FILE *)handle;
 
@@ -215,7 +215,7 @@ static inline int std_io_stream_fputwc(void *handle, int c)
     return fputwc((wchar_t)c, fp) == WEOF ? -1 : c;
 }
 
-static inline int std_io_stream_fgetws(void *handle, int *out, int cap)
+static inline int stdpkg_io_stream_fgetws(void *handle, int *out, int cap)
 {
     FILE *fp = (FILE *)handle;
     wchar_t *w = (wchar_t *)out;
@@ -227,7 +227,7 @@ static inline int std_io_stream_fgetws(void *handle, int *out, int cap)
     return n;
 }
 
-static inline int std_io_stream_fputws(void *handle, const int *ws)
+static inline int stdpkg_io_stream_fputws(void *handle, const int *ws)
 {
     FILE *fp = (FILE *)handle;
 
@@ -235,7 +235,7 @@ static inline int std_io_stream_fputws(void *handle, const int *ws)
     return fputws((const wchar_t *)ws, fp) < 0 ? -1 : 0;
 }
 
-static inline int std_io_stream_flush(void *handle)
+static inline int stdpkg_io_stream_flush(void *handle)
 {
     FILE *fp = (FILE *)handle;
 
@@ -243,16 +243,16 @@ static inline int std_io_stream_flush(void *handle)
     return fflush(fp) == 0 ? 0 : -1;
 }
 
-static inline int std_io_origin_start(void) { return SEEK_SET; }
-static inline int std_io_origin_current(void) { return SEEK_CUR; }
-static inline int std_io_origin_end(void) { return SEEK_END; }
+static inline int stdpkg_io_origin_start(void) { return SEEK_SET; }
+static inline int stdpkg_io_origin_current(void) { return SEEK_CUR; }
+static inline int stdpkg_io_origin_end(void) { return SEEK_END; }
 
-static inline void *std_io_open_temp_c(void)
+static inline void *stdpkg_io_open_temp_c(void)
 {
     return (void *)tmpfile();
 }
 
-static inline int std_io_tmpnam_c(char *out, int cap)
+static inline int stdpkg_io_tmpnam_c(char *out, int cap)
 {
     const char *dir;
     char tmpl[4096];
@@ -273,21 +273,21 @@ static inline int std_io_tmpnam_c(char *out, int cap)
     return 0;
 }
 
-static inline int std_io_set_buffer_c(void *handle, char *buf, int mode, int size)
+static inline int stdpkg_io_set_buffer_c(void *handle, char *buf, int mode, int size)
 {
     FILE *fp = (FILE *)handle;
     if (!fp || size < 0) return -1;
     return setvbuf(fp, buf, mode, (size_t)size) == 0 ? 0 : -1;
 }
 
-static inline int std_io_reopen_c(void *handle, const char *path, const char *mode)
+static inline int stdpkg_io_reopen_c(void *handle, const char *path, const char *mode)
 {
     FILE *fp = (FILE *)handle;
     if (!fp || !path || !mode) return -1;
     return freopen(path, mode, fp) ? 0 : -1;
 }
 
-static inline void std_io_perror_c(const char *prefix)
+static inline void stdpkg_io_perror_c(const char *prefix)
 {
     perror(prefix ? prefix : "std::io");
 }

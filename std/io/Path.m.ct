@@ -25,5 +25,5 @@ pub trait Path {
 }
 
 map trait Path for type char * {
-    open_file(path, mode) -> std_io_open_path(path, mode);
+    open_file(path, mode) -> stdpkg_io_open_path(path, mode);
 }

@@ -30,7 +30,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 
-static inline int std_fs_stat_fill(const char *path, int follow,
+static inline int stdpkg_fs_stat_fill(const char *path, int follow,
                                    long *size, int *mode, int *kind,
                                    long *mtime, long *atime, long *ctime,
                                    int *uid, int *gid, int *device,

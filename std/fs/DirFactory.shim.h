@@ -23,7 +23,7 @@
 
 #include "Dir.h"
 
-static inline struct std_fs_Dir *std_fs_open_dir_path(const char *path)
+static inline struct std_fs_Dir *stdpkg_fs_open_dir_path(const char *path)
 {
     return ct_std_fs_open_dir(path);
 }

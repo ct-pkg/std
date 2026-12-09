@@ -4,7 +4,7 @@
  * `"zh_CN.UTF-8".make_locale()` returns the same `LocaleHandle` type declared in
  * LocaleHandle.h.ct; the alias below names the C struct tag that unit emits, because
  * a mapping unit cannot import a `.h.ct` unit. The shim wrapper
- * (`std_locale_from_name`) is visible once LocaleHandle.h.ct has been included, which
+ * (`stdpkg_locale_from_name`) is visible once LocaleHandle.h.ct has been included, which
  * is guaranteed for a consumer that imports LocaleHandle.h.ct.
  *
  * A method call cannot initialise `own` (ct 0.67.0: `'own' requires a malloc,
@@ -23,5 +23,5 @@ pub trait PathLocale {
 }
 
 map trait PathLocale for type char * {
-    make_locale(name) -> std_locale_from_name(name);
+    make_locale(name) -> stdpkg_locale_from_name(name);
 }

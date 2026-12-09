@@ -23,7 +23,7 @@
 
 #include "Timer.h"
 
-static inline struct std_time_Timer *std_time_timer_from_int(int milliseconds,
+static inline struct std_time_Timer *stdpkg_time_timer_from_int(int milliseconds,
                                                              int signal_number,
                                                              int once)
 {

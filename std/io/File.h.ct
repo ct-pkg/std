@@ -41,7 +41,7 @@ pub struct File *open_file(const char *path, const char *mode)
 
     f = malloc(sizeof(struct File));
     if (!f) return 0;
-    f->fp = std_io_open_stream(path, mode);
+    f->fp = stdpkg_io_open_stream(path, mode);
     if (!f->fp) {
         free(f);
         return 0;
@@ -55,7 +55,7 @@ pub struct File *open_file(const char *path, const char *mode)
 pub struct File *open_temp_file()
 {
     struct File *f;
-    void *fp = std_io_open_temp_c();
+    void *fp = stdpkg_io_open_temp_c();
     if (!fp) return 0;
     f = malloc(sizeof(struct File));
     if (!f) return 0;
@@ -66,13 +66,13 @@ pub struct File *open_temp_file()
 /* tmpnam(3) into the caller's buffer; 0 on success, -1 on failure. */
 pub int temp_name(char *out, int cap)
 {
-    return std_io_tmpnam_c(out, cap);
+    return stdpkg_io_tmpnam_c(out, cap);
 }
 
 /* perror(3): write the last errno text to stderr. */
 pub void print_error(const char *prefix)
 {
-    std_io_perror_c(prefix);
+    stdpkg_io_perror_c(prefix);
 }
 
 /* setvbuf modes. */
@@ -94,17 +94,17 @@ pub struct File *adopt_file(void *fp)
 /* Seek origins. Free functions because there is no receiver to hang them on. */
 pub int seek_start()
 {
-    return std_io_origin_start();
+    return stdpkg_io_origin_start();
 }
 
 pub int seek_current()
 {
-    return std_io_origin_current();
+    return stdpkg_io_origin_current();
 }
 
 pub int seek_end()
 {
-    return std_io_origin_end();
+    return stdpkg_io_origin_end();
 }
 
 impl File {
@@ -112,14 +112,14 @@ impl File {
     pub int read(char *buf, int n)
     {
         if (!self) return -1;
-        return std_io_stream_read(self->fp, buf, n);
+        return stdpkg_io_stream_read(self->fp, buf, n);
     }
 
     /* Bytes written, -1 on error or a closed/NULL handle. */
     pub int write(const char *buf, int n)
     {
         if (!self) return -1;
-        return std_io_stream_write(self->fp, buf, n);
+        return stdpkg_io_stream_write(self->fp, buf, n);
     }
 
     /* Idempotent: 0 when the handle is already closed or NULL. */
@@ -129,7 +129,7 @@ impl File {
 
         if (!self) return 0;
         if (!self->fp) return 0;
-        rc = std_io_close_stream(self->fp);
+        rc = stdpkg_io_close_stream(self->fp);
         self->fp = 0;
         return rc;
     }
@@ -139,63 +139,63 @@ impl File {
     pub int seek(long offset, int origin)
     {
         if (!self) return -1;
-        return std_io_stream_seek(self->fp, offset, origin);
+        return stdpkg_io_stream_seek(self->fp, offset, origin);
     }
 
     /* ftell, or -1 on failure. */
     pub long tell()
     {
         if (!self) return -1;
-        return std_io_stream_tell(self->fp);
+        return stdpkg_io_stream_tell(self->fp);
     }
 
     /* fseek(0, SEEK_SET): 0 on success. */
     pub int rewind_start()
     {
         if (!self) return -1;
-        return std_io_stream_seek(self->fp, 0, std_io_origin_start());
+        return stdpkg_io_stream_seek(self->fp, 0, stdpkg_io_origin_start());
     }
 
     /* feof: 1 at end of file, 0 otherwise (also for a NULL handle). */
     pub int at_end_of_file()
     {
         if (!self) return 0;
-        return std_io_stream_at_end(self->fp);
+        return stdpkg_io_stream_at_end(self->fp);
     }
 
     /* ferror: 1 when the error indicator is set. */
     pub int has_error()
     {
         if (!self) return 0;
-        return std_io_stream_has_error(self->fp);
+        return stdpkg_io_stream_has_error(self->fp);
     }
 
     /* clearerr. A NULL handle is a no-op. */
     pub void clear_error()
     {
         if (!self) return;
-        std_io_stream_clear_error(self->fp);
+        stdpkg_io_stream_clear_error(self->fp);
     }
 
     /* fgetc: the byte, or -1 at EOF and on error (the two are not separable). */
     pub int read_char()
     {
         if (!self) return -1;
-        return std_io_stream_read_char(self->fp);
+        return stdpkg_io_stream_read_char(self->fp);
     }
 
     /* fputc: the byte written, or -1. */
     pub int write_char(int c)
     {
         if (!self) return -1;
-        return std_io_stream_write_char(self->fp, c);
+        return stdpkg_io_stream_write_char(self->fp, c);
     }
 
     /* ungetc: the byte pushed back, or -1. */
     pub int unread_char(int c)
     {
         if (!self) return -1;
-        return std_io_stream_unread_char(self->fp, c);
+        return stdpkg_io_stream_unread_char(self->fp, c);
     }
 
     /* Read one line into `out` (NUL terminated). Returns the byte count, 0 at
@@ -204,7 +204,7 @@ impl File {
     pub int read_line(char *out, int cap)
     {
         if (!self) return -1;
-        return std_io_stream_read_line(self->fp, out, cap);
+        return stdpkg_io_stream_read_line(self->fp, out, cap);
     }
 
     /* fgets: read at most `cap-1` bytes, keep the newline, NUL terminate.
@@ -212,7 +212,7 @@ impl File {
     pub char *fgets(char *out, int cap)
     {
         if (!self || !out || cap <= 1) return 0;
-        return std_io_stream_fgets(self->fp, out, cap);
+        return stdpkg_io_stream_fgets(self->fp, out, cap);
     }
 
     /* fputs: write a NUL-terminated string without adding a newline.
@@ -220,14 +220,14 @@ impl File {
     pub int fputs(const char *text)
     {
         if (!self || !text) return -1;
-        return std_io_stream_fputs(self->fp, text);
+        return stdpkg_io_stream_fputs(self->fp, text);
     }
 
     /* Write `text` followed by '\n'. 0 on success, -1 on failure. */
     pub int write_line(const char *text)
     {
         if (!self) return -1;
-        return std_io_stream_write_line(self->fp, text);
+        return stdpkg_io_stream_write_line(self->fp, text);
     }
 
     /* Wide-character stream orientation: 0 if untouched, <0 byte, >0 wide.
@@ -235,21 +235,21 @@ impl File {
     pub int fwide(int mode)
     {
         if (!self) return -1;
-        return std_io_stream_fwide(self->fp, mode);
+        return stdpkg_io_stream_fwide(self->fp, mode);
     }
 
     /* fgetwc: a wide character, or -1 at EOF/error. */
     pub int fgetwc()
     {
         if (!self) return -1;
-        return std_io_stream_fgetwc(self->fp);
+        return stdpkg_io_stream_fgetwc(self->fp);
     }
 
     /* fputwc: the wide character written, or -1. */
     pub int fputwc(int c)
     {
         if (!self) return -1;
-        return std_io_stream_fputwc(self->fp, c);
+        return stdpkg_io_stream_fputwc(self->fp, c);
     }
 
     /* fgetws: read a wide line into `out`, NUL terminated. Returns the number
@@ -257,35 +257,35 @@ impl File {
     pub int fgetws(int *out, int cap)
     {
         if (!self || !out || cap <= 1) return -1;
-        return std_io_stream_fgetws(self->fp, out, cap);
+        return stdpkg_io_stream_fgetws(self->fp, out, cap);
     }
 
     /* fputws: write a NUL-terminated wide string. 0 on success, -1 on failure. */
     pub int fputws(const int *ws)
     {
         if (!self || !ws) return -1;
-        return std_io_stream_fputws(self->fp, ws);
+        return stdpkg_io_stream_fputws(self->fp, ws);
     }
 
     /* setvbuf: 0 on success, -1 on failure. */
     pub int set_buffer(char *buf, int mode, int size)
     {
         if (!self) return -1;
-        return std_io_set_buffer_c(self->fp, buf, mode, size);
+        return stdpkg_io_set_buffer_c(self->fp, buf, mode, size);
     }
 
     /* freopen: 0 on success, -1 on failure. */
     pub int reopen(const char *path, const char *mode)
     {
         if (!self) return -1;
-        return std_io_reopen_c(self->fp, path, mode);
+        return stdpkg_io_reopen_c(self->fp, path, mode);
     }
 
     /* fflush: 0 on success, -1 on failure. */
     pub int flush()
     {
         if (!self) return -1;
-        return std_io_stream_flush(self->fp);
+        return stdpkg_io_stream_flush(self->fp);
     }
 }
 

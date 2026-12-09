@@ -2,7 +2,7 @@
  * FileDescFactory.shim.h - the mapping unit's shim.
  *
  * It includes FileDesc.h so the CT factory prototype and the struct definition
- * are visible, then forwards to it. The separate name (`std_io_open_desc_path`)
+ * are visible, then forwards to it. The separate name (`stdpkg_io_open_desc_path`)
  * avoids colliding with the CT factory's own C symbol.
  *
  * License: MIT (see LICENSE).
@@ -24,7 +24,7 @@
 
 #include "FileDesc.h"
 
-static inline struct std_io_FileDesc *std_io_open_desc_path(const char *path, int flags)
+static inline struct std_io_FileDesc *stdpkg_io_open_desc_path(const char *path, int flags)
 {
     return ct_std_io_open_as_file_desc(path, flags);
 }

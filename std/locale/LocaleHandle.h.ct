@@ -47,7 +47,7 @@ pub struct LocaleHandle *make_locale(const char *name)
     struct LocaleHandle *l;
     char *copy;
 
-    copy = std_locale_duplicate(name);
+    copy = stdpkg_locale_duplicate(name);
     if (!copy) return 0;
     l = malloc(sizeof(struct LocaleHandle));
     if (!l) {
@@ -62,52 +62,52 @@ pub struct LocaleHandle *make_locale(const char *name)
    `apply` takes one of these. */
 pub int lc_all()
 {
-    return std_locale_category_all();
+    return stdpkg_locale_category_all();
 }
 
 pub int lc_numeric()
 {
-    return std_locale_category_numeric();
+    return stdpkg_locale_category_numeric();
 }
 
 pub int lc_time()
 {
-    return std_locale_category_time();
+    return stdpkg_locale_category_time();
 }
 
 pub int lc_collate()
 {
-    return std_locale_category_collate();
+    return stdpkg_locale_category_collate();
 }
 
 pub int lc_ctype()
 {
-    return std_locale_category_ctype();
+    return stdpkg_locale_category_ctype();
 }
 
 pub int lc_monetary()
 {
-    return std_locale_category_monetary();
+    return stdpkg_locale_category_monetary();
 }
 
 /* Name of the process-wide locale, copied into the caller's buffer. */
 pub int current_locale(char *out, int cap)
 {
-    return std_locale_current(out, cap);
+    return stdpkg_locale_current(out, cap);
 }
 
 impl LocaleHandle {
     /* The saved name, as it was passed to the factory. */
     pub int name_to_str(char *out, int cap)
     {
-        return std_locale_copy(self->name, out, cap);
+        return stdpkg_locale_copy(self->name, out, cap);
     }
 
     /* `setlocale(category, name)`: 0 on success, -1 when the platform rejects
        the name. This changes process-global state. */
     pub int apply(int category)
     {
-        return std_locale_apply(self->name, category);
+        return stdpkg_locale_apply(self->name, category);
     }
 
     /* Copy decimal_point and thousands_sep out of `localeconv()`. Both buffers
@@ -115,7 +115,7 @@ impl LocaleHandle {
     pub int conventions(char *decimal_point, int dp_cap,
                         char *thousands_separator, int ts_cap)
     {
-        return std_locale_conventions(decimal_point, dp_cap,
+        return stdpkg_locale_conventions(decimal_point, dp_cap,
                                       thousands_separator, ts_cap);
     }
 }

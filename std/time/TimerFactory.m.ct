@@ -19,6 +19,6 @@ pub trait IntTimer {
 }
 
 map trait IntTimer for type int {
-    make_timer(milliseconds, signal_number) -> std_time_timer_from_int(milliseconds, signal_number, 0);
-    make_timer_once(milliseconds, signal_number) -> std_time_timer_from_int(milliseconds, signal_number, 1);
+    make_timer(milliseconds, signal_number) -> stdpkg_time_timer_from_int(milliseconds, signal_number, 0);
+    make_timer_once(milliseconds, signal_number) -> stdpkg_time_timer_from_int(milliseconds, signal_number, 1);
 }

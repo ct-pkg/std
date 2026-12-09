@@ -27,12 +27,12 @@
 #include <sys/time.h>
 
 
-long std_time_now_seconds(void)
+long stdpkg_time_now_seconds(void)
 {
     return (long)time(NULL);
 }
 
-long std_time_now_nanoseconds(void)
+long stdpkg_time_now_nanoseconds(void)
 {
     struct timespec ts;
 
@@ -40,12 +40,12 @@ long std_time_now_nanoseconds(void)
     return (long)ts.tv_sec * 1000000000L + (long)ts.tv_nsec;
 }
 
-double std_time_diff_seconds(long a, long b)
+double stdpkg_time_diff_seconds(long a, long b)
 {
     return difftime((time_t)a, (time_t)b);
 }
 
-int std_time_sleep_milliseconds(int milliseconds)
+int stdpkg_time_sleep_milliseconds(int milliseconds)
 {
     struct timespec req;
     struct timespec rem;
@@ -62,12 +62,12 @@ int std_time_sleep_milliseconds(int milliseconds)
     return 0;
 }
 
-long std_time_cpu_ticks(void)
+long stdpkg_time_cpu_ticks(void)
 {
     return (long)clock();
 }
 
-static int std_time_field(long when, int which)
+static int stdpkg_time_field(long when, int which)
 {
     struct tm parts;
     time_t t = (time_t)when;
@@ -84,15 +84,15 @@ static int std_time_field(long when, int which)
     }
 }
 
-int std_time_year(long when) { return std_time_field(when, 0); }
-int std_time_month(long when) { return std_time_field(when, 1); }
-int std_time_day(long when) { return std_time_field(when, 2); }
-int std_time_hour(long when) { return std_time_field(when, 3); }
-int std_time_minute(long when) { return std_time_field(when, 4); }
-int std_time_second(long when) { return std_time_field(when, 5); }
-int std_time_day_of_week(long when) { return std_time_field(when, 6); }
+int stdpkg_time_year(long when) { return stdpkg_time_field(when, 0); }
+int stdpkg_time_month(long when) { return stdpkg_time_field(when, 1); }
+int stdpkg_time_day(long when) { return stdpkg_time_field(when, 2); }
+int stdpkg_time_hour(long when) { return stdpkg_time_field(when, 3); }
+int stdpkg_time_minute(long when) { return stdpkg_time_field(when, 4); }
+int stdpkg_time_second(long when) { return stdpkg_time_field(when, 5); }
+int stdpkg_time_day_of_week(long when) { return stdpkg_time_field(when, 6); }
 
-static int std_time_utc_field(long when, int which)
+static int stdpkg_time_utc_field(long when, int which)
 {
     struct tm parts;
     time_t t = (time_t)when;
@@ -109,15 +109,15 @@ static int std_time_utc_field(long when, int which)
     }
 }
 
-int std_time_utc_year(long when) { return std_time_utc_field(when, 0); }
-int std_time_utc_month(long when) { return std_time_utc_field(when, 1); }
-int std_time_utc_day(long when) { return std_time_utc_field(when, 2); }
-int std_time_utc_hour(long when) { return std_time_utc_field(when, 3); }
-int std_time_utc_minute(long when) { return std_time_utc_field(when, 4); }
-int std_time_utc_second(long when) { return std_time_utc_field(when, 5); }
-int std_time_utc_day_of_week(long when) { return std_time_utc_field(when, 6); }
+int stdpkg_time_utc_year(long when) { return stdpkg_time_utc_field(when, 0); }
+int stdpkg_time_utc_month(long when) { return stdpkg_time_utc_field(when, 1); }
+int stdpkg_time_utc_day(long when) { return stdpkg_time_utc_field(when, 2); }
+int stdpkg_time_utc_hour(long when) { return stdpkg_time_utc_field(when, 3); }
+int stdpkg_time_utc_minute(long when) { return stdpkg_time_utc_field(when, 4); }
+int stdpkg_time_utc_second(long when) { return stdpkg_time_utc_field(when, 5); }
+int stdpkg_time_utc_day_of_week(long when) { return stdpkg_time_utc_field(when, 6); }
 
-long std_time_from_utc_parts(int year, int month, int day,
+long stdpkg_time_from_utc_parts(int year, int month, int day,
                              int hour, int minute, int second)
 {
     struct tm parts;
@@ -135,7 +135,7 @@ long std_time_from_utc_parts(int year, int month, int day,
     return (long)t;
 }
 
-int std_time_now_timespec(long *seconds, long *nanoseconds)
+int stdpkg_time_now_timespec(long *seconds, long *nanoseconds)
 {
     struct timespec ts;
 
@@ -146,7 +146,7 @@ int std_time_now_timespec(long *seconds, long *nanoseconds)
     return 0;
 }
 
-int std_time_format(long when, const char *pattern, char *out, int cap)
+int stdpkg_time_format(long when, const char *pattern, char *out, int cap)
 {
     struct tm parts;
     time_t t = (time_t)when;
@@ -168,7 +168,7 @@ int std_time_format(long when, const char *pattern, char *out, int cap)
     return (int)need;
 }
 
-static int std_time_asctime_impl(long when, char *out, int cap)
+static int stdpkg_time_asctime_impl(long when, char *out, int cap)
 {
     struct tm parts;
     time_t t = (time_t)when;
@@ -186,17 +186,17 @@ static int std_time_asctime_impl(long when, char *out, int cap)
     return (int)n;
 }
 
-int std_time_asctime(long when, char *out, int cap)
+int stdpkg_time_asctime(long when, char *out, int cap)
 {
-    return std_time_asctime_impl(when, out, cap);
+    return stdpkg_time_asctime_impl(when, out, cap);
 }
 
-int std_time_ctime(long when, char *out, int cap)
+int stdpkg_time_ctime(long when, char *out, int cap)
 {
-    return std_time_asctime_impl(when, out, cap);
+    return stdpkg_time_asctime_impl(when, out, cap);
 }
 
-long std_time_from_parts(int year, int month, int day,
+long stdpkg_time_from_parts(int year, int month, int day,
                          int hour, int minute, int second)
 {
     struct tm parts;
@@ -216,20 +216,20 @@ long std_time_from_parts(int year, int month, int day,
 
 #if defined(_POSIX_TIMERS) && _POSIX_TIMERS > 0 && !defined(__APPLE__)
 
-struct std_time_timer_native {
+struct stdpkg_time_timer_native {
     timer_t id;
     int milliseconds;
     int signal_number;
     int once;
 };
 
-void *std_time_timer_new(int milliseconds, int once, int signal_number)
+void *stdpkg_time_timer_new(int milliseconds, int once, int signal_number)
 {
-    struct std_time_timer_native *n;
+    struct stdpkg_time_timer_native *n;
     struct sigevent event;
 
     if (milliseconds <= 0 || signal_number <= 0) return NULL;
-    n = (struct std_time_timer_native *)malloc(sizeof *n);
+    n = (struct stdpkg_time_timer_native *)malloc(sizeof *n);
     if (!n) return NULL;
     memset(&event, 0, sizeof event);
     event.sigev_notify = SIGEV_SIGNAL;
@@ -244,9 +244,9 @@ void *std_time_timer_new(int milliseconds, int once, int signal_number)
     return n;
 }
 
-int std_time_timer_start(void *handle)
+int stdpkg_time_timer_start(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerspec spec;
 
     if (!n) return -1;
@@ -262,9 +262,9 @@ int std_time_timer_start(void *handle)
     return timer_settime(n->id, 0, &spec, NULL) == 0 ? 0 : -1;
 }
 
-int std_time_timer_stop(void *handle)
+int stdpkg_time_timer_stop(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerspec spec;
 
     if (!n) return -1;
@@ -272,9 +272,9 @@ int std_time_timer_stop(void *handle)
     return timer_settime(n->id, 0, &spec, NULL) == 0 ? 0 : -1;
 }
 
-int std_time_timer_remaining(void *handle)
+int stdpkg_time_timer_remaining(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerspec spec;
 
     if (!n) return -1;
@@ -282,9 +282,9 @@ int std_time_timer_remaining(void *handle)
     return (int)(spec.it_value.tv_sec * 1000 + spec.it_value.tv_nsec / 1000000L);
 }
 
-void std_time_timer_delete(void *handle)
+void stdpkg_time_timer_delete(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
 
     if (!n) return;
     timer_delete(n->id);
@@ -293,19 +293,19 @@ void std_time_timer_delete(void *handle)
 
 #else /* fallback: one ITIMER_REAL per process */
 
-struct std_time_timer_native {
+struct stdpkg_time_timer_native {
     int milliseconds;
     int signal_number;
     int once;
     int active;
 };
 
-void *std_time_timer_new(int milliseconds, int once, int signal_number)
+void *stdpkg_time_timer_new(int milliseconds, int once, int signal_number)
 {
-    struct std_time_timer_native *n;
+    struct stdpkg_time_timer_native *n;
 
     if (milliseconds <= 0 || signal_number <= 0) return NULL;
-    n = (struct std_time_timer_native *)malloc(sizeof *n);
+    n = (struct stdpkg_time_timer_native *)malloc(sizeof *n);
     if (!n) return NULL;
     n->milliseconds = milliseconds;
     n->signal_number = signal_number;
@@ -314,9 +314,9 @@ void *std_time_timer_new(int milliseconds, int once, int signal_number)
     return n;
 }
 
-int std_time_timer_start(void *handle)
+int stdpkg_time_timer_start(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerval value;
 
     if (!n) return -1;
@@ -329,9 +329,9 @@ int std_time_timer_start(void *handle)
     return 0;
 }
 
-int std_time_timer_stop(void *handle)
+int stdpkg_time_timer_stop(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerval value;
 
     if (!n) return -1;
@@ -341,9 +341,9 @@ int std_time_timer_stop(void *handle)
     return 0;
 }
 
-int std_time_timer_remaining(void *handle)
+int stdpkg_time_timer_remaining(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
     struct itimerval value;
 
     if (!n) return -1;
@@ -351,12 +351,12 @@ int std_time_timer_remaining(void *handle)
     return (int)(value.it_value.tv_sec * 1000 + value.it_value.tv_usec / 1000);
 }
 
-void std_time_timer_delete(void *handle)
+void stdpkg_time_timer_delete(void *handle)
 {
-    struct std_time_timer_native *n = (struct std_time_timer_native *)handle;
+    struct stdpkg_time_timer_native *n = (struct stdpkg_time_timer_native *)handle;
 
     if (!n) return;
-    if (n->active) std_time_timer_stop(n);
+    if (n->active) stdpkg_time_timer_stop(n);
     free(n);
 }
 

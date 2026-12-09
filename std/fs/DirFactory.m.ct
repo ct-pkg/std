@@ -21,5 +21,5 @@ pub trait PathDir {
 }
 
 map trait PathDir for type char * {
-    open_dir(path) -> std_fs_open_dir_path(path);
+    open_dir(path) -> stdpkg_fs_open_dir_path(path);
 }

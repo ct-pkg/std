@@ -22,5 +22,5 @@ pub trait PathFileDesc {
 }
 
 map trait PathFileDesc for type char * {
-    open_as_file_desc(path, flags) -> std_io_open_desc_path(path, flags);
+    open_as_file_desc(path, flags) -> stdpkg_io_open_desc_path(path, flags);
 }

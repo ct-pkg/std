@@ -50,31 +50,31 @@ pub trait Time {
 }
 
 map trait Time for namespace std::time {
-    now_seconds() -> std_time_now_seconds();
-    now_nanoseconds() -> std_time_now_nanoseconds();
-    diff_seconds(a, b) -> std_time_diff_seconds(a, b);
-    sleep_milliseconds(milliseconds) -> std_time_sleep_milliseconds(milliseconds);
-    get_cpu_ticks() -> std_time_cpu_ticks();
+    now_seconds() -> stdpkg_time_now_seconds();
+    now_nanoseconds() -> stdpkg_time_now_nanoseconds();
+    diff_seconds(a, b) -> stdpkg_time_diff_seconds(a, b);
+    sleep_milliseconds(milliseconds) -> stdpkg_time_sleep_milliseconds(milliseconds);
+    get_cpu_ticks() -> stdpkg_time_cpu_ticks();
 
-    year(when) -> std_time_year(when);
-    month(when) -> std_time_month(when);
-    day(when) -> std_time_day(when);
-    hour(when) -> std_time_hour(when);
-    minute(when) -> std_time_minute(when);
-    second(when) -> std_time_second(when);
-    day_of_week(when) -> std_time_day_of_week(when);
-    utc_year(when) -> std_time_utc_year(when);
-    utc_month(when) -> std_time_utc_month(when);
-    utc_day(when) -> std_time_utc_day(when);
-    utc_hour(when) -> std_time_utc_hour(when);
-    utc_minute(when) -> std_time_utc_minute(when);
-    utc_second(when) -> std_time_utc_second(when);
-    utc_day_of_week(when) -> std_time_utc_day_of_week(when);
-    from_utc_parts(y, mo, d, h, mi, se) -> std_time_from_utc_parts(y, mo, d, h, mi, se);
-    now_timespec(sec, nsec) -> std_time_now_timespec(sec, nsec);
+    year(when) -> stdpkg_time_year(when);
+    month(when) -> stdpkg_time_month(when);
+    day(when) -> stdpkg_time_day(when);
+    hour(when) -> stdpkg_time_hour(when);
+    minute(when) -> stdpkg_time_minute(when);
+    second(when) -> stdpkg_time_second(when);
+    day_of_week(when) -> stdpkg_time_day_of_week(when);
+    utc_year(when) -> stdpkg_time_utc_year(when);
+    utc_month(when) -> stdpkg_time_utc_month(when);
+    utc_day(when) -> stdpkg_time_utc_day(when);
+    utc_hour(when) -> stdpkg_time_utc_hour(when);
+    utc_minute(when) -> stdpkg_time_utc_minute(when);
+    utc_second(when) -> stdpkg_time_utc_second(when);
+    utc_day_of_week(when) -> stdpkg_time_utc_day_of_week(when);
+    from_utc_parts(y, mo, d, h, mi, se) -> stdpkg_time_from_utc_parts(y, mo, d, h, mi, se);
+    now_timespec(sec, nsec) -> stdpkg_time_now_timespec(sec, nsec);
 
-    format(when, pattern, out, cap) -> std_time_format(when, pattern, out, cap);
-    asctime(when, out, cap) -> std_time_asctime(when, out, cap);
-    ctime(when, out, cap) -> std_time_ctime(when, out, cap);
-    from_parts(year, month, day, hour, minute, second) -> std_time_from_parts(year, month, day, hour, minute, second);
+    format(when, pattern, out, cap) -> stdpkg_time_format(when, pattern, out, cap);
+    asctime(when, out, cap) -> stdpkg_time_asctime(when, out, cap);
+    ctime(when, out, cap) -> stdpkg_time_ctime(when, out, cap);
+    from_parts(year, month, day, hour, minute, second) -> stdpkg_time_from_parts(year, month, day, hour, minute, second);
 }
