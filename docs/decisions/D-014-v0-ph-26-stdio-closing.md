@@ -33,8 +33,8 @@ applies-to: v0.26.0
 4. 测试扩展 `tests/io/main.ct`，不新增夹具目录；测试总数保持 24/24（PH-25 拆分后的基数；卡面 25 为开卡笔误，见卡内勘误）。
 5. `0.26.0` 同时完成模块 README 的「Ct」命名和剩余 33 处单独「CT」清理；
    `methodology/` 逐字副本、`CHANGELOG.md` 历史条目不重写，历史清单只加注记。
-6. issue 0014 已在 std 侧 `superseded` 并转 `ct/concurrency`；issue 0019、0021 为
-   ct-lang 外部项，不阻塞 `0.26.0`。
+6. issue 0014 已在 std 侧 `superseded` 并转 `ct/concurrency`；issue 0019、0021
+   已由 ct v1.4.2 修复并验证关闭（2026-12-09），不再阻塞 std。
 7. shim 精简不放进 `0.26.0`，留到后续 phase。
 
 ## 签字

@@ -1,6 +1,6 @@
 ---
 id: 0021
-status: open
+status: fix_verified
 ---
 
 # Issue 0021：core 缺少 `Str` 的 C 字符串工厂与 `CharStr.to_str()`
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0021 |
-| 状态 | **open**（上游依赖；待 ct-lang 补齐） |
+| 状态 | **fix_verified**（ct v1.4.2；2026-12-09） |
 | 类型 | core API 易用性缺口 |
 | 版本落点 | 无（std 不改 core；等待 ct-lang） |
 | 提出日期 | 2026-12-07 |
@@ -57,11 +57,32 @@ ct-lang 任选其一或全部提供：
 ct-lang 补齐前，std 文档示例继续写 `ct_str_view(p, p.len())`，并在
 `v0-PH-26` 卡中标注“core 工厂就绪后替换”。
 
+## 5. 关闭记录（2026-12-09）
+
+ct v1.4.2 已提供：
+
+- `Str.from_char_str(const char *)`：NUL 结尾，`NULL` 返回空视图；
+- `Str.from_bytes(const char *, int)`：显式长度，`NULL` 或负长度返回空视图；
+- `CharStr.to_str()`：`"hello".to_str()` 得到借用视图。
+
+最小探针结果：
+
+```text
+Str.from_char_str("hello").len() == 5
+Str.from_bytes("hello", 5).len() == 5
+"hello".to_str().len() == 5
+Str.from_char_str(0).len() == 0
+probe rc=0
+```
+
+std 文档示例可以在下一次 PATCH 中从 `ct_str_view(p, p.len())` 换成新工厂；
+`requires` 是否同步提到 `ct >= 1.4.2` 另行决定。
+
 ## 台账字段
 
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0021 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 外部（ct-lang） |

@@ -1,6 +1,6 @@
 ---
 id: 0019
-status: open
+status: fix_verified
 ---
 
 # Issue 0019：ct 1.3.2 的 `CharStr` `slice`/`compare` codegen 与 core 声明不一致
@@ -8,7 +8,7 @@ status: open
 | 项 | 值 |
 | --- | --- |
 | 编号 | 0019 |
-| 状态 | **open**（上游依赖；待 ct-lang 修复） |
+| 状态 | **fix_verified**（ct v1.4.2；2026-12-09） |
 | 类型 | 上游 codegen/API 不一致（core `CharStr`） |
 | 版本落点 | 无（std 不改 core；std 已删除 `tests/str`） |
 | 提出日期 | 2026-12-06 |
@@ -52,11 +52,20 @@ tests/str/main.ct:46:51: error: call to undeclared function 'ct_str_compare'
 - ct-lang 修复发布后，std 只跑一个最小 `char *` 探针（`slice` 正/反/越界、`compare` 三态）；
 - 探针通过即关闭 0019，不把 core 测试重新带回 std。
 
+## 6. 关闭记录（2026-12-09）
+
+ct v1.4.2 复测通过：
+
+- `s.slice(1, 4, buf, 8)` 编译到 `ct_str_slice_copy`，返回 0；正向、反向、越界用例通过；
+- `s.compare(...)` 编译到 `ct_str_compare_cstr`，三态结果正确；
+- 最小 `char *` 探针编译无 implicit declaration，运行 `probe rc=0`；
+- 按 2026-12-07 的验收口径，std 不恢复 `tests/str`，core 测试归 ct-lang。
+
 ## 台账字段
 
 | 字段 | 值 |
 | --- | --- |
 | 编号 | 0019 |
-| 状态 | open |
+| 状态 | fix_verified |
 | 写者角色 | DEV |
 | 落点 | 外部（ct-lang） |

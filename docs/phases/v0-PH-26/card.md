@@ -10,7 +10,7 @@ version-minor: 26
 | version-minor | 26 |
 | 目标 | 补齐 `stdio.h` 最后两个真缺口 `fgets` / `fputs`；把 `temp_name` 改为 `mkstemp` 薄封装；统一当前文档的 `Ct` 术语；保持 19 模块、25/25 |
 | 规范版本 | 2.0.0 |
-| 依赖 | `v0-PH-25` 已收口（`0.25.0` / `v0.25.0`）；`ct >= 1.3.0`；issue 0019 / 0021 为 ct-lang 外部项；D-011 的 CI 已覆盖 1.3.0 / 1.3.2 |
+| 依赖 | `v0-PH-25` 已收口（`0.25.0` / `v0.25.0`）；`ct >= 1.3.0`；issue 0019 / 0021 已由 ct v1.4.2 验证关闭；D-011 的 CI 当前覆盖 1.3.0 / 1.3.2 |
 | 状态 | **closed**（`v0.26.0` 已收口） |
 | 开卡授权 | D-014（USER 2026-12-09） |
 | 已知风险 | `fgets` 与 `read_line` 语义不同；`temp_name` 仍有 `unlink` 后竞态；`mkstemp` 依赖 POSIX；术语清理不能改 `methodology/` 与 CHANGELOG 历史 |
@@ -87,7 +87,9 @@ version-minor: 26
 ## 依赖与边界
 
 - 规范：2.0.0；phase 编号按 PN-1 / PN-2。
-- core `Str.from_cstr` / `CharStr.to_str()` 由 issue 0021 跟踪；本 phase 示例暂用
-  `ct_str_view(p, p.len())`，core 补齐后再替换。
-- core `CharStr` 的 `slice` / `compare` codegen 由 issue 0019 跟踪；std 不恢复 `tests/str`。
+- core `Str.from_char_str` / `CharStr.to_str()` 已随 ct v1.4.2 提供；issue 0021
+  于 2026-12-09 关闭。本 phase 示例仍用 `ct_str_view(p, p.len())`，下次 PATCH
+  再替换，避免把 `requires` 提前抬到 1.4.2。
+- core `CharStr` 的 `slice` / `compare` codegen 已随 ct v1.4.2 修复；issue 0019
+  于 2026-12-09 关闭，std 不恢复 `tests/str`。
 - shim 精简不在本 phase；`c-boundary = allow` 的 deviation 继续有效。
