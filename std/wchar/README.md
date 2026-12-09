@@ -81,3 +81,9 @@ int main(void)
 | `0.6.0` | 本轮新增 | 新建模块：宽字符串长度与双向转换（namespace + 两种接收者）。 |
 
 编译器下限 `ct >= 1.2.1`。
+
+
+## 宽字符流 I/O
+
+宽字符 FILE 操作由 `std::io::File` 提供：`fwide` / `fgetwc` / `fputwc` / `fgetws` /
+`fputws`。`std::wchar` 只负责转换与分类；变参 `wprintf` / `wscanf` 仍不包装。

@@ -11,4 +11,4 @@ applies-to: v0.26.1
 
 | 条目 | 状态 | 说明 | 依据 |
 | --- | --- | --- | --- |
-| 0028 `strtok` / `strtok_r` | 已登记，未开卡 | core 归属；std 不新建 std::str | issue 0028 |
+| 0028 `strtok` / `strtok_r` | deferred | core 归属；std 不新建 std::str | issue 0028 |

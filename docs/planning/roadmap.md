@@ -121,10 +121,9 @@ applies-to: v0.28.0
 
 
 `v0-PH-27` 已收口（D-016）：stdlib `div` / `quick_exit`、time `asctime` / `ctime`、
-math `erf` / `tgamma` / `nextafter`。wchar I/O、strtok、原子写、UTF-8 列宽分别登记为
-0025–0028；前两者为 `v0-PH-28` 候选，后两者为设计候选。
+math `erf` / `tgamma` / `nextafter`。wchar I/O、原子写、UTF-8 列宽已由 `v0-PH-28` 收口；strtok 转 core deferred。
 
 
-`v0-PH-27` 已收口（`0.27.0`，annotated tag `v0.27.0`）：stdlib `div` / `quick_exit`、
-time `asctime` / `ctime`、math `erf` / `tgamma` / `nextafter`；`tests/run.sh` 24/24。
- `v0-PH-28` 候选保持 wchar I/O（0025）与 strtok（0028）。
+`v0-PH-27` 已收口（`0.27.0`）：stdlib / time / math 缺口。
+`v0-PH-28` 已收口（`0.28.0`）：File 宽字符 I/O、`write_atomic`、`count_columns`；
+strtok 归 core deferred。
