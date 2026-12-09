@@ -37,7 +37,7 @@ publisher = ct
 ns-root = .
 version = 0.28.0
 licence = MIT
-requires = ct >= 1.4.2
+requires = ct >= 1.5.0
 c-boundary = allow
 leaks = warn
 ldflags = -lm
@@ -175,8 +175,8 @@ int main(void)
 file=ct-pkg bytes=6 upper=CT-PKG
 ```
 
-接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.4.2**（`char *` 的方法来自
-内置层 `lib/core/CharStr.m.ct`；实测 1.4.2 上 `tests/run.sh` 24/24，2026-12-09）；字面量接收者
+接收者必须写成变量（`path`、`buf`、`n`、`word`）。本包下限是 **ct 1.5.0**（`char *` 的方法来自
+内置层 `lib/core/CharStr.m.ct`；实测 1.5.0 上 `tests/run.sh` 24/24，2026-12-09）；字面量接收者
 `"abc".length()` 从 0.20.0 起可用。
 
 ## 4. API 全表（按宿主分组）
@@ -380,7 +380,7 @@ main.ct:5:1: error: method receiver must be a variable, an element, a call or a 
 ```
 
 这个错误来自低于 0.20.0 的编译器（v0.19.1 只接受变量、元素、调用、字段链作接收者）；本包下限
-是 **ct 1.4.2**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
+是 **ct 1.5.0**。先写 `char *s = "abc";` 再 `s.length()`。调用结果可以直接继续当接收者：
 `s.length().to_str(buf, cap)` 合法（`s.length()` 是调用）。
 
 ### 7.2 忘了 import
@@ -442,7 +442,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 | `codepoint`（码点） | UTF-8 里一个字符的编号；一个码点占 1..4 字节，码点数不等于字节数 | `Utf8Ops.count_codepoints()` 数码点，`decode()` 返回本次消耗的 1..4 字节，`encode()` 写 1..4 字节且不补 NUL；解码拒绝代理区（U+D800..U+DFFF）和超过 U+10FFFF 的值 |
 | `NUL` | 值为 0x00 的字节，C 字符串的终止符，不是 `NULL` 指针 | `length()` 不计 NUL，`cap` 必须给它留位置；`read` / `write` / `encode` 都不自动补 NUL |
 | `iterator`（迭代器） | 遍历容器的游标；本包没有实现 | 本包不提供容器；内建 `core::Vec` / `core::Map` 用 `foreach (v)` 的 `item` / `i` 绑定遍历，没有迭代器对象。最接近的失效规则是 `Arena.alloc()` 的指针在 `reset()` / `free_all()` 后作废 |
-| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.4.2。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
+| `literal receiver`（字面量接收者） | 直接拿字面量作方法接收者 | `"abc".length()`；0.20.0 起可用，本包下限 1.5.0。v0.19.1 报 `method receiver must be a variable, an element, a call or a field chain` |
 | `chaining`（链式调用） | 把一个方法调用的结果继续当接收者 | `s.length().to_str(buf, cap)` 合法，因为 `s.length()` 是调用而不是字面量 |
 | `Drop` | 语言内建的析构钩子 | 资源句柄 `File` / `FileDesc` / `Dir` / `Timer` 用 `use Drop` + 显式 `impl Drop`（调幂等 `close()`）；`Arena` 仍用显式 `reset()` / `free_all()` |
 
@@ -450,7 +450,7 @@ main.ct:4:1: error: no method 'length' for type 'char *'
 
 - **索引只收录最新 tag**：没有历史版本，老编译器取不到匹配的旧版 std。
 - **`requires` 只告警**：装得上不代表文档示例能编译。
-- **编译器下限 1.4.2**：0.26.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.4.2 上
+- **编译器下限 1.5.0**：0.29.x 的 `char *` 方法由内置层 `lib/core/CharStr.m.ct` 提供，实测 1.4.2 上
   `tests/run.sh` 24/24（2026-12-09）；`core::Str.println()` 同样是 1.2 的内建出口。历史下限（0.21.0 之前）：
   `.h.ct` 单元自己的 `<base>.shim.h` 从 0.64.0 起（ct-lang PH-65），跨单元 `Drop` 0.48.0，
   `own` 工厂 0.49.0，`pub type IoFile` 别名 0.20.3，字面量接收者 0.20.0，内置容器 0.30.0。
@@ -622,7 +622,7 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 | `0.x` 期间 | 破坏性改动走 minor（`0.1.0` → `0.2.0`），修复走 patch；不承诺向后兼容 |
 | `1.0.0` 之后 | 破坏性改动走 major |
 | tag | `v<version>`；索引只认 `v*` 且取最高一个 |
-| 编译器下限 | `ct >= 1.4.2`，写在 `ct.pkg` 的 `requires` |
+| 编译器下限 | `ct >= 1.5.0`，写在 `ct.pkg` 的 `requires` |
 
 打 tag 之后索引里的摘要会覆盖包目录下除 `.git`、`vendor`、`.ctcache` 外的所有文件，
 包括 `README.md`、`tests/`、`.github/`。所以打 tag 前必须让所有文件定稿；tag 之后任何文件改动
@@ -654,3 +654,10 @@ int get_last_error();             /* std::fs::FsEnv.get_last_error()，见 §10.
 MIT（见 `LICENSE`）。
 
 来源与授权确认：`std/` 源码源自 `ct-lang`（GPLv3）；经负责人确认，本包整体改为 MIT 发布。
+
+
+## Ct 1.5.0 迁移
+
+`0.28.0` 是最后支持 Ct 1.4.2 的版本；从 `0.29.0` 起要求 `ct >= 1.5.0`。
+shim 导出的内部符号统一改为 `stdpkg_*`，不再占用 Ct 保留的 `std_*` 面；
+Ct 生成类型（`std_io_File` 等）和 `ct_std_*` 符号不变。
