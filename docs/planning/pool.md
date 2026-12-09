@@ -11,4 +11,7 @@ applies-to: v0.26.1
 
 | 条目 | 状态 | 说明 | 依据 |
 | --- | --- | --- | --- |
-| （空） | — | 当前无未开卡候选 | — |
+| 0025 wchar 宽字符 I/O | 已登记，未开卡 | v0-PH-28 候选 | issue 0025 |
+| 0026 `write_file_atomic` | 已登记，未开卡 | 设计候选 | issue 0026 |
+| 0027 UTF-8 `count_columns` | 已登记，未开卡 | 设计候选 | issue 0027 |
+| 0028 `strtok` / `strtok_r` | 已登记，未开卡 | v0-PH-28 候选 | issue 0028 |

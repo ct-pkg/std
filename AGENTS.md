@@ -40,7 +40,7 @@
 | 门禁入口 | `bash tools/check.sh all`（g0–g9；PH-8 逐项实现） |
 | 文档 snippet | `docs/snippets/`（PH-8 T4 起使用） |
 | Issue 台账 | `issues/<id>.md`；存量 4 份按 D-001 豁免 front-matter，新 issue 按 5.4 |
-| 决策记录 | `docs/decisions/D-001`–`D-015`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖、D-013 取消内置 std pin、D-015 Ct 1.4.2 下限）；另见 `docs/design/decision-resource-ownership.md` |
+| 决策记录 | `docs/decisions/D-001`–`D-015`（见目录；含 D-005 版本收敛、D-010 g8 本地实现、D-011 CI 版本覆盖、D-013 取消内置 std pin、D-015 Ct 1.4.2 下限、D-016 ISO C17 排期）；另见 `docs/design/decision-resource-ownership.md` |
 | 版本落点说明 | `ct.pkg` 的 `version =`；`README.md` 的 `ct.pkg` 代码块、当前发布状态、版本表；`docs/planning/roadmap.md` 的「当前版本」 |
 | 偏离项 | 见 0.3：存量豁免、版本偏移已收敛（D-005） |
 
