@@ -22,7 +22,7 @@ permissions:
 env:
   CT_REPO: samxxu/ct-lang
   # The host matrix covers the floor and the current release; both are
-  # ct 1.4.2 for 0.26.1. compiler-head still tracks ct-lang main for early
+  # ct 1.5.0 for 0.29.0. compiler-head still tracks ct-lang main for early
   # warning.
 
 jobs:
@@ -34,17 +34,17 @@ jobs:
         include:
           - os: ubuntu-latest
             cc: gcc
-            ct_ref: v1.4.2
+            ct_ref: v1.5.0
             opt: O0
             test_cflags: "-Wall -Wextra -D_DEFAULT_SOURCE"
           - os: macos-latest
             cc: clang
-            ct_ref: v1.4.2
+            ct_ref: v1.5.0
             opt: O0
             test_cflags: "-Wall -Wextra -D_DEFAULT_SOURCE"
           - os: ubuntu-latest
             cc: gcc
-            ct_ref: v1.4.2
+            ct_ref: v1.5.0
             opt: O2
             test_cflags: "-O2 -Wall -Wextra -D_DEFAULT_SOURCE"
     runs-on: ${{ matrix.os }}
