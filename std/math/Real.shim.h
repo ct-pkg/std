@@ -31,14 +31,14 @@
 /* `%g` first: when six significant digits already read back exactly, the short
    form is kept. Only a value that `strtod` cannot reproduce from `%g` costs the
    full `%.17g` spelling, so the text is always lossless. */
-static inline void std_math_fmt_double(double v, char *out, int cap)
+static inline void stdpkg_math_fmt_double(double v, char *out, int cap)
 {
     snprintf(out, (size_t)cap, "%g", v);
     if (strtod(out, 0) != v)
         snprintf(out, (size_t)cap, "%.17g", v);
 }
 
-static inline char *std_math_double_to_str(double v, char *out, int cap)
+static inline char *stdpkg_math_double_to_str(double v, char *out, int cap)
 {
     if (out == 0 || cap <= 0) return out;
     /* libc prints a negative NaN as "-nan" on some targets; the package treats
@@ -47,7 +47,7 @@ static inline char *std_math_double_to_str(double v, char *out, int cap)
         snprintf(out, (size_t)cap, "nan");
         return out;
     }
-    std_math_fmt_double(v, out, cap);
+    stdpkg_math_fmt_double(v, out, cap);
     return out;
 }
 

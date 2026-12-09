@@ -19,18 +19,18 @@ pub trait Fenv {
 }
 
 map trait Fenv for namespace std::math {
-    round_mode() -> std_fenv_round();
-    set_round_mode(mode) -> std_fenv_set_round(mode);
-    clear_exceptions(excepts) -> std_fenv_clear(excepts);
-    test_exceptions(excepts) -> std_fenv_test(excepts);
-    raise_exceptions(excepts) -> std_fenv_raise(excepts);
-    nearest() -> std_fenv_nearest();
-    upward() -> std_fenv_upward();
-    downward() -> std_fenv_downward();
-    toward_zero() -> std_fenv_toward_zero();
-    inexact() -> std_fenv_inexact();
-    invalid() -> std_fenv_invalid();
-    divide_by_zero() -> std_fenv_divide_by_zero();
-    overflow() -> std_fenv_overflow();
-    underflow() -> std_fenv_underflow();
+    round_mode() -> stdpkg_fenv_round();
+    set_round_mode(mode) -> stdpkg_fenv_set_round(mode);
+    clear_exceptions(excepts) -> stdpkg_fenv_clear(excepts);
+    test_exceptions(excepts) -> stdpkg_fenv_test(excepts);
+    raise_exceptions(excepts) -> stdpkg_fenv_raise(excepts);
+    nearest() -> stdpkg_fenv_nearest();
+    upward() -> stdpkg_fenv_upward();
+    downward() -> stdpkg_fenv_downward();
+    toward_zero() -> stdpkg_fenv_toward_zero();
+    inexact() -> stdpkg_fenv_inexact();
+    invalid() -> stdpkg_fenv_invalid();
+    divide_by_zero() -> stdpkg_fenv_divide_by_zero();
+    overflow() -> stdpkg_fenv_overflow();
+    underflow() -> stdpkg_fenv_underflow();
 }

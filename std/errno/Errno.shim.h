@@ -6,7 +6,7 @@
  * reason the module is a mapping unit: a value cached inside a separate
  * translation unit would read 0 from the caller's side.
  *
- * `std_errno_message` copies instead of returning `strerror`'s pointer. The
+ * `stdpkg_errno_message` copies instead of returning `strerror`'s pointer. The
  * pointer is borrowed (a static buffer shared by every caller) and the package
  * does not expose borrowed libc storage; `cap` includes the terminating NUL.
  *
@@ -30,13 +30,13 @@
 #include <errno.h>
 #include <string.h>
 
-static inline int std_errno_get_last(void)
+static inline int stdpkg_errno_get_last(void)
 {
     return errno;
 }
 
 /* Test hook and helper for shims that need to put back a captured value. */
-static inline int std_errno_set_last(int code)
+static inline int stdpkg_errno_set_last(int code)
 {
     errno = code;
     return 0;
@@ -44,7 +44,7 @@ static inline int std_errno_set_last(int code)
 
 /* Copy `strerror(code)` into `out`. Returns the byte count, or -1 when the
    buffer cannot hold the message plus the terminator. */
-static inline int std_errno_message(int code, char *out, int cap)
+static inline int stdpkg_errno_message(int code, char *out, int cap)
 {
     const char *msg;
     size_t len;

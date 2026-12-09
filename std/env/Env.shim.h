@@ -5,9 +5,9 @@
  * accepts only `#include` and `#define` in its prologue, so a function body has
  * to be in the shim.
  *
- * `std_env_get` returns -1 when the name is missing or the value (plus its NUL)
+ * `stdpkg_env_get` returns -1 when the name is missing or the value (plus its NUL)
  * does not fit `cap`; the buffer is cleared in both cases. A present but empty
- * value returns 0. `std_env_set` always overwrites (`setenv` with overwrite=1).
+ * value returns 0. `stdpkg_env_set` always overwrites (`setenv` with overwrite=1).
  *
  * License: MIT (see LICENSE).
  */
@@ -29,7 +29,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-static inline int std_env_get(const char *name, char *out, int cap)
+static inline int stdpkg_env_get(const char *name, char *out, int cap)
 {
     const char *value;
     size_t len;
@@ -49,13 +49,13 @@ static inline int std_env_get(const char *name, char *out, int cap)
     return (int)len;
 }
 
-static inline int std_env_set(const char *name, const char *value)
+static inline int stdpkg_env_set(const char *name, const char *value)
 {
     if (!name || !*name || !value) return -1;
     return setenv(name, value, 1) == 0 ? 0 : -1;
 }
 
-static inline int std_env_unset(const char *name)
+static inline int stdpkg_env_unset(const char *name)
 {
     if (!name || !*name) return -1;
     return unsetenv(name) == 0 ? 0 : -1;

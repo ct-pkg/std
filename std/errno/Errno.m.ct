@@ -27,9 +27,9 @@ pub trait Errno {
 }
 
 map trait Errno for namespace std::errno {
-    get_last() -> std_errno_get_last();
-    set_last(code) -> std_errno_set_last(code);
-    error_message(code, out, cap) -> std_errno_message(code, out, cap);
+    get_last() -> stdpkg_errno_get_last();
+    set_last(code) -> stdpkg_errno_set_last(code);
+    error_message(code, out, cap) -> stdpkg_errno_message(code, out, cap);
 }
 
 pub trait ErrnoCode {
@@ -37,5 +37,5 @@ pub trait ErrnoCode {
 }
 
 map trait ErrnoCode for type int {
-    error_message(code, out, cap) -> std_errno_message(code, out, cap);
+    error_message(code, out, cap) -> stdpkg_errno_message(code, out, cap);
 }

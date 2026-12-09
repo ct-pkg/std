@@ -18,7 +18,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `Env.m.ct` | `EnvOps`（`char *` 宿主，`get_env`）+ `Env`（namespace 宿主，`set` / `unset`） |
-| `Env.shim.h` | `std_env_get` / `set` / `unset` 的 `static inline` 实现 |
+| `Env.shim.h` | `stdpkg_env_get` / `set` / `unset` 的 `static inline` 实现 |
 
 引入方式：`import std::env::Env;`。
 

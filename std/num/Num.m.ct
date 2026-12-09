@@ -36,11 +36,11 @@ pub trait Int {
 
 map trait Int for type int {
     abs(v) -> abs(v);
-    clamp(v, lo, hi) -> std_num_clamp(v, lo, hi);
-    max(v, other) -> std_num_max(v, other);
-    min(v, other) -> std_num_min(v, other);
-    to_str(v, out, cap) -> std_num_to_str(v, out, cap);
-    to_base(v, base, out, cap) -> std_num_to_base(v, base, out, cap);
+    clamp(v, lo, hi) -> stdpkg_num_clamp(v, lo, hi);
+    max(v, other) -> stdpkg_num_max(v, other);
+    min(v, other) -> stdpkg_num_min(v, other);
+    to_str(v, out, cap) -> stdpkg_num_to_str(v, out, cap);
+    to_base(v, base, out, cap) -> stdpkg_num_to_base(v, base, out, cap);
 }
 
 /* The portable integer host. `labs` keeps `long` in and `long` out. */
@@ -55,11 +55,11 @@ pub trait Long {
 
 map trait Long for type long {
     abs(v) -> labs(v);
-    clamp(v, lo, hi) -> std_num_clamp(v, lo, hi);
-    max(v, other) -> std_num_max(v, other);
-    min(v, other) -> std_num_min(v, other);
-    to_str(v, out, cap) -> std_num_to_str(v, out, cap);
-    to_base(v, base, out, cap) -> std_num_to_base(v, base, out, cap);
+    clamp(v, lo, hi) -> stdpkg_num_clamp(v, lo, hi);
+    max(v, other) -> stdpkg_num_max(v, other);
+    min(v, other) -> stdpkg_num_min(v, other);
+    to_str(v, out, cap) -> stdpkg_num_to_str(v, out, cap);
+    to_base(v, base, out, cap) -> stdpkg_num_to_base(v, base, out, cap);
 }
 
 pub trait LLong {
@@ -73,11 +73,11 @@ pub trait LLong {
 
 map trait LLong for type long long {
     abs(v) -> llabs(v);
-    clamp(v, lo, hi) -> std_num_clamp(v, lo, hi);
-    max(v, other) -> std_num_max(v, other);
-    min(v, other) -> std_num_min(v, other);
-    to_str(v, out, cap) -> std_num_to_str(v, out, cap);
-    to_base(v, base, out, cap) -> std_num_to_base(v, base, out, cap);
+    clamp(v, lo, hi) -> stdpkg_num_clamp(v, lo, hi);
+    max(v, other) -> stdpkg_num_max(v, other);
+    min(v, other) -> stdpkg_num_min(v, other);
+    to_str(v, out, cap) -> stdpkg_num_to_str(v, out, cap);
+    to_base(v, base, out, cap) -> stdpkg_num_to_base(v, base, out, cap);
 }
 
 /* The ctype surface, hosted on `char` so it stays off `int`. */
@@ -99,18 +99,18 @@ pub trait Char {
 }
 
 map trait Char for type char {
-    is_digit(v) -> std_num_is_digit(v);
-    is_alpha(v) -> std_num_is_alpha(v);
-    is_space(v) -> std_num_is_space(v);
-    is_upper(v) -> std_num_is_upper(v);
-    is_lower(v) -> std_num_is_lower(v);
-    is_alnum(v) -> std_num_is_alnum(v);
-    is_punct(v) -> std_num_is_punct(v);
-    is_print(v) -> std_num_is_print(v);
-    is_graph(v) -> std_num_is_graph(v);
-    is_cntrl(v) -> std_num_is_cntrl(v);
-    is_blank(v) -> std_num_is_blank(v);
-    is_xdigit(v) -> std_num_is_xdigit(v);
-    uppercase(v) -> std_num_char_upper(v);
-    lowercase(v) -> std_num_char_lower(v);
+    is_digit(v) -> stdpkg_num_is_digit(v);
+    is_alpha(v) -> stdpkg_num_is_alpha(v);
+    is_space(v) -> stdpkg_num_is_space(v);
+    is_upper(v) -> stdpkg_num_is_upper(v);
+    is_lower(v) -> stdpkg_num_is_lower(v);
+    is_alnum(v) -> stdpkg_num_is_alnum(v);
+    is_punct(v) -> stdpkg_num_is_punct(v);
+    is_print(v) -> stdpkg_num_is_print(v);
+    is_graph(v) -> stdpkg_num_is_graph(v);
+    is_cntrl(v) -> stdpkg_num_is_cntrl(v);
+    is_blank(v) -> stdpkg_num_is_blank(v);
+    is_xdigit(v) -> stdpkg_num_is_xdigit(v);
+    uppercase(v) -> stdpkg_num_char_upper(v);
+    lowercase(v) -> stdpkg_num_char_lower(v);
 }

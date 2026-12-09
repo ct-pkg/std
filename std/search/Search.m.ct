@@ -23,6 +23,6 @@ pub trait Search {
 }
 
 map trait Search for namespace std::search {
-    sort(base, count, elem_size, cmp) -> std_search_sort(base, count, elem_size, cmp);
-    binary_search(base, count, elem_size, key, cmp) -> std_search_binary_search(base, count, elem_size, key, cmp);
+    sort(base, count, elem_size, cmp) -> stdpkg_search_sort(base, count, elem_size, cmp);
+    binary_search(base, count, elem_size, key, cmp) -> stdpkg_search_binary_search(base, count, elem_size, key, cmp);
 }

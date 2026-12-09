@@ -38,18 +38,18 @@ pub trait Wchar {
 }
 
 map trait Wchar for namespace std::wchar {
-    wide_string_length(ws) -> std_wchar_wide_length(ws);
-    multibyte_to_wide_string(text, out, cap) -> std_wchar_mb_to_wide(text, out, cap);
-    wide_to_multibyte_string(ws, out, cap) -> std_wchar_wide_to_mb(ws, out, cap);
-    is_wide_alpha(c) -> std_wchar_isw_alpha(c);
-    is_wide_digit(c) -> std_wchar_isw_digit(c);
-    is_wide_space(c) -> std_wchar_isw_space(c);
-    is_wide_upper(c) -> std_wchar_isw_upper(c);
-    is_wide_lower(c) -> std_wchar_isw_lower(c);
-    is_wide_punct(c) -> std_wchar_isw_punct(c);
-    is_wide_alnum(c) -> std_wchar_isw_alnum(c);
-    to_wide_upper(c) -> std_wchar_tow_upper(c);
-    to_wide_lower(c) -> std_wchar_tow_lower(c);
+    wide_string_length(ws) -> stdpkg_wchar_wide_length(ws);
+    multibyte_to_wide_string(text, out, cap) -> stdpkg_wchar_mb_to_wide(text, out, cap);
+    wide_to_multibyte_string(ws, out, cap) -> stdpkg_wchar_wide_to_mb(ws, out, cap);
+    is_wide_alpha(c) -> stdpkg_wchar_isw_alpha(c);
+    is_wide_digit(c) -> stdpkg_wchar_isw_digit(c);
+    is_wide_space(c) -> stdpkg_wchar_isw_space(c);
+    is_wide_upper(c) -> stdpkg_wchar_isw_upper(c);
+    is_wide_lower(c) -> stdpkg_wchar_isw_lower(c);
+    is_wide_punct(c) -> stdpkg_wchar_isw_punct(c);
+    is_wide_alnum(c) -> stdpkg_wchar_isw_alnum(c);
+    to_wide_upper(c) -> stdpkg_wchar_tow_upper(c);
+    to_wide_lower(c) -> stdpkg_wchar_tow_lower(c);
 }
 
 pub trait WideText {
@@ -57,7 +57,7 @@ pub trait WideText {
 }
 
 map trait WideText for type char * {
-    to_wide(text, out, cap) -> std_wchar_mb_to_wide(text, out, cap);
+    to_wide(text, out, cap) -> stdpkg_wchar_mb_to_wide(text, out, cap);
 }
 
 pub trait WideString {
@@ -66,6 +66,6 @@ pub trait WideString {
 }
 
 map trait WideString for type int * {
-    wide_length(ws) -> std_wchar_wide_length(ws);
-    to_multibyte(ws, out, cap) -> std_wchar_wide_to_mb(ws, out, cap);
+    wide_length(ws) -> stdpkg_wchar_wide_length(ws);
+    to_multibyte(ws, out, cap) -> stdpkg_wchar_wide_to_mb(ws, out, cap);
 }

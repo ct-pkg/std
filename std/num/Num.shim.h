@@ -33,17 +33,17 @@
 
 /* ---- arithmetic helpers ------------------------------------------------- */
 
-static inline long long std_num_clamp(long long v, long long lo, long long hi)
+static inline long long stdpkg_num_clamp(long long v, long long lo, long long hi)
 {
     return v < lo ? lo : (v > hi ? hi : v);
 }
 
-static inline long long std_num_max(long long a, long long b)
+static inline long long stdpkg_num_max(long long a, long long b)
 {
     return a > b ? a : b;
 }
 
-static inline long long std_num_min(long long a, long long b)
+static inline long long stdpkg_num_min(long long a, long long b)
 {
     return a < b ? a : b;
 }
@@ -52,7 +52,7 @@ static inline long long std_num_min(long long a, long long b)
 
 /* Silently truncates to `cap - 1` characters; `out == 0` / `cap <= 0` leaves
    the buffer untouched and returns `out`. */
-static inline char *std_num_to_str(long long v, char *out, int cap)
+static inline char *stdpkg_num_to_str(long long v, char *out, int cap)
 {
     if (out == 0 || cap <= 0) return out;
     snprintf(out, (size_t)cap, "%lld", v);
@@ -62,7 +62,7 @@ static inline char *std_num_to_str(long long v, char *out, int cap)
 /* 2-36, lower-case digits, leading `-` for negatives. Never truncates: when the
    sign and every digit do not fit in `cap`, nothing is written and NULL is
    returned. An out-of-range base yields the empty string. */
-static inline char *std_num_to_base(long long v, int base, char *out, int cap)
+static inline char *stdpkg_num_to_base(long long v, int base, char *out, int cap)
 {
     char tmp[70];
     int i = 0, j = 0, neg = 0;
@@ -91,72 +91,72 @@ static inline char *std_num_to_base(long long v, int base, char *out, int cap)
 
 /* ---- ctype, with the cast the C library requires ------------------------ */
 
-static inline int std_num_char_upper(int v)
+static inline int stdpkg_num_char_upper(int v)
 {
     return toupper((unsigned char)v);
 }
 
-static inline int std_num_char_lower(int v)
+static inline int stdpkg_num_char_lower(int v)
 {
     return tolower((unsigned char)v);
 }
 
-static inline int std_num_is_digit(int v)
+static inline int stdpkg_num_is_digit(int v)
 {
     return isdigit((unsigned char)v);
 }
 
-static inline int std_num_is_alpha(int v)
+static inline int stdpkg_num_is_alpha(int v)
 {
     return isalpha((unsigned char)v);
 }
 
-static inline int std_num_is_space(int v)
+static inline int stdpkg_num_is_space(int v)
 {
     return isspace((unsigned char)v);
 }
 
-static inline int std_num_is_upper(int v)
+static inline int stdpkg_num_is_upper(int v)
 {
     return isupper((unsigned char)v);
 }
 
-static inline int std_num_is_lower(int v)
+static inline int stdpkg_num_is_lower(int v)
 {
     return islower((unsigned char)v);
 }
 
-static inline int std_num_is_alnum(int v)
+static inline int stdpkg_num_is_alnum(int v)
 {
     return isalnum((unsigned char)v);
 }
 
-static inline int std_num_is_punct(int v)
+static inline int stdpkg_num_is_punct(int v)
 {
     return ispunct((unsigned char)v);
 }
 
-static inline int std_num_is_print(int v)
+static inline int stdpkg_num_is_print(int v)
 {
     return isprint((unsigned char)v);
 }
 
-static inline int std_num_is_graph(int v)
+static inline int stdpkg_num_is_graph(int v)
 {
     return isgraph((unsigned char)v);
 }
 
-static inline int std_num_is_cntrl(int v)
+static inline int stdpkg_num_is_cntrl(int v)
 {
     return iscntrl((unsigned char)v);
 }
 
-static inline int std_num_is_blank(int v)
+static inline int stdpkg_num_is_blank(int v)
 {
     return isblank((unsigned char)v);
 }
 
-static inline int std_num_is_xdigit(int v)
+static inline int stdpkg_num_is_xdigit(int v)
 {
     return isxdigit((unsigned char)v);
 }

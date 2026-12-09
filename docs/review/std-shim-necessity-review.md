@@ -146,7 +146,7 @@ stdpkg_fs_read_file((file), (buf), (64))
 ### 中
 
 **M1：约 70～100 个纯常量/纯转发在 `-O0` 下“为返回常量调用一次函数”。**
-例：`std_mmap_prot_read()`、`std_posix_o_creat()`、`stdpkg_process_sigint()`、`std_stdlib_rand()`。
+例：`stdpkg_mmap_prot_read()`、`stdpkg_posix_o_creat()`、`stdpkg_process_sigint()`、`stdpkg_stdlib_rand()`。
 
 **M2：字符串复制 helper 在多个 shim 重复实现。**
 `stdpkg_fs_duplicate` / `stdpkg_fs_copy_string`、`stdpkg_locale_duplicate` / `stdpkg_locale_copy`，env/errno 也各写了一遍。
@@ -185,7 +185,7 @@ ct 对全大写标识符按宏放行；`.m.ct` 允许对象式宏。可把纯常
 
 ```text
 // 现在
-prot_read() -> std_mmap_prot_read();
+prot_read() -> stdpkg_mmap_prot_read();
 // 可改为（Mmap.m.ct 顶部 #include <sys/mman.h>）
 prot_read() -> PROT_READ;
 ```
@@ -274,7 +274,7 @@ ct build -I . tests/net/tcp.ct -o /tmp/net
 **已复核为真**
 
 - 默认构建无 `-O`：`ct build` 实际调用为 `cc -std=c99 -I ...`，即 `-O0`；`static inline` 共 283 个。
-- M1 示例属实：`std_mmap_prot_read()` / `std_posix_o_creat()` / `std_stdlib_rand()` 分别为常量与 `rand()` 转发。
+- M1 示例属实：`stdpkg_mmap_prot_read()` / `stdpkg_posix_o_creat()` / `stdpkg_stdlib_rand()` 分别为常量与 `rand()` 转发。
 - M2 属实：`stdpkg_fs_duplicate` / `stdpkg_fs_copy_string` 与 `stdpkg_locale_duplicate` / `stdpkg_locale_copy` 重复实现。
 - M3 属实：D-032 明确 `allow` 仅限两处内部 manifest。
 - M4 属实但影响面更大：ct v1.2.6 下 io/net 复现 `std_io_*` / `ct_std_io_*` 未声明错误；

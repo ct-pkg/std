@@ -24,7 +24,7 @@
 
 #include <stdlib.h>
 
-static inline void std_search_sort(char *base, int count, int elem_size,
+static inline void stdpkg_search_sort(char *base, int count, int elem_size,
                                    int (*cmp)(const void *, const void *))
 {
     if (!base || count <= 1 || elem_size <= 0 || !cmp) return;
@@ -33,7 +33,7 @@ static inline void std_search_sort(char *base, int count, int elem_size,
 
 /* Byte index of the matching element, or -1 when absent. The array must already
    be sorted by the same comparator. */
-static inline int std_search_binary_search(char *base, int count, int elem_size,
+static inline int stdpkg_search_binary_search(char *base, int count, int elem_size,
                                            void *key,
                                            int (*cmp)(const void *, const void *))
 {

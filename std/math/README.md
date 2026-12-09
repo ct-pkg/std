@@ -28,7 +28,7 @@ namespace 入口已删除，`math/Math.m.ct` 已物理移除。
 | 文件 | 内容 |
 | --- | --- |
 | `Real.m.ct` | `pub trait Float`（`float` 宿主，35 个方法）+ `pub trait Real`（`double` 宿主，39 个方法） |
-| `Real.shim.h` | `std_math_double_to_str` 的 `static inline` 实现 |
+| `Real.shim.h` | `stdpkg_math_double_to_str` 的 `static inline` 实现 |
 
 | 宿主 | trait | 方法数 | 调用形态 |
 | --- | --- | --- | --- |

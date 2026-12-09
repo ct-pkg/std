@@ -2,7 +2,7 @@
  * Utf8Ops.m.ct - the method spellings for std::utf8 (std::utf8::Utf8Ops).
  *
  * Every binding is a zero-cost static mapping: `s.decode(&cp)` expands at the
- * call site into `std_utf8_decode(s, &cp)`, with no wrapper, no interface value
+ * call site into `stdpkg_utf8_decode(s, &cp)`, with no wrapper, no interface value
  * and no vtable. The functions it calls are defined `static inline` in
  * Utf8Ops.shim.h; this unit adds spelling only, never semantics.
  *
@@ -40,8 +40,8 @@ pub trait Utf8Ops {
 }
 
 map trait Utf8Ops for type char * {
-    decode(s, cp) -> std_utf8_decode(s, cp);
-    count_codepoints(s) -> std_utf8_codepoint_count(s);
-    count_columns(s) -> std_utf8_column_count(s);
-    encode(out, cp, cap) -> std_utf8_encode(cp, out, cap);
+    decode(s, cp) -> stdpkg_utf8_decode(s, cp);
+    count_codepoints(s) -> stdpkg_utf8_codepoint_count(s);
+    count_columns(s) -> stdpkg_utf8_column_count(s);
+    encode(out, cp, cap) -> stdpkg_utf8_encode(cp, out, cap);
 }

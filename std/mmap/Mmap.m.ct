@@ -18,17 +18,17 @@ pub trait Mmap {
 }
 
 map trait Mmap for namespace std::mmap {
-    map(fd, length, prot, flags, offset) -> std_mmap_map(fd, length, prot, flags, offset);
-    unmap(addr, length) -> std_mmap_unmap(addr, length);
-    protect(addr, length, prot) -> std_mmap_protect(addr, length, prot);
-    sync(addr, length, flags) -> std_mmap_sync(addr, length, flags);
-    prot_read() -> std_mmap_prot_read();
-    prot_write() -> std_mmap_prot_write();
-    prot_exec() -> std_mmap_prot_exec();
-    prot_none() -> std_mmap_prot_none();
-    shared() -> std_mmap_shared();
-    private() -> std_mmap_private();
-    anonymous() -> std_mmap_anonymous();
-    sync_sync() -> std_mmap_sync_sync();
-    sync_async() -> std_mmap_sync_async();
+    map(fd, length, prot, flags, offset) -> stdpkg_mmap_map(fd, length, prot, flags, offset);
+    unmap(addr, length) -> stdpkg_mmap_unmap(addr, length);
+    protect(addr, length, prot) -> stdpkg_mmap_protect(addr, length, prot);
+    sync(addr, length, flags) -> stdpkg_mmap_sync(addr, length, flags);
+    prot_read() -> stdpkg_mmap_prot_read();
+    prot_write() -> stdpkg_mmap_prot_write();
+    prot_exec() -> stdpkg_mmap_prot_exec();
+    prot_none() -> stdpkg_mmap_prot_none();
+    shared() -> stdpkg_mmap_shared();
+    private() -> stdpkg_mmap_private();
+    anonymous() -> stdpkg_mmap_anonymous();
+    sync_sync() -> stdpkg_mmap_sync_sync();
+    sync_async() -> stdpkg_mmap_sync_async();
 }

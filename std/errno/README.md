@@ -23,7 +23,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `Errno.m.ct` | `Errno`（namespace 宿主）与 `ErrnoCode`（`int` 宿主）两个 trait + 两个 `map trait` |
-| `Errno.shim.h` | `std_errno_get_last` / `set_last` / `message` 的 `static inline` 实现 |
+| `Errno.shim.h` | `stdpkg_errno_get_last` / `set_last` / `message` 的 `static inline` 实现 |
 
 引入方式：`import std::errno::Errno;`。
 

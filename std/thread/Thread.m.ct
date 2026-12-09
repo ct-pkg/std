@@ -22,20 +22,20 @@ pub trait Thread {
 }
 
 map trait Thread for namespace std::thread {
-    create(start, arg) -> std_thread_create(start, arg);
-    join(t) -> std_thread_join(t);
-    mutex_new() -> std_thread_mutex_new();
-    lock(m) -> std_thread_mutex_lock(m);
-    unlock(m) -> std_thread_mutex_unlock(m);
-    try_lock(m) -> std_thread_mutex_trylock(m);
-    mutex_free(m) -> std_thread_mutex_free(m);
-    cond_new() -> std_thread_cond_new();
-    wait(c, m) -> std_thread_cond_wait(c, m);
-    signal(c) -> std_thread_cond_signal(c);
-    broadcast(c) -> std_thread_cond_broadcast(c);
-    cond_free(c) -> std_thread_cond_free(c);
-    sem_new(value) -> std_thread_sem_new(value);
-    sem_wait(s) -> std_thread_sem_wait(s);
-    sem_post(s) -> std_thread_sem_post(s);
-    sem_free(s) -> std_thread_sem_free(s);
+    create(start, arg) -> stdpkg_thread_create(start, arg);
+    join(t) -> stdpkg_thread_join(t);
+    mutex_new() -> stdpkg_thread_mutex_new();
+    lock(m) -> stdpkg_thread_mutex_lock(m);
+    unlock(m) -> stdpkg_thread_mutex_unlock(m);
+    try_lock(m) -> stdpkg_thread_mutex_trylock(m);
+    mutex_free(m) -> stdpkg_thread_mutex_free(m);
+    cond_new() -> stdpkg_thread_cond_new();
+    wait(c, m) -> stdpkg_thread_cond_wait(c, m);
+    signal(c) -> stdpkg_thread_cond_signal(c);
+    broadcast(c) -> stdpkg_thread_cond_broadcast(c);
+    cond_free(c) -> stdpkg_thread_cond_free(c);
+    sem_new(value) -> stdpkg_thread_sem_new(value);
+    sem_wait(s) -> stdpkg_thread_sem_wait(s);
+    sem_post(s) -> stdpkg_thread_sem_post(s);
+    sem_free(s) -> stdpkg_thread_sem_free(s);
 }

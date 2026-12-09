@@ -14,11 +14,11 @@ pub trait Stdlib {
 }
 
 map trait Stdlib for namespace std::num {
-    rand() -> std_stdlib_rand();
-    srand(seed) -> std_stdlib_srand(seed);
-    div_quot(a, b) -> std_stdlib_div_quot(a, b);
-    div_rem(a, b) -> std_stdlib_div_rem(a, b);
-    aligned_alloc(alignment, size) -> std_stdlib_aligned_alloc(alignment, size);
-    quick_exit(code) -> std_stdlib_quick_exit(code);
-    at_quick_exit(handler) -> std_stdlib_at_quick_exit(handler);
+    rand() -> stdpkg_stdlib_rand();
+    srand(seed) -> stdpkg_stdlib_srand(seed);
+    div_quot(a, b) -> stdpkg_stdlib_div_quot(a, b);
+    div_rem(a, b) -> stdpkg_stdlib_div_rem(a, b);
+    aligned_alloc(alignment, size) -> stdpkg_stdlib_aligned_alloc(alignment, size);
+    quick_exit(code) -> stdpkg_stdlib_quick_exit(code);
+    at_quick_exit(handler) -> stdpkg_stdlib_at_quick_exit(handler);
 }

@@ -32,15 +32,15 @@
 #include <wchar.h>
 #include <wctype.h>
 
-typedef char std_wchar_size_must_match_int[(sizeof(wchar_t) == sizeof(int)) ? 1 : -1];
+typedef char stdpkg_wchar_size_must_match_int[(sizeof(wchar_t) == sizeof(int)) ? 1 : -1];
 
-static inline int std_wchar_wide_length(const int *ws)
+static inline int stdpkg_wchar_wide_length(const int *ws)
 {
     if (!ws) return -1;
     return (int)wcslen((const wchar_t *)ws);
 }
 
-static inline int std_wchar_mb_to_wide(const char *text, int *out, int cap)
+static inline int stdpkg_wchar_mb_to_wide(const char *text, int *out, int cap)
 {
     size_t need;
 
@@ -54,7 +54,7 @@ static inline int std_wchar_mb_to_wide(const char *text, int *out, int cap)
     return (int)need;
 }
 
-static inline int std_wchar_wide_to_mb(const int *ws, char *out, int cap)
+static inline int stdpkg_wchar_wide_to_mb(const int *ws, char *out, int cap)
 {
     size_t need;
 
@@ -68,15 +68,15 @@ static inline int std_wchar_wide_to_mb(const int *ws, char *out, int cap)
     return (int)need;
 }
 
-static inline int std_wchar_isw_alpha(int c) { return iswalpha((wint_t)c) != 0; }
-static inline int std_wchar_isw_digit(int c) { return iswdigit((wint_t)c) != 0; }
-static inline int std_wchar_isw_space(int c) { return iswspace((wint_t)c) != 0; }
-static inline int std_wchar_isw_upper(int c) { return iswupper((wint_t)c) != 0; }
-static inline int std_wchar_isw_lower(int c) { return iswlower((wint_t)c) != 0; }
-static inline int std_wchar_isw_punct(int c) { return iswpunct((wint_t)c) != 0; }
-static inline int std_wchar_isw_alnum(int c) { return iswalnum((wint_t)c) != 0; }
-static inline int std_wchar_tow_upper(int c) { return (int)towupper((wint_t)c); }
-static inline int std_wchar_tow_lower(int c) { return (int)towlower((wint_t)c); }
+static inline int stdpkg_wchar_isw_alpha(int c) { return iswalpha((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_digit(int c) { return iswdigit((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_space(int c) { return iswspace((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_upper(int c) { return iswupper((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_lower(int c) { return iswlower((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_punct(int c) { return iswpunct((wint_t)c) != 0; }
+static inline int stdpkg_wchar_isw_alnum(int c) { return iswalnum((wint_t)c) != 0; }
+static inline int stdpkg_wchar_tow_upper(int c) { return (int)towupper((wint_t)c); }
+static inline int stdpkg_wchar_tow_lower(int c) { return (int)towlower((wint_t)c); }
 
 
 #endif

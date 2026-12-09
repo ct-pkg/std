@@ -2,7 +2,7 @@
  * Utf8Ops.shim.h - the C surface behind std::utf8::Utf8Ops.
  *
  * `Utf8Ops.m.ct` maps the OO spellings (`s.decode(&cp)`, `s.count_codepoints()`,
- * `buf.encode(cp, cap)`) onto the `std_utf8_*` functions below. A mapping unit
+ * `buf.encode(cp, cap)`) onto the `stdpkg_utf8_*` functions below. A mapping unit
  * cannot declare functions or carry `#ct-raw` code (a `.m.ct` prologue allows
  * only `#include` / `#define`), so the definitions live here: the compiler
  * auto-detects `<base>.shim.h` next to a `.m.ct`, includes it in every
@@ -25,7 +25,7 @@
  * mean the same text, which is exactly what the standard forbids.
  *
  * These are the same C symbols the module always exported, minus `length`:
- * `std_utf8_length` is now `std_utf8_codepoint_count`, because `String.len()`
+ * `stdpkg_utf8_length` is now `stdpkg_utf8_codepoint_count`, because `String.len()`
  * already means bytes and one word cannot mean both.
  *
  * License: MIT (see LICENSE).
@@ -46,7 +46,7 @@
 
 /* Decode the first code point of `s` into `cp`. Returns the number of bytes
    consumed (1..4), or -1 when `s` does not start with a valid sequence. */
-static inline int std_utf8_decode(const char *s, int *cp)
+static inline int stdpkg_utf8_decode(const char *s, int *cp)
 {
     unsigned char c;
     unsigned int v;
@@ -84,8 +84,8 @@ static inline int std_utf8_decode(const char *s, int *cp)
 }
 
 /* Number of code points in `s` (0 when `s` is NULL), or -1 when it is not
-   valid UTF-8. This counts code points; `std_str_len` counts bytes. */
-static inline int std_utf8_codepoint_count(const char *s)
+   valid UTF-8. This counts code points; `stdpkg_str_len` counts bytes. */
+static inline int stdpkg_utf8_codepoint_count(const char *s)
 {
     int n;
     int i;
@@ -95,7 +95,7 @@ static inline int std_utf8_codepoint_count(const char *s)
     n = 0;
     i = 0;
     while (s[i]) {
-        step = std_utf8_decode(s + i, 0);
+        step = stdpkg_utf8_decode(s + i, 0);
         if (step < 0) return -1;
         i += step;
         n++;
@@ -106,7 +106,7 @@ static inline int std_utf8_codepoint_count(const char *s)
 /* Terminal columns for one decoded code point. This is a deliberately small
    East Asian Width approximation: combining marks are zero, the common CJK /
    Hangul / fullwidth / emoji ranges are two, everything else is one. */
-static inline int std_utf8_column_width(int cp)
+static inline int stdpkg_utf8_column_width(int cp)
 {
     if ((cp >= 0x0300 && cp <= 0x036F) ||
         (cp >= 0x1AB0 && cp <= 0x1AFF) ||
@@ -127,7 +127,7 @@ static inline int std_utf8_column_width(int cp)
 }
 
 /* Number of terminal columns in `s`; -1 for invalid UTF-8, 0 for NULL. */
-static inline int std_utf8_column_count(const char *s)
+static inline int stdpkg_utf8_column_count(const char *s)
 {
     int i = 0;
     int width = 0;
@@ -136,9 +136,9 @@ static inline int std_utf8_column_count(const char *s)
 
     if (!s) return 0;
     while (s[i]) {
-        step = std_utf8_decode(s + i, &cp);
+        step = stdpkg_utf8_decode(s + i, &cp);
         if (step < 0) return -1;
-        width += std_utf8_column_width(cp);
+        width += stdpkg_utf8_column_width(cp);
         i += step;
     }
     return width;
@@ -146,7 +146,7 @@ static inline int std_utf8_column_count(const char *s)
 
 /* Encode `cp` into `out`. Returns the byte count (1..4), or -1 for a surrogate,
    an out-of-range code point or a buffer that is too small. */
-static inline int std_utf8_encode(int cp, char *out, int cap)
+static inline int stdpkg_utf8_encode(int cp, char *out, int cap)
 {
     int need;
 

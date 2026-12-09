@@ -201,5 +201,5 @@ map trait Real for type double {
     scale_by_power_of_two(v, e) -> ldexp(v, e);
     split_exponent(v, e) -> frexp(v, e);
     split_fraction(v, ipart) -> modf(v, ipart);
-    to_str(v, out, cap) -> std_math_double_to_str(v, out, cap);
+    to_str(v, out, cap) -> stdpkg_math_double_to_str(v, out, cap);
 }

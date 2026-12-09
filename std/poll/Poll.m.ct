@@ -21,20 +21,20 @@ pub trait Poll {
 }
 
 map trait Poll for namespace std::poll {
-    new_set(count) -> std_poll_new(count);
-    set_fd(set, index, fd, events) -> std_poll_set_fd(set, index, fd, events);
-    events(set, index) -> std_poll_events(set, index);
-    wait(set, count, timeout) -> std_poll_wait(set, count, timeout);
-    free_set(set) -> std_poll_free(set);
-    in() -> std_poll_in();
-    out() -> std_poll_out();
-    error() -> std_poll_err();
-    hangup() -> std_poll_hup();
-    invalid() -> std_poll_nval();
-    new_fd_set() -> std_select_new_set();
-    fd_set_add(set, fd) -> std_select_add(set, fd);
-    fd_set_remove(set, fd) -> std_select_remove(set, fd);
-    fd_set_isset(set, fd) -> std_select_isset(set, fd);
-    select_wait(r, w, e, timeout_ms) -> std_select_wait(r, w, e, timeout_ms);
-    fd_set_free(set) -> std_select_free(set);
+    new_set(count) -> stdpkg_poll_new(count);
+    set_fd(set, index, fd, events) -> stdpkg_poll_set_fd(set, index, fd, events);
+    events(set, index) -> stdpkg_poll_events(set, index);
+    wait(set, count, timeout) -> stdpkg_poll_wait(set, count, timeout);
+    free_set(set) -> stdpkg_poll_free(set);
+    in() -> stdpkg_poll_in();
+    out() -> stdpkg_poll_out();
+    error() -> stdpkg_poll_err();
+    hangup() -> stdpkg_poll_hup();
+    invalid() -> stdpkg_poll_nval();
+    new_fd_set() -> stdpkg_select_new_set();
+    fd_set_add(set, fd) -> stdpkg_select_add(set, fd);
+    fd_set_remove(set, fd) -> stdpkg_select_remove(set, fd);
+    fd_set_isset(set, fd) -> stdpkg_select_isset(set, fd);
+    select_wait(r, w, e, timeout_ms) -> stdpkg_select_wait(r, w, e, timeout_ms);
+    fd_set_free(set) -> stdpkg_select_free(set);
 }

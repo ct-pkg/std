@@ -110,6 +110,13 @@ else
 fi
 
 echo
+echo "== shim export prefix (N-4) =="
+shim_std_bad="$(grep -RIn --include='*.shim.h' --include='*.shim.c' -E '\bstd_[a-z]' std | grep -vE 'std_(io_File|io_FileDesc|fs_Dir|locale_LocaleHandle|time_Timer)' || true)"
+if [ -n "$shim_std_bad" ]; then
+    bad "shim export prefix" "$shim_std_bad"
+fi
+
+echo
 echo "== modules =="
 for dir in tests/*/; do
     name="$(basename "$dir")"

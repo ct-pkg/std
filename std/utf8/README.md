@@ -18,7 +18,7 @@
 | 文件 | 内容 |
 | --- | --- |
 | `Utf8Ops.m.ct` | `pub trait Utf8Ops` + `map trait Utf8Ops for type char *`（3 个方法） |
-| `Utf8Ops.shim.h` | `std_utf8_*` 的 `static inline` 实现，编译器自动 include |
+| `Utf8Ops.shim.h` | `stdpkg_utf8_*` 的 `static inline` 实现，编译器自动 include |
 
 引入方式：`import std::utf8::Utf8Ops;`。
 
